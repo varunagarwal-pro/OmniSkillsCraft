@@ -1,0 +1,20 @@
+{
+  "name": "omniskillscraft",
+  "description": "Agent skills merged from SuperPowers, Matt Pocock, Addy Osmani, the Dart and Flutter teams and Varun Agarwal: design, planning, TDD, debugging, review, shipping and domain engineering.",
+  "owner": {
+    "name": "Varun Agarwal",
+    "url": "https://github.com/varunagarwal-pro"
+  },
+  "plugins": [
+    {
+      "name": "omniskillscraft",
+      "description": "Agent skills merged from SuperPowers, Matt Pocock, Addy Osmani, the Dart and Flutter teams and Varun Agarwal: design, planning, TDD, debugging, review, shipping and domain engineering.",
+      "version": "0.1.0",
+      "source": "./",
+      "author": {
+        "name": "Varun Agarwal",
+        "url": "https://github.com/varunagarwal-pro"
+      }
+    }
+  ]
+}

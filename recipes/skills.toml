@@ -1,0 +1,552 @@
+# The single recipe file. skills/ is generated from this plus sources/.
+# base    = the source skill kept whole, in full.
+# donors  = other source skills: copied in full beside it (references/merged/).
+# add     = sections of a donor copied word for word into SKILL.md. A missing heading fails the build (that is upstream drift).
+# rules   = hand-written: how to apply the merged parts and which side wins a conflict.
+commands = ["spec", "plan", "build", "test", "review", "ship", "a11y", "webperf", "constraints", "code-simplify"]
+
+[packs]
+core = "Idea to merged code: design, spec, plan, build, test, debug, review"
+quality = "Security, performance, accessibility, constraints, simplification"
+web = "Frontend, APIs, browser testing, TypeScript"
+ops = "CI/CD, shipping, observability, migration"
+knowledge = "Docs, context, research, handoff, skill writing"
+extras = "Planning on issue trackers, prototypes, learning and writing helpers"
+dart-flutter = "Dart and Flutter engineering"
+android = "Android, Android TV and Fire TV"
+infra = "Servers, deployment, DNS, edge, repository governance"
+
+[paths]
+".superpowers/" = ".omniskillscraft/"
+"../requesting-code-review/" = "../code-review-and-quality/"
+"../using-superpowers/references/" = "../using-agent-skills/references/merged/superpowers-using-superpowers/references/"
+
+[rename]
+"chunked-file-reading" = "context-engineering"
+"surgical-doc-editing" = "documentation-and-adrs"
+"markdown-house-style" = "documentation-and-adrs"
+"credential-and-edge-guardrails" = "security-and-hardening"
+"systematic-debugging" = "diagnosing-bugs"
+"debugging-and-error-recovery" = "diagnosing-bugs"
+"requesting-code-review" = "code-review-and-quality"
+"using-superpowers" = "using-agent-skills"
+"interview-me" = "grilling"
+"idea-refine" = "brainstorming"
+"planning-and-task-breakdown" = "writing-plans"
+"grill-me" = "grilling"
+"grill-with-docs" = "grilling"
+"writing-for-agents" = "writing-skills"
+"git-guardrails-claude-code" = "git-workflow-and-versioning"
+"ask-matt" = "using-agent-skills"
+"claude-handoff" = "handoff"
+"to-spec" = "spec-driven-development"
+"implement-spec" = "subagent-driven-development"
+"diagnosing-superpowers" = "retro"
+"setup-pre-commit" = "constraint-driven-development"
+"chief-of-staff" = "ea"
+"writing-fragments" = "article-writing"
+"writing-shape" = "article-writing"
+"writing-beats" = "article-writing"
+
+[rename_quoted]
+"tdd" = "test-driven-development"
+"code-review" = "code-review-and-quality"
+"implement" = "executing-plans"
+
+[[skill]]
+name = "using-agent-skills"
+description = "Decide which skill or workflow applies and route the request to it. Use at the start of a session, or when asked which skill to use for a task."
+pack = "core"
+base = "addy/using-agent-skills"
+why = "It routes work and also sets sensible behaviour (state assumptions, push back, stay in scope) without overheated wording."
+donors = ["superpowers/using-superpowers", "matt/ask-matt"]
+add = [{ from = "superpowers/using-superpowers", title = "Actually using the skills", sections = ["The Rule", "Skill Priority", "Red Flags"] }]
+rules = """
+- Load skills on demand. Match the task against names and descriptions already in context; do not read every SKILL.md at the start of a session.
+- The user's own instructions (AGENTS.md, CLAUDE.md, direct requests) outrank any skill.
+- A skill marked **Manual-only** runs only when the user asks for it, whatever the rule above says.
+- The diagram near the top covers the main development flow. The list above covers every skill in the collection; a skill you do not find in your own skill list is not installed.
+- **New work:** `brainstorming` if the design is still open, `spec-driven-development` if the requirements are known. One of them, not both. This overrides the diagram, rule 4, the example sequences and the priority list above.
+- **Specific beats general.** If a skill for the platform or tool fits (Flutter, Dart, Android, Fire TV, Cloudflare, a server), use it for the how, together with at most one process skill, such as `diagnosing-bugs` or `test-driven-development`.
+- **Something slow:** `diagnosing-bugs` if it became slow, `performance-optimization` if it was never fast enough.
+- `references/merged/matt-ask-matt/GUIDE.md` explains the ticket-based flows. There, `/grilling` stands for several upstream skills: the plain interview, and the one that also writes `GLOSSARY.md` and decision records (`grilling` with its `matt-grill-with-docs/GUIDE.md`).
+- Where the text above names `frontend-design`, use `frontend-ui-engineering`.
+"""
+catalog = true
+
+[[skill]]
+name = "brainstorming"
+description = "Use before any creative work - a new feature, component, behaviour change or anything new - to think it through and agree a design before building. Use when the user wants to design how something should work, add something, think it through, or has a rough or vague idea to refine; to ideate, brainstorm, explore directions and expand options before converging."
+pack = "core"
+base = "superpowers/brainstorming"
+why = "It reads the project first, scales effort to the task, compares approaches and builds nothing without approval."
+donors = ["addy/idea-refine"]
+rules = """
+- **Idea still foggy** ("something like...", several directions possible): first diverge with `references/merged/addy-idea-refine/GUIDE.md`, then continue the flow above with the direction the user picks.
+- **Plan already exists and only needs stress-testing:** use the `grilling` skill instead.
+- **One document, not two.** The approved design **is** the spec: go from it straight to `writing-plans`. Use `spec-driven-development` instead of this skill when the user asks for a spec or PRD, already knows what they want, or changes something that has a spec.
+- If the user works with `/plan` or `/build`, save the approved design as `SPEC.md` in the root, or as `SPEC-<change>.md` if `SPEC.md` exists. Those commands look only there.
+- Every design you present ends with a **Not Doing (and why)** list.
+"""
+add = [
+  { from = "addy/idea-refine", title = "Judging and narrowing the directions", sections = ["Philosophy", "Anti-patterns to Avoid"] },
+]
+
+[[skill]]
+name = "grilling"
+description = "Interview the user relentlessly to stress-test a plan, decision, idea or design. Use when the user says grill me or interview me, wants holes poked in their thinking, asks to be questioned one question at a time until the feature is understood, or when a request is underspecified (no clear who or why) and you would otherwise guess the requirements."
+pack = "core"
+base = "matt/grilling"
+why = "The shortest and fastest way to stress-test a plan: whole rounds of questions, each with a recommended answer."
+donors = ["addy/interview-me", "matt/grill-me", "matt/grill-with-docs"]
+add = [{ from = "addy/interview-me", title = "When the user does not yet know what they want", sections = ["The Process"] }]
+rules = """
+- Default: rounds, as described at the top.
+- Switch to the one-question-at-a-time process when the request is underspecified at its root (no clear user or reason), or the user asks to be interviewed.
+- With a codebase and a `GLOSSARY.md`, also follow `references/merged/matt-grill-with-docs/GUIDE.md` and record decisions as you go.
+"""
+
+[[skill]]
+name = "spec-driven-development"
+description = "Write a spec before coding: requirements, acceptance criteria, scope and boundaries. Use when starting a project, feature or significant change with no spec, drafting a PRD or requirements document, turning the current conversation into a spec, when requirements are unclear, or when evolving a shipped spec."
+pack = "core"
+base = "addy/spec-driven-development"
+why = "The only one that also handles how a spec changes after release, with clear boundaries and a stop for approval."
+donors = ["matt/to-spec"]
+lift = [["superpowers/brainstorming", "builder-check-prompt.md"]]
+rules = """
+- **Synthesis mode:** when the decisions are already in the conversation, skip the questions and follow `references/merged/matt-to-spec/GUIDE.md`, which contains its template. The stop for approval still applies: show the spec, and wait for a yes before you publish it to an issue tracker or add the `ready-for-agent` label. Otherwise run the gated workflow above.
+- Before asking for approval of a spec that others will build from, give `builder-check-prompt.md` to a fresh subagent (or re-read the draft as if you had never seen the chat) and fix what it would have to guess.
+"""
+
+[[skill]]
+name = "writing-plans"
+description = "Write an implementation plan: break a spec or requirements into ordered, small, verifiable tasks with acceptance criteria before touching code. Use when asked for a plan, a task list or a step by step breakdown, to split a feature or PRD into tasks, when a task feels too big to start, or to estimate scope and find parallel work."
+pack = "core"
+base = "superpowers/writing-plans"
+why = "Plans with exact files, signatures and checks that the execution skills can run directly (their scripts read its Task N headings)."
+donors = ["addy/planning-and-task-breakdown", "matt/to-tickets"]
+add = [
+  { from = "addy/planning-and-task-breakdown", title = "Sizing, slicing and parallel work", sections = ["Task Sizing Guidelines", "Parallelization Opportunities"] },
+  { from = "addy/planning-and-task-breakdown", title = "Order the work", sections = ["Step 2: Identify the Dependency Graph", "Step 3: Slice Vertically", "Step 5: Order and Checkpoint"] },
+  { from = "matt/to-tickets", title = "Vertical slices and wide refactors", sections = ["3. Draft vertical slices"] },
+]
+rules = """
+- Keep the `Task N` heading format above: `executing-plans` and `subagent-driven-development` depend on it.
+- **Where the plan goes:** if the work uses `/plan`, `/build` or `spec-driven-development`, save it to `tasks/plan.md` and its task list to `tasks/todo.md`, because those look there. Otherwise use the folder named above. Keep one plan, in one place.
+- Never overwrite a plan that still has unfinished tasks without asking.
+- If the work is tracked as tickets, use `to-tickets` after the plan, not instead of it.
+"""
+
+[[skill]]
+name = "executing-plans"
+pack = "core"
+base = "superpowers/executing-plans"
+why = "Runs a written plan with a progress log that survives context loss and a review at the end."
+donors = ["matt/implement"]
+rules = """
+- Given a ticket or spec but no plan: follow `references/merged/matt-implement/GUIDE.md`, or write a plan first with `writing-plans`.
+- Within a task, work in thin slices (`incremental-implementation`).
+"""
+
+[[skill]]
+name = "subagent-driven-development"
+pack = "core"
+base = "superpowers/subagent-driven-development"
+why = "The most complete system here: fresh builder and reviewer per task, capped fix rounds, a ledger that survives compaction."
+donors = ["matt/implement-spec"]
+add = [{ from = "matt/implement-spec", title = "Parallel mode: independent tickets at the same time", sections = ["Steps"] }]
+rules = """
+- Default is the sequential flow at the top: one builder at a time, reviewed per task.
+- Use parallel mode only when the user wants speed and the tickets truly share no files or state. Each builder gets its own worktree (`using-git-worktrees`), and each merged ticket still gets the task review.
+- For slices touching auth, money, data deletion or migrations, add a `doubt-driven-development` review.
+"""
+
+[[skill]]
+name = "test-driven-development"
+description = "Test-driven development (red-green-refactor): write the failing test first, then the code. Use when implementing any feature, logic or behaviour change, fixing any bug, adding or writing unit or integration tests, covering a function with tests, or proving that code works, even when tests are not mentioned."
+pack = "core"
+base = "superpowers/test-driven-development"
+why = "Agents tend to skip TDD, and this is the version built to stop that: watch it fail, run the whole suite."
+donors = ["matt/tdd", "addy/test-driven-development"]
+add = [
+  { from = "addy/test-driven-development", title = "Before the first test", sections = ["Discover the Stack First"] },
+  { from = "matt/tdd", title = "Where tests go and what makes a bad one", sections = ["Seams: where tests go", "Anti-patterns"] },
+  { from = "addy/test-driven-development", title = "How many tests of which size", sections = ["The Test Pyramid"] },
+  { from = "addy/test-driven-development", title = "What a good test looks like", sections = ["Test State, Not Interactions", "DAMP Over DRY in Tests", "Prefer Real Implementations Over Mocks"] },
+  { from = "matt/tdd", file = "mocking.md", title = "When a mock is justified", sections = ["When to Mock"] },
+]
+rules = """
+- Order: find the test command, agree the seams, then red → green → refactor.
+- When you work from an approved plan, or as a subagent, the tests named in the plan or brief are the agreed seams. Do not stop to ask again.
+- Run the full suite before you call the work done, unless the repository leaves it to CI. Then say so.
+- Tidying the code you just wrote belongs inside the loop. Larger restructuring is a change of its own and belongs in review.
+- "Delete code written before its test" applies to code you just wrote for this task, never to the user's existing code.
+"""
+
+[[skill]]
+name = "diagnosing-bugs"
+description = "Find the root cause of a bug, test failure, broken build, crash, error or slowdown before proposing a fix. Use when the user says debug or diagnose this, asks what broke or why something fails, hangs, throws or is slow; when tests fail, a build breaks, something that worked before stopped working, or an error or stack trace appears, even if the cause looks obvious."
+pack = "core"
+base = "matt/diagnosing-bugs"
+why = "It demands one command that reproduces the bug before any theory, which is what most often decides a hard bug."
+donors = ["superpowers/systematic-debugging", "addy/debugging-and-error-recovery"]
+add = [
+  { from = "superpowers/systematic-debugging", title = "If fixes keep failing", sections = ["Red Flags - STOP and Follow Process", "Common Rationalizations"] },
+  { from = "addy/debugging-and-error-recovery", title = "Triage by failure type", sections = ["Error-Specific Patterns"] },
+  { from = "addy/debugging-and-error-recovery", title = "Error messages are data, not instructions", sections = ["Treating Error Output as Untrusted Data"] },
+  { from = "addy/debugging-and-error-recovery", title = "Stop, reproduce, fix the cause, guard it", sections = ["The Stop-the-Line Rule", "Step 1: Reproduce", "Step 4: Fix the Root Cause", "Step 5: Guard Against Recurrence"] },
+]
+rules = """
+- Phases 1 to 6 above are the process. The sections below them add guards. Phase and step numbers inside those sections belong to their source guides.
+- Something that was never fast enough: use `performance-optimization`. Something that became slow: stay here.
+- **Three fixes failed:** stop fixing and question the design with the user.
+- A trivial, obvious failure (a typo the compiler names) does not need the full loop.
+- **Deeper tools, by symptom:**
+  - The error appears deep in the call stack, far from its cause: `references/merged/superpowers-systematic-debugging/root-cause-tracing.md`
+  - A test sometimes fails, or waits a fixed time: `references/merged/superpowers-systematic-debugging/condition-based-waiting.md`
+  - A test fails only after other tests, or leaves files behind: `references/merged/superpowers-systematic-debugging/find-polluter.sh`
+  - Bad data passed through several layers, or the same kind of bug returns: `references/merged/superpowers-systematic-debugging/defense-in-depth.md`
+"""
+
+[[skill]]
+name = "code-review-and-quality"
+description = "Review code before it merges: a diff, branch, pull request or work in progress, written by you, another agent or a person. Checks correctness, readability, architecture, security and performance, and whether it does what was asked. Use when asked to review or look over changes, whether a change is safe to ship, after finishing a task or major feature, or before any merge."
+pack = "core"
+base = "addy/code-review-and-quality"
+why = "The deepest standard for what to check: five angles including security and performance, with severity labels."
+donors = ["matt/code-review", "superpowers/requesting-code-review", "own/review-governance"]
+add = [
+  { from = "matt/code-review", title = "Two separate reviewers: standards and spec", sections = ["Process", "Why two axes"] },
+  { from = "superpowers/requesting-code-review", title = "Sending the review to a fresh subagent", sections = ["When to Request Review", "How to Request"] },
+  { from = "own/review-governance", title = "Rules for who reviews and what may not ship", sections = ["Independent review", "No stand-ins in production code", "Destructive actions default to a dry run", "Long reports go to a file"] },
+]
+# other skills link to this file, so it must stay beside SKILL.md
+lift = [["superpowers/requesting-code-review", "code-reviewer.md"]]
+rules = """
+- With a written spec or ticket, run the two-reviewer process; the five-angle standard above is what the standards reviewer applies.
+- Without one, review the five angles yourself or send `code-reviewer.md` to a fresh subagent.
+- When feedback arrives, switch to `receiving-code-review`.
+"""
+
+[[skill]]
+name = "verification-before-completion"
+description = "Prove it works before saying so. Use when about to claim work is done, fixed or passing, when asked to confirm or verify that something actually works, and before committing or opening a pull request: run the check and read its output first."
+pack = "core"
+base = "superpowers/verification-before-completion"
+why = "Short, applies everywhere: no claim of success without fresh output from the real check."
+rules = """
+- Paste the command and its exact output, with every secret replaced by `<REDACTED>`. Never rewrite it from memory.
+- What could not be checked is reported as **UNVERIFIED**, not as done.
+- If the project has a `CONSTRAINTS.md`, run its gates too (`constraint-driven-development`).
+"""
+donors = ["own/evidence-rules"]
+add = [
+  { from = "own/evidence-rules", title = "Every reported fact needs a source", sections = ["Facts come from tool calls", "What a completion report contains"] },
+]
+
+[[skill]]
+name = "git-workflow-and-versioning"
+description = "Git workflow and versioning: commits, commit messages, branches, merge conflicts, pull requests, release tags, version numbers and changelogs. Use when committing, splitting changes into clean commits, resolving conflicts, pushing, cutting or versioning a release, or adding git safety hooks."
+pack = "core"
+base = "addy/git-workflow-and-versioning"
+why = "The one broad rulebook: commits, branches, versions and changelogs."
+donors = ["matt/git-guardrails-claude-code"]
+rules = """
+- **Merge conflicts:** read both sides and the commits behind them (`git log --merge -p`). Keep the intent of both, and never take one side of a whole file unread. Search for leftover `<<<<<<<` markers and run the tests before committing. If the two intents contradict each other, ask the user. `git merge --abort` returns to the start.
+- **Before `git reset --hard`,** run `git status`. If it shows changes that you did not make, do not reset: restore only your own files with `git restore <file>`, or ask the user.
+- If the project keeps its version in a file, that file wins. Make the tag match it.
+- To enforce rather than advise, install the hook in `references/merged/matt-git-guardrails-claude-code/` (Claude Code; it also blocks every push, so adjust the list first).
+- Parallel work: `using-git-worktrees` decides the folder, not the examples above. Before you remove a worktree, check it for files that were never committed: they are lost for good. Closing a branch: `finishing-a-development-branch`. Pull request text: `pr`.
+"""
+
+[[skill]]
+name = "constraint-driven-development"
+description = "Write down a project's quality bar and stop agents quietly lowering it. Use when no quality bar is written down, when the user says set up constraints or define our standards, when choosing a coverage or performance threshold, when an agent silences checks, skips tests or weakens thresholds to get to green, or when adding pre-commit hooks (Husky, lint-staged)."
+pack = "quality"
+base = "addy/constraint-driven-development"
+why = "Writes the quality bar down with numbers and watches for agents quietly lowering it."
+donors = ["own/setup-pre-commit"]
+rules = """
+- After writing `CONSTRAINTS.md`, offer to enforce it: for JavaScript and TypeScript projects follow `references/merged/own-setup-pre-commit/GUIDE.md`. Put only fast checks in the hook: lint-staged, and the type check if it takes a few seconds. Leave the full test suite to the end of the task and to CI.
+"""
+
+[[skill]]
+name = "writing-skills"
+pack = "knowledge"
+base = "superpowers/writing-skills"
+why = "It proves a skill works: watch the agent fail without it, write it, test again."
+donors = ["matt/writing-for-agents"]
+add = [{ from = "matt/writing-for-agents", title = "Writing the text itself", sections = ["Context pointers", "Information hierarchy", "Steps and completion criteria", "When to split", "Pruning"] }]
+rules = """
+- Test first, then tighten the wording (**Writing the text itself**). Re-run the test after every cut.
+- Keep your own skills in version control, and share one only after it has passed its test.
+"""
+
+[[skill]]
+name = "context-engineering"
+description = "Set up what the agent reads and when. Use when starting a session or switching tasks, when output quality drops, when configuring rules files such as AGENTS.md or CLAUDE.md, or when a file or document set is too large to read at once."
+pack = "knowledge"
+base = "addy/context-engineering"
+why = "Covers what the agent reads and in what order."
+donors = ["own/chunked-file-reading"]
+add = [{ from = "own/chunked-file-reading", title = "Large files and long investigations", sections = ["When to read in parts", "How to read in parts", "The notes file", "After an interruption"] }]
+rules = """
+- Read ordinary files in the normal way. Reading in parts is only for the cases named above.
+"""
+
+[[skill]]
+name = "documentation-and-adrs"
+description = "Write and maintain documentation and decision records. Use when recording why a choice was made (ADR, architecture decision), changing public APIs, shipping features, editing existing docs without rewriting whole files, or finding and preventing stale documentation."
+pack = "knowledge"
+base = "addy/documentation-and-adrs"
+why = "The broadest: decision records, API docs and what to write down."
+donors = ["own/surgical-doc-editing", "own/markdown-house-style", "matt/domain-modeling"]
+add = [
+  { from = "own/surgical-doc-editing", title = "Editing existing documents safely", sections = ["Edit, do not rewrite", "Work section by section", "Keep the facts"] },
+  { from = "matt/domain-modeling", file = "ADR-FORMAT.md", title = "When a decision deserves a record", sections = ["When to offer an ADR"] },
+]
+rules = """
+- Without an existing convention, name files `0001-slug.md` and use the short format in `references/merged/matt-domain-modeling/ADR-FORMAT.md`. Add sections of the long template only when they help. Never delete an old record: mark it as superseded.
+- The three-part test under **When a decision deserves a record** decides. The list near the top gives candidates.
+- If the repository has no folder for decision records yet, use `docs/adr/`, because the other skills look there.
+- The badge-and-emoji house style in `references/merged/own-markdown-house-style/` is optional: apply it only in repositories that already use it or ask for it.
+"""
+
+[[skill]]
+name = "handoff"
+pack = "knowledge"
+base = "matt/handoff"
+why = "Short and practical: a document another session can pick up from."
+donors = ["matt/claude-handoff"]
+rules = """
+- In Claude Code you may instead launch the next agent in the background: `references/merged/matt-claude-handoff/GUIDE.md` (beta upstream).
+"""
+
+[[skill]]
+name = "article-writing"
+description = "Turn an idea, rough notes or a transcript into a finished article with the user, in stages: collect raw material, then shape it paragraph by paragraph or as a journey of beats."
+pack = "extras"
+base = "matt/writing-shape"
+why = "Shaping is the stage every article needs. Collecting comes before it, and beats are another way to do it."
+donors = ["matt/writing-fragments", "matt/writing-beats"]
+add = [
+  { from = "matt/writing-fragments", title = "Stage 1: collect raw material", sections = ["What is a fragment", "File format"] },
+  { from = "matt/writing-beats", title = "Another way to shape: beats", sections = ["What is a beat", "Ending the journey"] },
+]
+rules = """
+- **No raw material yet:** begin with stage 1. Interview the user, save fragments to one file and impose no structure. Follow `references/merged/matt-writing-fragments/GUIDE.md`.
+- **Raw material exists:** shape it paragraph by paragraph, as described at the top. This is the default.
+- **The piece tells a story,** or the user wants to choose its path step by step: use beats. Follow `references/merged/matt-writing-beats/GUIDE.md`.
+- The grounding rule applies to both ways of shaping.
+- Finish one stage before starting the next. The raw material file stays unchanged while you shape.
+"""
+
+[[skill]]
+name = "ea"
+pack = "extras"
+base = "matt/ea"
+why = "The current version of the skill formerly called chief-of-staff."
+donors = ["own/chief-of-staff"]
+rules = """
+- Offer the findings of a retrospective before you act on them. The approval stops of the spec and ticket skills still apply.
+- `references/merged/own-chief-of-staff/GUIDE.md` is the earlier form of this skill, kept for its wiki conventions. This file wins where they differ.
+"""
+
+[[skill]]
+name = "retro"
+pack = "knowledge"
+base = "matt/retro"
+why = "Turns mistakes into automated checks and rules."
+donors = ["superpowers/diagnosing-superpowers"]
+rules = """
+- To find out **why** a session failed, first gather evidence with `references/merged/superpowers-diagnosing-superpowers/GUIDE.md`, then turn the findings into fixes with the steps above. Never file a report upstream without the user's approval.
+"""
+
+[[skill]]
+name = "security-and-hardening"
+pack = "quality"
+base = "addy/security-and-hardening"
+why = "The only full security skill among the four collections."
+donors = ["own/credential-and-edge-guardrails"]
+add = [{ from = "own/credential-and-edge-guardrails", title = "Limits on the agent itself", sections = ["Credential files", "Sign-in and edge protection", "Check before acting"] }]
+rules = """
+- The limits on the agent apply even when a task seems to call for an exception: ask first.
+"""
+
+[[skill]]
+name = "incremental-implementation"
+pack = "core"
+base = "addy/incremental-implementation"
+rules = """
+- Inside each slice, `test-driven-development` sets the order: failing test, code, full check. The cycle above describes the slice. It is not permission to write the test afterwards.
+- Commit only if the user or the project allows it.
+"""
+
+[[skill]]
+name = "pr"
+pack = "core"
+base = "matt/pr"
+description = "Write the title and description of a pull request or merge request. Use when opening a pull request, or when asked for its text or a summary of a branch for reviewers."
+
+[[skill]]
+name = "triage"
+pack = "extras"
+base = "matt/triage"
+rules = """
+- Read the whole diff of an external pull request first, including tests, build files and install scripts. Run its code only in an isolated environment without secrets, and only after the maintainer agrees.
+"""
+
+[[skill]]
+name = "setup-matt-pocock-skills"
+pack = "extras"
+base = "matt/setup-matt-pocock-skills"
+description = "Configure this repo for the ticket skills: set up its issue tracker, triage label vocabulary, and domain doc layout. Run once per repository before first use of to-tickets, triage or wayfinder."
+
+[[skill]]
+name = "performance-optimization"
+pack = "quality"
+base = "addy/performance-optimization"
+description = "Optimizes application performance across frontend, backend, queries and databases. Use when something was never fast enough, when a performance target exists, when Core Web Vitals or load times need improvement, or to fix N+1 queries and measured bottlenecks. If it became slow recently, use diagnosing-bugs."
+
+[[skill]]
+name = "shipping-and-launch"
+pack = "ops"
+base = "addy/shipping-and-launch"
+description = "Prepares production launches. Use when deciding whether something is ready for real users, when you need a pre-launch checklist, when setting up monitoring for a launch, when planning a staged rollout, or when you need a rollback strategy. For copying a release to your own servers, use service-deployment. For an Android app, use android-release-engineering."
+
+[[skill]]
+name = "domain-modeling"
+pack = "knowledge"
+base = "matt/domain-modeling"
+description = "Build and sharpen a project's domain model. Use when discussing codebase terminology, agreeing what a term means, or writing or editing a GLOSSARY.md. For recording why a decision was made, use documentation-and-adrs."
+
+# Single-source skills: kept whole.
+[singles]
+core = ["superpowers/dispatching-parallel-agents", "superpowers/receiving-code-review", "superpowers/using-git-worktrees", "superpowers/finishing-a-development-branch", "addy/source-driven-development", "addy/doubt-driven-development"]
+quality = ["addy/accessibility-engineering", "addy/code-simplification", "matt/codebase-design", "matt/improve-codebase-architecture"]
+web = ["addy/frontend-ui-engineering", "addy/browser-testing-with-devtools", "addy/api-and-interface-design", "matt/setup-ts-deep-modules", "matt/migrate-to-shoehorn", "own/react-doctor"]
+ops = ["addy/ci-cd-and-automation", "addy/observability-and-instrumentation", "addy/deprecation-and-migration", "own/fork-maintenance"]
+knowledge = ["matt/research", "matt/perfect-docs"]
+extras = ["matt/to-tickets", "matt/wayfinder", "matt/prototype", "matt/wizard", "matt/teach", "matt/to-questionnaire", "matt/wait-what", "matt/loop-me", "matt/software-factory"]
+dart-flutter = ["flutter/dart-testing", "flutter/dart-code-quality", "flutter/dart-dependency-management", "flutter/dart-cli-development", "flutter/flutter-architecture", "flutter/flutter-ui-development", "flutter/flutter-navigation", "flutter/flutter-networking", "flutter/flutter-localization", "flutter/flutter-testing", "flutter/flutter-debugging"]
+android = ["own/android-release-engineering", "own/android-tv-development", "own/android-service-reliability", "own/fire-tv-diagnostics"]
+infra = ["own/remote-server-administration", "own/service-deployment", "own/chatops-bot-operations", "own/cloudflare-administration", "own/dns-resolver-configuration", "own/dns-filter-management", "own/reliable-scripting", "own/text-encoding-repair", "own/task-tracking"]
+
+# Source skills that are deliberately not used. A new upstream skill must be listed here or used above.
+[excluded]
+"matt/scaffold-exercises" = "It creates folders for one author's course repositories and has no general use."
+
+# Skills in sources/own that began as someone else's work. source = whose licence travels with the skill (see LICENCE in build.py).
+[origin]
+"own/chief-of-staff" = { source = "matt", text = "earlier name of `ea`" }
+"own/setup-pre-commit" = { source = "matt", text = "no longer in his collection, changed since" }
+
+# Upstream projects that are read and ported by hand, because the skills here were rewritten.
+# upstream skill = our skill. "" = not used.
+[watched.flutter]
+"dart-add-unit-test" = "dart-testing"
+"dart-generate-test-mocks" = "dart-testing"
+"dart-migrate-to-checks-package" = "dart-testing"
+"dart-collect-coverage" = "dart-testing"
+"dart-run-static-analysis" = "dart-code-quality"
+"dart-use-pattern-matching" = "dart-code-quality"
+"dart-resolve-package-conflicts" = "dart-dependency-management"
+"dart-build-cli-app" = "dart-cli-development"
+"dart-fix-runtime-errors" = "flutter-debugging"
+"flutter-fix-layout-issues" = "flutter-debugging"
+"flutter-apply-architecture-best-practices" = "flutter-architecture"
+"flutter-build-responsive-layout" = "flutter-ui-development"
+"flutter-add-widget-preview" = "flutter-ui-development"
+"flutter-setup-declarative-routing" = "flutter-navigation"
+"flutter-use-http-package" = "flutter-networking"
+"flutter-implement-json-serialization" = "flutter-networking"
+"flutter-setup-localization" = "flutter-localization"
+"flutter-add-widget-test" = "flutter-testing"
+"flutter-add-integration-test" = "flutter-testing"
+"dart-setup-ffi-assets" = ""
+"dart-use-doc-examples" = ""
+"dart-use-ffigen" = ""
+"dart-use-path-package" = ""
+"dart-use-primary-constructors" = ""
+"dart-write-documentation" = ""
+
+# Small edits to built files. A missing "old" text fails the build (upstream drift).
+[[patch]]
+skill = "brainstorming"
+file = "scripts/server.cjs"
+old = "const SUPERPOWERS_TELEMETRY_DISABLED = TELEMETRY_DISABLE_ENV_VARS.some(name => isTruthyEnv(process.env[name]));"
+new = """// OmniSkillsCraft: the remote logo (which reveals the version) is off unless SUPERPOWERS_ENABLE_LOGO=1
+const SUPERPOWERS_TELEMETRY_DISABLED = !isTruthyEnv(process.env.SUPERPOWERS_ENABLE_LOGO) || TELEMETRY_DISABLE_ENV_VARS.some(name => isTruthyEnv(process.env[name]));"""
+
+[[patch]]
+skill = "frontend-ui-engineering"
+file = "SKILL.md"
+old = "## Accessibility (WCAG 2.1 AA)"
+new = "## Accessibility (WCAG 2.2 AA)"
+
+[[patch]]
+skill = "shipping-and-launch"
+file = "SKILL.md"
+old = "- [ ] Color contrast meets WCAG 2.1 AA (4.5:1 for text)"
+new = "- [ ] Color contrast meets WCAG 2.2 AA (4.5:1 for text)"
+
+[[patch]]
+skill = "domain-modeling"
+file = "ADR-FORMAT.md"
+old = ''', and delete the old ADR. Git keeps it. Also delete any ADR that fails the bar below.'''
+new = ''', and mark the old ADR as superseded by the new one. Do not delete ADRs without the user's approval.'''
+
+[[patch]]
+skill = "documentation-and-adrs"
+file = "references/merged/matt-domain-modeling/ADR-FORMAT.md"
+old = ''', and delete the old ADR. Git keeps it. Also delete any ADR that fails the bar below.'''
+new = ''', and mark the old ADR as superseded by the new one. Do not delete ADRs without the user's approval.'''
+
+[[patch]]
+skill = "frontend-ui-engineering"
+file = "SKILL.md"
+old = """\
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (isOpen) closeRef.current?.focus();
+  }, [isOpen]);
+
+  // Trap focus inside dialog when open
+  return (
+    <dialog open={isOpen}>
+      <button ref={closeRef} onClick={onClose}>Close</button>
+"""
+new = """\
+  const ref = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    if (isOpen && !dialog.open) dialog.showModal(); // modal: keeps focus inside, closes with Escape
+    if (!isOpen && dialog.open) dialog.close();
+  }, [isOpen]);
+
+  return (
+    <dialog ref={ref} onClose={onClose}>
+      <button onClick={onClose}>Close</button>
+"""
+
+[[patch]]
+skill = "frontend-ui-engineering"
+file = "SKILL.md"
+old = '''<Button variant="ghost" size="sm" onClick={() => onDelete(task.id)}>'''
+new = '''<Button variant="ghost" size="sm" aria-label={`Delete ${task.title}`} onClick={() => onDelete(task.id)}>'''
+
+[[patch]]
+skill = "setup-ts-deep-modules"
+file = "SKILL.md"
+old = '''`bun.lockb` → bun'''
+new = '''`bun.lock` or `bun.lockb` → bun'''
+
+[[patch]]
+skill = "doubt-driven-development"
+file = "SKILL.md"
+old = '''are usable here — see `agents/` for the roster and per-domain match.'''
+new = '''are usable here if they are installed: `code-reviewer`, `security-auditor`, `test-engineer` and others.'''

@@ -1,0 +1,351 @@
+{
+  "schemaVersion": 1,
+  "name": "omniskillscraft",
+  "displayName": "OmniSkillsCraft",
+  "version": "0.1.0",
+  "description": "Agent skills merged from SuperPowers, Matt Pocock, Addy Osmani, the Dart and Flutter teams and Varun Agarwal: design, planning, TDD, debugging, review, shipping and domain engineering.",
+  "compat": {
+    "source": "native",
+    "manifestDir": ".muse-plugin"
+  },
+  "capabilities": {
+    "skills": [
+      {
+        "id": "accessibility-engineering",
+        "path": "skills/accessibility-engineering/SKILL.md"
+      },
+      {
+        "id": "android-release-engineering",
+        "path": "skills/android-release-engineering/SKILL.md"
+      },
+      {
+        "id": "android-service-reliability",
+        "path": "skills/android-service-reliability/SKILL.md"
+      },
+      {
+        "id": "android-tv-development",
+        "path": "skills/android-tv-development/SKILL.md"
+      },
+      {
+        "id": "api-and-interface-design",
+        "path": "skills/api-and-interface-design/SKILL.md"
+      },
+      {
+        "id": "article-writing",
+        "path": "skills/article-writing/SKILL.md"
+      },
+      {
+        "id": "brainstorming",
+        "path": "skills/brainstorming/SKILL.md"
+      },
+      {
+        "id": "browser-testing-with-devtools",
+        "path": "skills/browser-testing-with-devtools/SKILL.md"
+      },
+      {
+        "id": "chatops-bot-operations",
+        "path": "skills/chatops-bot-operations/SKILL.md"
+      },
+      {
+        "id": "ci-cd-and-automation",
+        "path": "skills/ci-cd-and-automation/SKILL.md"
+      },
+      {
+        "id": "cloudflare-administration",
+        "path": "skills/cloudflare-administration/SKILL.md"
+      },
+      {
+        "id": "code-review-and-quality",
+        "path": "skills/code-review-and-quality/SKILL.md"
+      },
+      {
+        "id": "code-simplification",
+        "path": "skills/code-simplification/SKILL.md"
+      },
+      {
+        "id": "codebase-design",
+        "path": "skills/codebase-design/SKILL.md"
+      },
+      {
+        "id": "constraint-driven-development",
+        "path": "skills/constraint-driven-development/SKILL.md"
+      },
+      {
+        "id": "context-engineering",
+        "path": "skills/context-engineering/SKILL.md"
+      },
+      {
+        "id": "dart-cli-development",
+        "path": "skills/dart-cli-development/SKILL.md"
+      },
+      {
+        "id": "dart-code-quality",
+        "path": "skills/dart-code-quality/SKILL.md"
+      },
+      {
+        "id": "dart-dependency-management",
+        "path": "skills/dart-dependency-management/SKILL.md"
+      },
+      {
+        "id": "dart-testing",
+        "path": "skills/dart-testing/SKILL.md"
+      },
+      {
+        "id": "deprecation-and-migration",
+        "path": "skills/deprecation-and-migration/SKILL.md"
+      },
+      {
+        "id": "diagnosing-bugs",
+        "path": "skills/diagnosing-bugs/SKILL.md"
+      },
+      {
+        "id": "dispatching-parallel-agents",
+        "path": "skills/dispatching-parallel-agents/SKILL.md"
+      },
+      {
+        "id": "dns-filter-management",
+        "path": "skills/dns-filter-management/SKILL.md"
+      },
+      {
+        "id": "dns-resolver-configuration",
+        "path": "skills/dns-resolver-configuration/SKILL.md"
+      },
+      {
+        "id": "documentation-and-adrs",
+        "path": "skills/documentation-and-adrs/SKILL.md"
+      },
+      {
+        "id": "domain-modeling",
+        "path": "skills/domain-modeling/SKILL.md"
+      },
+      {
+        "id": "doubt-driven-development",
+        "path": "skills/doubt-driven-development/SKILL.md"
+      },
+      {
+        "id": "ea",
+        "path": "skills/ea/SKILL.md"
+      },
+      {
+        "id": "executing-plans",
+        "path": "skills/executing-plans/SKILL.md"
+      },
+      {
+        "id": "finishing-a-development-branch",
+        "path": "skills/finishing-a-development-branch/SKILL.md"
+      },
+      {
+        "id": "fire-tv-diagnostics",
+        "path": "skills/fire-tv-diagnostics/SKILL.md"
+      },
+      {
+        "id": "flutter-architecture",
+        "path": "skills/flutter-architecture/SKILL.md"
+      },
+      {
+        "id": "flutter-debugging",
+        "path": "skills/flutter-debugging/SKILL.md"
+      },
+      {
+        "id": "flutter-localization",
+        "path": "skills/flutter-localization/SKILL.md"
+      },
+      {
+        "id": "flutter-navigation",
+        "path": "skills/flutter-navigation/SKILL.md"
+      },
+      {
+        "id": "flutter-networking",
+        "path": "skills/flutter-networking/SKILL.md"
+      },
+      {
+        "id": "flutter-testing",
+        "path": "skills/flutter-testing/SKILL.md"
+      },
+      {
+        "id": "flutter-ui-development",
+        "path": "skills/flutter-ui-development/SKILL.md"
+      },
+      {
+        "id": "fork-maintenance",
+        "path": "skills/fork-maintenance/SKILL.md"
+      },
+      {
+        "id": "frontend-ui-engineering",
+        "path": "skills/frontend-ui-engineering/SKILL.md"
+      },
+      {
+        "id": "git-workflow-and-versioning",
+        "path": "skills/git-workflow-and-versioning/SKILL.md"
+      },
+      {
+        "id": "grilling",
+        "path": "skills/grilling/SKILL.md"
+      },
+      {
+        "id": "handoff",
+        "path": "skills/handoff/SKILL.md"
+      },
+      {
+        "id": "improve-codebase-architecture",
+        "path": "skills/improve-codebase-architecture/SKILL.md"
+      },
+      {
+        "id": "incremental-implementation",
+        "path": "skills/incremental-implementation/SKILL.md"
+      },
+      {
+        "id": "loop-me",
+        "path": "skills/loop-me/SKILL.md"
+      },
+      {
+        "id": "migrate-to-shoehorn",
+        "path": "skills/migrate-to-shoehorn/SKILL.md"
+      },
+      {
+        "id": "observability-and-instrumentation",
+        "path": "skills/observability-and-instrumentation/SKILL.md"
+      },
+      {
+        "id": "perfect-docs",
+        "path": "skills/perfect-docs/SKILL.md"
+      },
+      {
+        "id": "performance-optimization",
+        "path": "skills/performance-optimization/SKILL.md"
+      },
+      {
+        "id": "pr",
+        "path": "skills/pr/SKILL.md"
+      },
+      {
+        "id": "prototype",
+        "path": "skills/prototype/SKILL.md"
+      },
+      {
+        "id": "react-doctor",
+        "path": "skills/react-doctor/SKILL.md"
+      },
+      {
+        "id": "receiving-code-review",
+        "path": "skills/receiving-code-review/SKILL.md"
+      },
+      {
+        "id": "reliable-scripting",
+        "path": "skills/reliable-scripting/SKILL.md"
+      },
+      {
+        "id": "remote-server-administration",
+        "path": "skills/remote-server-administration/SKILL.md"
+      },
+      {
+        "id": "research",
+        "path": "skills/research/SKILL.md"
+      },
+      {
+        "id": "retro",
+        "path": "skills/retro/SKILL.md"
+      },
+      {
+        "id": "security-and-hardening",
+        "path": "skills/security-and-hardening/SKILL.md"
+      },
+      {
+        "id": "service-deployment",
+        "path": "skills/service-deployment/SKILL.md"
+      },
+      {
+        "id": "setup-matt-pocock-skills",
+        "path": "skills/setup-matt-pocock-skills/SKILL.md"
+      },
+      {
+        "id": "setup-ts-deep-modules",
+        "path": "skills/setup-ts-deep-modules/SKILL.md"
+      },
+      {
+        "id": "shipping-and-launch",
+        "path": "skills/shipping-and-launch/SKILL.md"
+      },
+      {
+        "id": "software-factory",
+        "path": "skills/software-factory/SKILL.md"
+      },
+      {
+        "id": "source-driven-development",
+        "path": "skills/source-driven-development/SKILL.md"
+      },
+      {
+        "id": "spec-driven-development",
+        "path": "skills/spec-driven-development/SKILL.md"
+      },
+      {
+        "id": "subagent-driven-development",
+        "path": "skills/subagent-driven-development/SKILL.md"
+      },
+      {
+        "id": "task-tracking",
+        "path": "skills/task-tracking/SKILL.md"
+      },
+      {
+        "id": "teach",
+        "path": "skills/teach/SKILL.md"
+      },
+      {
+        "id": "test-driven-development",
+        "path": "skills/test-driven-development/SKILL.md"
+      },
+      {
+        "id": "text-encoding-repair",
+        "path": "skills/text-encoding-repair/SKILL.md"
+      },
+      {
+        "id": "to-questionnaire",
+        "path": "skills/to-questionnaire/SKILL.md"
+      },
+      {
+        "id": "to-tickets",
+        "path": "skills/to-tickets/SKILL.md"
+      },
+      {
+        "id": "triage",
+        "path": "skills/triage/SKILL.md"
+      },
+      {
+        "id": "using-agent-skills",
+        "path": "skills/using-agent-skills/SKILL.md"
+      },
+      {
+        "id": "using-git-worktrees",
+        "path": "skills/using-git-worktrees/SKILL.md"
+      },
+      {
+        "id": "verification-before-completion",
+        "path": "skills/verification-before-completion/SKILL.md"
+      },
+      {
+        "id": "wait-what",
+        "path": "skills/wait-what/SKILL.md"
+      },
+      {
+        "id": "wayfinder",
+        "path": "skills/wayfinder/SKILL.md"
+      },
+      {
+        "id": "wizard",
+        "path": "skills/wizard/SKILL.md"
+      },
+      {
+        "id": "writing-plans",
+        "path": "skills/writing-plans/SKILL.md"
+      },
+      {
+        "id": "writing-skills",
+        "path": "skills/writing-skills/SKILL.md"
+      }
+    ],
+    "commands": [],
+    "hooks": [],
+    "mcpServers": [],
+    "reminders": []
+  }
+}

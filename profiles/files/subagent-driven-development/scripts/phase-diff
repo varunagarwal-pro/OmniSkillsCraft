@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Write one review file for all uncommitted work in the current repository:
+# status, changes to tracked files, and the full text of new files. Never touches the index.
+#   bash phase-diff OUTFILE
+set -euo pipefail
+[ $# -eq 1 ] || { echo "usage: phase-diff OUTFILE" >&2; exit 2; }
+case "$1" in /*|?:*) out=$1 ;; *) out=$PWD/$1 ;; esac
+cd "$(git rev-parse --show-toplevel)"
+mkdir -p "$(dirname "$out")"
+if git ls-files --error-unmatch -- "$out" >/dev/null 2>&1; then echo "refusing: $out is tracked by Git" >&2; exit 2; fi
+rm -f "$out"          # an earlier review file is not part of the work
+tmp=$(mktemp)
+{
+  echo "# Review package: uncommitted work since $(git rev-parse --short HEAD)"
+  echo; echo "## Status"; git status --short
+  echo; echo "## Diff"; git diff -U10 HEAD
+  git ls-files -z --others --exclude-standard -- . ':!.omniskillscraft' | while IFS= read -r -d '' f; do
+    git diff --no-index -- /dev/null "$f" || true
+  done
+} > "$tmp"
+mv "$tmp" "$out"
+echo "wrote $out: $(wc -l < "$out" | tr -d ' ') lines"

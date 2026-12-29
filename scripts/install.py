@@ -1,0 +1,493 @@
+#!/usr/bin/env python3
+"""Install OmniSkillsCraft skills into coding agents. See docs/setup/README.md for examples."""
+import argparse, hashlib, json, os, re, shutil, stat, sys, time, tomllib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+MARKER = ".omniskillscraft.json"
+NEW, OLD = ".omniskillscraft-new-", ".omniskillscraft-old-"      # beside the skills, only while one is being replaced
+JUNK = {".DS_Store", "Thumbs.db", "desktop.ini"}
+DEFAULT_PACKS = "core,quality,knowledge"
+TOOLS = {  # tool: (project folder, user folder)
+    "claude": (".claude/skills", ".claude/skills"), "codex": (".agents/skills", ".agents/skills"),
+    "gemini": (".agents/skills", ".gemini/skills"), "copilot": (".github/skills", ".copilot/skills"),
+    "cursor": (".cursor/skills", ".cursor/skills"), "antigravity": (".agents/skills", ".gemini/config/skills"),
+    "opencode": (".opencode/skills", ".config/opencode/skills"), "commandcode": (".commandcode/skills", ".commandcode/skills"),
+    "kiro": (".kiro/skills", ".kiro/skills"), "cline": (".cline/skills", ".cline/skills"),
+    "agents": (".agents/skills", ".agents/skills"),
+}
+ALIASES = {"vscode": "copilot", "visualstudio": "copilot", "windsurf": "agents", "devin": "agents", "junie": "agents", "zed": "agents"}      # same folders
+EXTRAS = {  # tool: [(kind, project folder, user folder, suffix in this repository, suffix when installed)]
+    "claude": [("commands", ".claude/commands", ".claude/commands", ".md", ".md"), ("agents", ".claude/agents", ".claude/agents", ".md", ".md")],
+    "gemini": [("commands", ".gemini/commands", ".gemini/commands", ".toml", ".toml")],
+    "opencode": [("commands", ".opencode/commands", ".config/opencode/commands", ".md", ".md")],
+    "copilot": [("commands", ".github/prompts", None, ".md", ".prompt.md"), ("agents", ".github/agents", None, ".md", ".agent.md")],
+}
+LOCKABLE = {"claude", "codex", "agents"}
+failed = False
+
+
+def problem(text):
+    global failed
+    failed = True
+    print(f"  ERROR  {text}")
+
+
+def index():
+    return json.loads((ROOT / "skills" / "index.json").read_text(encoding="utf-8"))
+
+
+def usable(name):
+    """A plain folder name that works on every system."""
+    device = re.fullmatch(r"(?i)(con|prn|aux|nul|com\d|lpt\d)(\..*)?", name)
+    return bool(re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_. -]{0,99}", name)) and name[-1] not in ". " and not device
+
+
+def check_names(packs, skills, also=()):
+    data = index()
+    known = {s["name"] for s in data["skills"]} | set(also)
+    bad = [p for p in packs if p != "all" and p not in data["packs"]] + [s for s in skills if s not in known]
+    if bad:
+        sys.exit(f"unknown pack or skill: {', '.join(bad)} (try --list)")
+
+
+def select(packs, extra):
+    data = index()
+    known = {s["name"] for s in data["skills"]}
+    chosen = {s["name"] for s in data["skills"] if s["pack"] in packs or "all" in packs} | set(extra)
+    todo = list(chosen)
+    while todo:  # pull in sibling skills that a chosen skill links to
+        for md in (ROOT / "skills" / todo.pop()).rglob("*"):
+            if md.suffix in (".md", ".sh") or (md.is_file() and not md.suffix):
+                for name in re.findall(r"\.\./([a-z0-9-]+)/", md.read_text(encoding="utf-8", errors="ignore")):
+                    if name in known and name not in chosen:
+                        chosen.add(name)
+                        todo.append(name)
+    return sorted(chosen)
+
+
+def load_profile(name):
+    path = ROOT / "profiles" / f"{name}.toml"
+    if not re.fullmatch(r"[a-z0-9-]+", name) or not path.exists():
+        sys.exit(f"unknown profile: {name}. If this folder still remembers an old one, add --no-profile")
+    return tomllib.loads(path.read_text(encoding="utf-8")) | {"name": name}
+
+
+def after_frontmatter(text, block):
+    m = re.match(r"^(---\n.*?\n---\n)(.*)$", text, re.S)
+    return f"{m[1]}\n{block}\n{m[2]}" if m else f"{block}\n\n{text}"
+
+
+# --- files
+
+def exists(path):
+    return path.exists() or path.is_symlink()
+
+
+def remove(path):
+    def writable(func, p, _):        # Windows refuses to delete read-only files
+        os.chmod(p, stat.S_IWRITE)
+        func(p)
+    if path.is_symlink() or path.is_file():
+        if not path.is_symlink():
+            os.chmod(path, stat.S_IWRITE | stat.S_IREAD)
+        path.unlink()
+    elif path.is_dir():
+        shutil.rmtree(path, **({"onexc": writable} if sys.version_info >= (3, 12) else {"onerror": writable}))
+
+
+def digest(path):
+    """Fingerprint of an installed item, to notice when the user has changed it."""
+    if path.is_symlink():
+        return "link:" + os.readlink(path)
+    h = hashlib.sha256()        # the same on every system: fixed order, and Git may change line endings
+    for p in sorted(path.rglob("*"), key=lambda p: p.relative_to(path).as_posix()) if path.is_dir() else [path]:
+        if "__pycache__" in p.parts or p.name in JUNK:
+            continue
+        h.update(p.relative_to(path).as_posix().encode() + b"\0")
+        if p.is_symlink():
+            h.update(os.readlink(p).encode())
+        elif p.is_file():
+            h.update(hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).digest())
+    return h.hexdigest()
+
+
+def backup(target):
+    place = target.parent.parent / "omniskillscraft-backup" / f"{target.name}-{time.time_ns()}"
+    print(f"  backup {target} -> {place}")
+    place.parent.mkdir(parents=True, exist_ok=True)
+    shutil.move(str(target), str(place))
+
+
+def retire(target, known_digest):
+    """Take an item of ours away. If its content is not what was installed, keep a backup."""
+    if not exists(target):
+        return
+    if known_digest and digest(target) == known_digest:
+        old = target.with_name(OLD + target.name)
+        remove(old)
+        target.rename(old)      # fails as a whole when a file is open in another program, so nothing is half deleted
+        try:
+            remove(old)
+        except OSError as e:
+            print(f"  could not delete {old}: {e}. The next run tries again")
+    else:
+        print(f"  CHANGED {target} was edited after it was installed")
+        backup(target)
+
+
+# --- what this installer put in a folder
+
+def read_state(dest):
+    """{"items": {name: [tools]}, "digests": {name: text}, "profiles": [], "lock": bool, "private": [names]}
+
+    The file lies in the user's project and may come from someone else, so no name in it may lead outside the folder.
+    """
+    empty = {"items": {}, "digests": {}, "profiles": [], "lock": False, "private": []}
+    marker = dest / MARKER
+    if not marker.exists():
+        return empty
+    try:
+        raw = json.loads(marker.read_text(encoding="utf-8"))
+        items = {n: [t for t in tools if t in TOOLS] for n, tools in raw.get("items", {}).items()}
+        state = empty | {"digests": dict(raw.get("digests", {})), "lock": raw.get("lock") is True,
+                         "profiles": [p for p in raw.get("profiles", []) if isinstance(p, str)],
+                         "private": [p for p in raw.get("private", []) if isinstance(p, str) and p in items]}
+    except (ValueError, AttributeError, TypeError):
+        sys.exit(f"{marker} is damaged. Move it away and run the installer again.")
+    for name, tools in items.items():
+        if usable(name):
+            state["items"][name] = tools
+        else:
+            print(f"  IGNORED unsafe name in {marker}: {name!r}")
+    return state
+
+
+def write_state(dest, state):
+    marker = dest / MARKER
+    if state["items"]:
+        dest.mkdir(parents=True, exist_ok=True)
+        fresh = marker.with_name(MARKER + ".new")
+        fresh.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8", newline="\n")
+        os.replace(fresh, marker)           # never a half-written file
+    else:
+        marker.unlink(missing_ok=True)
+
+
+def release(dest, state, tools, names, dry_run):
+    """Drop these tools' claim on the names. An item goes only when no other tool still claims it."""
+    for name in sorted(names):
+        claims = [c for c in state["items"][name] if c not in tools]
+        if claims:
+            state["items"][name] = claims
+            continue
+        print(f"  {'would remove' if dry_run else 'remove'} {dest / name}")
+        if not dry_run:
+            try:
+                retire(dest / name, state["digests"].get(name))
+            except OSError as e:
+                problem(f"{name}: {e}")
+                continue
+        del state["items"][name]
+        state["digests"].pop(name, None)
+        if name in state["private"]:
+            state["private"].remove(name)
+    if not dry_run and dest.exists():
+        write_state(dest, state)
+
+
+def put(name, src, dest, state, tools, args, edit=None, private=False):
+    """Install or update one item. It is prepared beside its place and swapped in when complete."""
+    target, owned = dest / name, name in state["items"]
+    a, b = src.resolve(), target.resolve()
+    if src.is_dir() and not target.is_symlink() and (a == b or a in b.parents or b in a.parents):
+        return problem(f"{name}: the source and the installed skill are the same folder")
+    if exists(target) and not owned and not args.force and (args.dry_run or edit or args.link or digest(target) != digest(src)):
+        print(f"  SKIP   {target} exists and was not installed by this script (use --force)")
+        return False
+    if args.dry_run:
+        print(f"  would install {target}")
+        state["items"].setdefault(name, []).extend(t for t in tools if t not in state["items"].get(name, []))
+        return True
+    new = dest / (NEW + name)
+    try:
+        dest.mkdir(parents=True, exist_ok=True)
+        remove(new)
+        linked = False
+        if args.link and not edit:
+            try:
+                new.symlink_to(a, target_is_directory=src.is_dir())
+                linked = True
+            except OSError:           # Windows without Developer Mode
+                print(f"  cannot create a symlink, copying instead: {name}")
+        if not linked:
+            if src.is_dir():
+                shutil.copytree(src, new, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".git", *JUNK))
+            else:
+                shutil.copy2(src, new)
+            if edit:
+                edit(new)
+        fresh = digest(new)
+        if exists(target):
+            if digest(target) == fresh:       # up to date, or left over from an interrupted run
+                remove(new)
+            else:
+                retire(target, state["digests"].get(name)) if owned else backup(target)
+        if exists(new):
+            new.rename(target)
+        state["items"][name] = sorted(set(state["items"].get(name, [])) | set(tools))
+        state["digests"][name] = fresh
+        state["private"] = sorted(set(state["private"]) - {name} | ({name} if private else set()))
+        write_state(dest, state)          # after every item, so that an interruption loses nothing
+    except (OSError, shutil.Error, ValueError) as e:
+        try:
+            remove(new)
+        except OSError:
+            pass
+        return problem(f"{name}: {e}")
+    return True
+
+
+def tidy(dest, dry_run):
+    """Remove what an interrupted run left behind."""
+    for p in [*dest.glob(NEW + "*"), *dest.glob(OLD + "*")] if dest.is_dir() and not dry_run else []:
+        try:
+            remove(p)
+        except OSError as e:
+            print(f"  could not delete {p}: {e}")
+
+
+# --- options that change a skill or command
+
+def edit_text(path, change):
+    path.write_text(change(path.read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
+
+
+def skill_editor(name, profiles, locked):
+    applies = [p for p in profiles if name in p["skills"]]
+    if not applies and not locked:
+        return None
+
+    def edit(folder):
+        for p in applies:
+            for r in p.get("replace", []):
+                if r["skill"] == name:
+                    edit_text(folder / r["file"], lambda t: t.replace(r["old"], r["new"], 1))
+            for skill, rel in p.get("files", []):
+                if skill == name:
+                    (folder / rel).parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(ROOT / "profiles" / "files" / skill / rel, folder / rel)
+            block = "\n".join(x for x in (p["override"].strip(), p.get("extra", {}).get(name, "").strip()) if x)
+            edit_text(folder / "SKILL.md", lambda t: after_frontmatter(t, block + "\n"))
+        if locked:
+            edit_text(folder / "SKILL.md", lambda t: t.replace("---\n", "---\ndisable-model-invocation: true\n", 1))
+            (folder / "agents").mkdir(exist_ok=True)
+            (folder / "agents" / "openai.yaml").write_text("policy:\n  allow_implicit_invocation: false\n", encoding="utf-8", newline="\n")
+    return edit
+
+
+def command_editor(name, profiles):
+    applies = [p for p in profiles if name in p["commands"]]
+    if not applies:
+        return None
+
+    def edit(path):
+        for p in applies:
+            block = p["override"].strip()
+            if path.suffix == ".toml":
+                edit_text(path, lambda t: re.sub(r'(?m)^prompt = "', lambda m: m[0] + json.dumps(block)[1:-1] + "\\n\\n", t))
+            else:
+                edit_text(path, lambda t: after_frontmatter(t, block + "\n"))
+    return edit
+
+
+def install_extras(tool, base, column, skills, profiles, args):
+    """Commands whose skill is installed, and the reviewer agents that those commands start. An uninstall only removes."""
+    wanted_commands = {c: v for c, v in index()["commands"].items() if v["skill"] in skills}
+    for kind, *folders, suffix, new_suffix in EXTRAS.get(tool, []):
+        if not folders[column]:
+            continue
+        dest = base / folders[column]
+        tidy(dest, args.dry_run)
+        state = read_state(dest)
+        if kind == "commands":
+            names = {v["gemini"] if tool == "gemini" else c: c for c, v in wanted_commands.items()}
+        else:
+            names = {a: a for v in wanted_commands.values() for a in v["agents"]}
+        release(dest, state, [tool], [n for n in state["items"] if n not in {k + new_suffix for k in names}], args.dry_run)
+        if args.uninstall:
+            continue
+        done = sum(bool(put(n + new_suffix, ROOT / kind / (n + suffix), dest, state, [tool], args,
+                            command_editor(c, profiles) if kind == "commands" else None)) for n, c in sorted(names.items()))
+        if done:
+            print(f"  {done} {kind} in {dest}")
+
+
+def agents_md(project, tools, dry_run):
+    """Create a starter AGENTS.md. An existing file belongs to the user and is never changed."""
+    files = {"AGENTS.md": (ROOT / "templates" / "AGENTS.md").read_text(encoding="utf-8")}
+    if {"claude", "all"} & set(tools):
+        files["CLAUDE.md"] = "@AGENTS.md\n"
+    for name, text in files.items():
+        path = project / name
+        if exists(path):
+            print(f"  KEEP   {path} is yours and was not changed")
+            if name == "CLAUDE.md" and path.is_file() and "@AGENTS.md" not in path.read_text(encoding="utf-8", errors="ignore"):
+                print("         It does not load AGENTS.md. Add the line @AGENTS.md to it if you want that.")
+        else:
+            print(f"  {'would create' if dry_run else 'create'} {path}")
+            if not dry_run:
+                path.write_text(text, encoding="utf-8", newline="\n")
+
+
+def check_installed(args):
+    """Report what is installed and whether each folder is complete."""
+    problems = found = 0
+    for scope, base, column in (("project", args.project, 0), ("user", Path.home(), 1)):
+        folders = {}
+        for tool in TOOLS:
+            if not args.tool or "all" in args.tool or tool in args.tool:
+                folders.setdefault(base / TOOLS[tool][column], []).append(tool)
+        for dest, tools in folders.items():
+            state = read_state(dest)
+            if not state["items"]:
+                continue
+            found += 1
+            missing = [n for n in state["items"] if not (dest / n / "SKILL.md").exists()]
+            changed = [n for n in state["items"] if n not in missing and digest(dest / n) != state["digests"].get(n)]
+            extra = [d.name for d in dest.iterdir() if (d / "SKILL.md").exists() and d.name not in state["items"] and not d.name.startswith((NEW, OLD))]
+            print(f"{scope}: {dest}\n  for {', '.join(tools)}\n  {len(state['items'])} from OmniSkillsCraft, {len(extra)} others" + (f", profile: {', '.join(state['profiles'])}" if state["profiles"] else ""))
+            for n in missing:
+                print(f"  MISSING {n}: run the installer again")
+            for n in changed:
+                print(f"  CHANGED {n}: edited after it was installed")
+            problems += len(missing)
+    if not found:
+        print(f"Nothing installed by this script was found in {args.project.resolve()} or your user folders. Name your project with --project.")
+    return 1 if problems or not found else 0
+
+
+def install_skills(dest, tools, names, private, args):
+    """Install into one skills folder. Returns (skills now there for these tools, profiles)."""
+    tidy(dest, args.dry_run)
+    state = read_state(dest)
+    wanted = sorted(set(([] if args.no_profile else state["profiles"]) + args.profile))
+    lock = args.lock_manual or (state["lock"] and not args.no_profile)
+    refresh = wanted != state["profiles"] or lock != state["lock"]
+    profiles = [load_profile(p) for p in wanted]
+    if args.lock_manual and not LOCKABLE & set(tools):
+        print("  NOTE   --lock-manual has no effect here. Only Claude Code and Codex have such a lock")
+    chosen = set(names)
+    for p in profiles:
+        for n in list(chosen):
+            chosen.update(p.get("requires", {}).get(n, []))
+    requested = {n: ROOT / "skills" / n for n in sorted(chosen)} | private
+    if args.prune:
+        release(dest, state, tools, [n for n in state["items"] if n not in requested], args.dry_run)
+    todo = dict(requested)
+    if refresh:                 # options apply to the whole folder, so refresh what is already there
+        for name in state["items"]:
+            if (ROOT / "skills" / name).is_dir() and name not in state["private"]:
+                todo.setdefault(name, ROOT / "skills" / name)
+    state["profiles"], state["lock"] = wanted, lock
+    count = 0
+    for name, src in todo.items():
+        claims = tools if name in requested else state["items"][name]
+        if name in state["private"] and name not in private:
+            print(f"  KEEP   {name} is your private version. Pass --private to update it")
+            continue
+        everyone = set(claims) | set(state["items"].get(name, []))
+        locked = lock and bool(LOCKABLE & everyone) and name not in private and (src / ".manual-only").exists()
+        if put(name, src, dest, state, claims, args, None if name in private else skill_editor(name, profiles, locked), name in private):
+            count += 1
+    for name in sorted(state["items"]):
+        if name not in state["private"] and not (ROOT / "skills" / name).is_dir():
+            print(f"  OLD    {name} is no longer in this collection. Remove it with --uninstall --skill {name}")
+    if not args.dry_run and dest.exists():
+        write_state(dest, state)
+    print(f"  {count} {'would be ' if args.dry_run else ''}installed or updated, {len(state['items'])} managed in total" + (f", profile: {', '.join(wanted)}" if wanted else ""))
+    return state, profiles
+
+
+def main():
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(errors="backslashreplace")     # a path may hold characters that the console cannot show
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--tool", action="append", choices=[*TOOLS, *ALIASES, "all"])
+    ap.add_argument("--scope", choices=["project", "user"], default="project")
+    ap.add_argument("--project", type=Path, default=Path.cwd())
+    ap.add_argument("--pack", default=None, help=f"comma list or 'all' (default {DEFAULT_PACKS})")
+    ap.add_argument("--skill", action="append", default=[])
+    ap.add_argument("--profile", action="append", default=[])
+    ap.add_argument("--private", type=Path, help="folder of your own skill folders")
+    for flag in ("--lock-manual", "--link", "--force", "--dry-run", "--uninstall", "--list", "--prune", "--no-profile", "--agents-md", "--check"):
+        ap.add_argument(flag, action="store_true")
+    args = ap.parse_args()
+
+    args.tool = [ALIASES.get(t, t) for t in args.tool or []]
+
+    if args.list:
+        data = index()
+        for pack, about in data["packs"].items():
+            print(f"\n{pack}: {about}")
+            print("  " + " ".join(s["name"] for s in data["skills"] if s["pack"] == pack))
+        return
+    if args.scope == "project" and not args.project.is_dir():
+        ap.error(f"--project: there is no folder {args.project}")
+    if args.check:
+        sys.exit(check_installed(args))
+    if not args.tool:
+        ap.error("--tool is required")
+    if args.scope == "project" and args.project.resolve() == ROOT and not args.uninstall:
+        ap.error("--project must be your own project, not this repository")
+    if args.agents_md and args.scope == "user":
+        ap.error("--agents-md works with --project, not with --scope user")
+
+    if args.uninstall and (args.private or args.profile):
+        ap.error("--uninstall takes --skill or --pack. To remove a private skill, name it with --skill")
+    packs = [p for p in (args.pack or "").split(",") if p]
+    private = {}
+    if args.private:
+        if not args.private.is_dir():
+            ap.error(f"--private: there is no folder {args.private}")
+        private = {d.name: d.resolve() for d in sorted(args.private.iterdir()) if (d / "SKILL.md").exists()}
+        if not private:
+            ap.error(f"--private: no skill folders in {args.private}")
+        ours = {s["name"].lower(): s["name"] for s in index()["skills"]}
+        for name in private:
+            if not usable(name) or ours.get(name.lower(), name) != name:
+                ap.error(f"--private: rename the folder {name!r}. Use letters, digits, dots, hyphens or underscores, and not another skill's name in different capitals")
+
+    base = Path.home() if args.scope == "user" else args.project
+    column = 1 if args.scope == "user" else 0
+    chosen_tools = list(TOOLS) if "all" in args.tool else list(dict.fromkeys(args.tool))
+    folders = {}
+    for tool in chosen_tools:
+        folders.setdefault(base / TOOLS[tool][column], []).append(tool)   # several tools share .agents/skills
+
+    check_names(packs, args.skill, {n for dest in folders for n in read_state(dest)["items"]} if args.uninstall else ())
+    if args.uninstall:
+        only = set(args.skill) | {s["name"] for s in index()["skills"] if s["pack"] in packs or "all" in packs} if packs or args.skill else None
+    else:
+        names = select(packs or ([] if args.skill else DEFAULT_PACKS.split(",")), args.skill)
+        if args.agents_md:
+            agents_md(args.project, args.tool, args.dry_run)
+    for dest, tools in folders.items():
+        print(f"{'+'.join(tools)}: {dest}")
+        if args.uninstall:      # exactly what was named: never pull linked skills into a removal
+            tidy(dest, args.dry_run)
+            state, profiles = read_state(dest), []
+            mine = [n for n, claims in state["items"].items() if set(claims) & set(tools) and (only is None or n in only)]
+            release(dest, state, tools, mine, args.dry_run)
+        else:
+            state, profiles = install_skills(dest, tools, names, private, args)
+        sharing = [t for t in TOOLS if t not in tools and any(t in claims for claims in state["items"].values())
+                   and any(f[1 + column] and (base / f[1 + column] / MARKER).exists() for f in EXTRAS.get(t, []))]
+        for tool in tools + sharing:         # an option changed here also changes the commands of the tools that share the folder
+            install_extras(tool, base, column, {n for n, claims in state["items"].items() if tool in claims}, profiles, args)
+    if failed:
+        sys.exit("Some items could not be processed. See the ERROR lines above.")
+
+
+if __name__ == "__main__":
+    main()

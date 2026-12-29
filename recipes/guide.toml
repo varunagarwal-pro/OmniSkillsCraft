@@ -1,0 +1,271 @@
+# One entry for every skill. build.py uses it in the README table, SKILLS_GUIDE.md and the skill router,
+# and fails if a skill is missing here.
+# use = when a person would want it, in plain words
+# say = an example request
+
+# --- core
+[using-agent-skills]
+use = "You do not know which skill fits the job"
+say = "Which skill should I use to add a login page, and in what order?"
+[brainstorming]
+use = "You have an idea, clear or vague, and want a design before any code"
+say = "Let's brainstorm a price alert feature."
+[grilling]
+use = "You want hard questions about a plan, or your request is still unclear"
+say = "Grill me on my plan to move the database."
+[spec-driven-development]
+use = "You need a written specification: goals, scope and how to tell it is done"
+say = "Write a spec for the alert feature."
+[writing-plans]
+use = "A specification is agreed and must become small, ordered tasks"
+say = "Write a plan for this spec."
+[executing-plans]
+use = "A written plan is ready and one agent should carry it out"
+say = "Execute the plan in docs/plan.md."
+[subagent-driven-development]
+use = "A plan is ready, and a fresh helper agent should build and review each task"
+say = "Build this plan with subagents."
+[dispatching-parallel-agents]
+use = "Several independent problems can be worked on at the same time"
+say = "These three test files fail for different reasons. Fix them in parallel."
+[incremental-implementation]
+use = "A change touches several files and should grow in small working steps"
+say = "Add the alert endpoint in small steps."
+[test-driven-development]
+use = "You add behaviour or fix a bug, with the failing test first"
+say = "Fix this rounding bug test-first."
+[diagnosing-bugs]
+use = "Something is broken, slow or fails now and then"
+say = "Checkout hangs once in 50 runs. Find out why."
+[source-driven-development]
+use = "Code must follow the current official documentation, not memory"
+say = "Set up routing the way the official docs describe."
+[doubt-driven-development]
+use = "A decision is risky or hard to undo, and a second opinion should attack it"
+say = "Challenge this migration plan before we run it."
+[code-review-and-quality]
+use = "Code needs a review before it is merged"
+say = "Review my changes since main."
+[receiving-code-review]
+use = "You received review comments and must judge and handle them"
+say = "Go through the review comments on this pull request."
+[verification-before-completion]
+use = "Before anyone says that work is finished, fixed or passing"
+say = "Prove that this works."
+[using-git-worktrees]
+use = "New work needs its own folder and branch, separate from the current one"
+say = "Start this feature in a separate worktree."
+[finishing-a-development-branch]
+use = "A branch is complete and must be merged, turned into a pull request or dropped"
+say = "This branch is done. What now?"
+[git-workflow-and-versioning]
+use = "Commits, branches, conflicts, versions and changelogs"
+say = "Split these changes into clean commits."
+[pr]
+use = "You need the text for a pull request"
+say = "Write the pull request description."
+
+# --- quality
+[security-and-hardening]
+use = "Code handles user input, sign-in, secrets or outside services"
+say = "Check the login flow for security problems."
+[performance-optimization]
+use = "Something is too slow, and you want measurements before changes"
+say = "Find out why the dashboard loads slowly."
+[accessibility-engineering]
+use = "A web page must work with a keyboard and a screen reader"
+say = "Audit the sign-up form for accessibility."
+[code-simplification]
+use = "Code works but is hard to read"
+say = "Simplify this file without changing what it does."
+[constraint-driven-development]
+use = "The project needs a written quality standard that nobody can quietly lower"
+say = "Set up quality limits for this repository."
+[codebase-design]
+use = "You design a module and want a small interface that hides the details"
+say = "Design the interface for the data provider module."
+[improve-codebase-architecture]
+use = "You want a report on where the structure of a codebase could improve"
+say = "Use improve-codebase-architecture on this repository."
+
+# --- web
+[frontend-ui-engineering]
+use = "You build or change a web interface"
+say = "Build the results table."
+[browser-testing-with-devtools]
+use = "A page must be checked in a real browser (needs the Chrome DevTools MCP server)"
+say = "Check the login page in Chrome for errors."
+[api-and-interface-design]
+use = "You design an API or a boundary between modules"
+say = "Design the REST API for scans."
+[setup-ts-deep-modules]
+use = "A TypeScript project should enforce its module boundaries"
+say = "Use setup-ts-deep-modules in this repository."
+[migrate-to-shoehorn]
+use = "TypeScript tests use `as` to fake types"
+say = "Replace the `as` casts in these tests with shoehorn."
+[react-doctor]
+use = "You want an automatic health check of a React project"
+say = "Run react-doctor and explain the results."
+
+# --- ops
+[ci-cd-and-automation]
+use = "You set up or repair automatic builds, tests and releases"
+say = "Create a CI pipeline for this project."
+[shipping-and-launch]
+use = "You are about to release to real users"
+say = "Take me through the launch checklist."
+[observability-and-instrumentation]
+use = "You need logs, metrics and alerts to see what happens in production"
+say = "Add logging and metrics to the payment service."
+[deprecation-and-migration]
+use = "An old feature, API or system must be replaced and removed"
+say = "Plan the removal of the v1 API."
+[fork-maintenance]
+use = "Your customised fork must take in upstream changes without losing anything"
+say = "Bring the new upstream commits into our fork."
+
+# --- knowledge
+[documentation-and-adrs]
+use = "You write or update documentation, or record why a decision was made"
+say = "Record why we chose PostgreSQL."
+[domain-modeling]
+use = "The project needs agreed terms and a glossary"
+say = "Define what 'signal' and 'alert' mean in this project."
+[context-engineering]
+use = "The agent needs the right files and rules, or must read something very large"
+say = "Set up the context for this project."
+[research]
+use = "A question needs an answer from reliable sources, saved as a file"
+say = "Research the rate limits of this API."
+[perfect-docs]
+use = "A library needs a complete documentation site"
+say = "Audit our documentation site."
+[handoff]
+use = "You end a session and another one must continue"
+say = "Use handoff. The next session will build the alert screen."
+[retro]
+use = "A session is over and you want the next one to go better"
+say = "Use retro on this session."
+[writing-skills]
+use = "You create or improve a skill"
+say = "Write a skill for our release process."
+
+# --- extras
+[setup-matt-pocock-skills]
+use = "Once per repository, before the ticket skills: choose the tracker and labels"
+say = "Use setup-matt-pocock-skills to configure this repository."
+[to-tickets]
+use = "A plan must become tickets that show what blocks what"
+say = "Use to-tickets on this spec."
+[wayfinder]
+use = "The project is too large and unclear for one session"
+say = "Use wayfinder. I want to rebuild the whole platform."
+[triage]
+use = "Bug reports and pull requests are waiting to be sorted"
+say = "Use triage on the open issues."
+[prototype]
+use = "You want to see or feel an idea before you decide"
+say = "Prototype two versions of the alert screen."
+[wizard]
+use = "A person must do steps that an agent cannot, such as creating accounts"
+say = "Create a wizard that guides me through the cloud setup."
+[teach]
+use = "You want to learn a topic over several sessions"
+say = "Use teach. I want to learn Rust."
+[to-questionnaire]
+use = "Someone else has the answers you need"
+say = "Use to-questionnaire for the questions to our supplier."
+[wait-what]
+use = "The agent's last message made no sense to you"
+say = "Use wait-what."
+[article-writing]
+use = "You want to turn rough notes or ideas into an article"
+say = "Use article-writing. I have some rough notes on DNS."
+[loop-me]
+use = "You want to automate a repeated job and need its workflow written down"
+say = "Use loop-me for my weekly release checklist."
+[software-factory]
+use = "You design a system in which agents do development work"
+say = "Use software-factory to plan our agent setup."
+[ea]
+use = "You want an assistant that manages work for you and remembers what it learns"
+say = "Use ea. Keep an eye on the nightly builds."
+
+# --- dart-flutter
+[dart-testing]
+use = "You write Dart unit tests, mocks or coverage reports"
+say = "Write unit tests for the parser."
+[dart-code-quality]
+use = "Dart code has analyzer warnings or old-style syntax"
+say = "Fix the analyzer warnings."
+[dart-dependency-management]
+use = "`pub get` fails or packages need an update"
+say = "Resolve this version conflict."
+[dart-cli-development]
+use = "You build a command-line tool in Dart"
+say = "Build a Dart command-line tool that renames files."
+[flutter-architecture]
+use = "You structure a Flutter app into layers"
+say = "Set up the structure for the orders feature."
+[flutter-ui-development]
+use = "You build Flutter screens that fit every size"
+say = "Make this screen work on tablets."
+[flutter-navigation]
+use = "You set up routes, deep links or tabs in Flutter"
+say = "Add deep links to the product page."
+[flutter-networking]
+use = "A Flutter app calls an API or parses JSON"
+say = "Load the orders from the API."
+[flutter-localization]
+use = "A Flutter app needs more than one language"
+say = "Add Hindi and German translations."
+[flutter-testing]
+use = "You test Flutter widgets or whole user journeys"
+say = "Write widget tests for the cart screen."
+[flutter-debugging]
+use = "A Flutter app shows layout errors or crashes"
+say = "Fix this RenderFlex overflow."
+
+# --- android
+[android-release-engineering]
+use = "You version, sign, check and publish an Android app"
+say = "Prepare the next Android release."
+[android-tv-development]
+use = "You build an app that is used with a TV remote"
+say = "Check this screen for remote control navigation."
+[android-service-reliability]
+use = "An Android background or VPN service stops or hangs"
+say = "The VPN service stops overnight. Make it reliable."
+[fire-tv-diagnostics]
+use = "An app misbehaves on a Fire TV device"
+say = "Collect logs from the Fire TV while the video stalls."
+
+# --- infra
+[remote-server-administration]
+use = "You check or change servers over SSH"
+say = "Check disk space on all servers."
+[service-deployment]
+use = "You release a service to one or more servers"
+say = "Deploy the new version of the API."
+[chatops-bot-operations]
+use = "You change or release a chat bot that runs server commands"
+say = "Add a restart command to the Telegram bot."
+[cloudflare-administration]
+use = "You change DNS, firewall or Workers at Cloudflare"
+say = "Add a DNS record for the new subdomain."
+[dns-resolver-configuration]
+use = "The DNS servers built into an app or router change"
+say = "Add a second DNS-over-HTTPS server to the app."
+[dns-filter-management]
+use = "You maintain a DNS blocklist or an app broke because of one"
+say = "Find out which blocked domain breaks this app."
+[reliable-scripting]
+use = "You write or run a script that changes files or calls other programs"
+say = "Write a script that renames these images."
+[text-encoding-repair]
+use = "A file shows garbled characters"
+say = "Fix the strange characters in this README."
+[task-tracking]
+use = "Approved work needs a progress list that stays in the repository"
+say = "Create Tasks.md for this plan."

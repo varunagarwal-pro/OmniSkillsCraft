@@ -1,0 +1,89 @@
+# Profile: verify and commit once per phase. install.py --profile phase-cadence
+# Every "old" text must exist in the built skill; check.py fails if upstream changes it.
+skills = ["test-driven-development", "incremental-implementation", "executing-plans", "subagent-driven-development", "git-workflow-and-versioning", "code-simplification", "writing-plans"]
+commands = ["build", "test", "code-simplify"]
+files = [["subagent-driven-development", "scripts/phase-diff"]]
+
+override = """
+## Override: verify and commit once per phase
+
+The owner of this installation chose this rule. It replaces every step below (in this file, its references and its scripts) that says to run tests or commit after a task, step or cycle.
+
+- Inside a phase, run **no** tests, builds, type checks or commits. Tests are still **written** as part of each task.
+- When all edits of the phase are done, run **one** verification batch. Fix failures, re-run the failed items, then the whole batch once.
+- Then show the commit message and file list and **ask for approval**. Make **one** commit for the phase, staging only files the phase changed (never `git add -A`).
+- Work with no phases is one phase.
+- What this trades away: you no longer watch each test fail before writing the code.
+"""
+
+[requires]
+executing-plans = ["subagent-driven-development"]
+
+[extra]
+executing-plans = """
+**Running a plan under this rule:** do not use `scripts/task-start` or `scripts/task-done` (they expect a commit per task). Note each finished task in the progress ledger as `done, uncommitted`. At the end of the phase, after the verification batch, review the work with `bash ../subagent-driven-development/scripts/phase-diff <outfile>`.
+"""
+subagent-driven-development = """
+**Helper agents under this rule:**
+1. Dispatch one implementer per task, one at a time, in the same working tree. Do not use parallel mode. Do not use `scripts/review-package` between tasks: there are no task commits.
+2. Ledger lines say `Task N: done, uncommitted`.
+3. When the phase is written, run the verification batch yourself.
+4. Run `bash scripts/phase-diff <outfile>` and dispatch **one** task reviewer for the whole phase with that file and the batch output.
+5. Fix, re-run the batch, ask for approval, commit once. A whole-branch review may then use `review-package` as usual.
+"""
+
+[[replace]]
+skill = "subagent-driven-development"
+file = "implementer-prompt.md"
+old = "    3. Verify implementation works\n    4. Commit your work\n"
+new = "    3. Check your work by reading it; do not run tests or builds\n    4. Do not commit. The controller verifies and commits the whole phase\n"
+[[replace]]
+skill = "subagent-driven-development"
+file = "implementer-prompt.md"
+old = "    While iterating, run the focused test for what you're changing; run the\n    full suite once before committing, not after every edit.\n"
+new = "    Write the tests the task asks for but do not run them. This rule beats any\n    step in the task brief that says to run tests or commit.\n"
+[[replace]]
+skill = "subagent-driven-development"
+file = "implementer-prompt.md"
+old = "    Fix them, re-run the tests that cover the amended code, and append a fix\n    report to your report file: what you changed, the covering tests you\n    ran, the command, and the output. Reviewers will not re-run tests for\n    you — your report is the test evidence. Then reply with the same short\n    status contract as your first report.\n"
+new = "    Fix them and append to your report file what you changed. Do not run tests\n    or commit. Then reply with the same short status contract.\n"
+[[replace]]
+skill = "subagent-driven-development"
+file = "implementer-prompt.md"
+old = "    - What you tested and test results\n    - **TDD Evidence** (if TDD was required for this task):\n      - RED: command run, relevant failing output before implementation, and why the failure was expected\n      - GREEN: command run and relevant passing output after implementation\n"
+new = "    - Which tests you wrote (not yet run)\n"
+[[replace]]
+skill = "subagent-driven-development"
+file = "implementer-prompt.md"
+old = "    - Commits created (short SHA + subject)\n    - One-line test summary (e.g. \"14/14 passing, output pristine\")\n"
+new = "    - Files created or changed (you made no commit)\n    - One line: tests written, not yet run\n"
+[[replace]]
+skill = "subagent-driven-development"
+file = "implementer-prompt.md"
+old = "    - Is the test output pristine (no stray warnings or noise)?\n"
+new = "    - Would each test fail if the behaviour were missing?\n"
+[[replace]]
+skill = "subagent-driven-development"
+file = "task-reviewer-prompt.md"
+old = "    The implementer already ran the tests and reported results with TDD\n    evidence for exactly this code. Do not re-run the suite to confirm their\n    report."
+new = "    Implementers did not run tests. The controller ran one verification batch\n    after the phase and gives you its output; treat missing output as a finding.\n    Do not re-run the suite."
+[[replace]]
+skill = "subagent-driven-development"
+file = "re-review-prompt.md"
+old = "    The implementer re-ran the tests covering the amended code and appended\n    the results to the report file."
+new = "    The controller re-ran the verification batch after the fix and gives you\n    its output; the implementer did not run tests."
+[[replace]]
+skill = "writing-plans"
+file = "SKILL.md"
+old = "- \"Run it to make sure it fails\" - step\n- \"Implement the minimal code to make the test pass\" - step\n- \"Run the tests and make sure they pass\" - step\n- \"Commit\" - step\n"
+new = "- \"Implement the minimal code to make the test pass\" - step\n- Tests run and one commit is made at the end of each phase, not inside tasks\n"
+[[replace]]
+skill = "writing-plans"
+file = "SKILL.md"
+old = "- [ ] **Step 2: Run test to verify it fails**\n\nRun: `pytest tests/path/test.py::test_name -v`\nExpected: FAIL with \"function not defined\"\n\n- [ ] **Step 3:"
+new = "- [ ] **Step 2:"
+[[replace]]
+skill = "writing-plans"
+file = "SKILL.md"
+old = "- [ ] **Step 4: Run test to verify it passes**\n\nRun: `pytest tests/path/test.py::test_name -v`\nExpected: PASS\n\n- [ ] **Step 5: Commit**\n\n```bash\ngit add tests/path/test.py src/path/file.py\ngit commit -m \"add specific feature\"\n```\n"
+new = "No per-task test run or commit. End each phase of the plan with one step that runs the phase's test command and one step that asks for approval to commit.\n"

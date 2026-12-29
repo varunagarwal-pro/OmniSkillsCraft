@@ -1,0 +1,14 @@
+# Contributing
+
+Read `AGENTS.md` first: most files here are generated.
+
+| You want to | Do this |
+|---|---|
+| Improve one of our own skills | Edit `sources/own/<name>/` |
+| Add a skill | Create `sources/own/<name>/SKILL.md`, add it to a pack in `recipes/skills.toml` and describe it in `recipes/guide.toml`. First check that no existing skill does the same job |
+| Change a merge | Edit its recipe, and explain in the pull request why the new choice is better, with an example task if you can |
+| Take upstream changes | Follow `docs/UPSTREAM_MERGE_GUIDE.md` |
+| Fix a skill from another collection | Report it to that project. Use a `[[patch]]` here only if it cannot wait |
+| Correct a setup guide | Edit `docs/setup/`, and say which version of the agent you tried |
+
+Then build, check and run the tests as `AGENTS.md` describes.
