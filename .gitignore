@@ -1,0 +1,28 @@
+# Credentials & local env (camouflage standard)
+.astra
+*.astra
+.env
+.env.*
+
+# Scratch & temporary staging
+temp/
+*.tmp
+*.log
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Private and generated locally
+/private-skills/
+.secrets
+*.secrets
+Confidential/
+.local-leak-patterns.txt
+node_modules/
+__pycache__/
+*.swap-new
+*.swap-old
+*.pyc
