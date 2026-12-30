@@ -1,0 +1,8 @@
+#!/bin/sh
+# Keeps keys and credential files out of commits. Installed by: install.py --guards
+root=$(git rev-parse --show-toplevel) || exit 1
+for python in python3 python py; do
+  if "$python" -c "import tomllib" >/dev/null 2>&1; then exec "$python" "$root/.agents/guards/guard.py" pre-commit; fi
+done
+echo "The commit was not checked for secrets: Python 3.11 or newer was not found." >&2
+exit 1

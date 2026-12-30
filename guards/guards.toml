@@ -1,0 +1,40 @@
+# What the guards watch. See docs/setup/guards.md.
+# Paths are relative to the project folder. * stays inside one folder, ** crosses folders. Capitals do not matter.
+
+[git]
+enabled = true
+
+[rules]            # the user is asked before one of these files changes
+enabled = true
+files = [
+  "**/AGENTS.md", "**/CLAUDE.md", "**/GEMINI.md", "**/.claude/settings*.json", "**/.claude/rules/**",
+  "**/.agents/protocols/**", "**/.agents/guards/**", "**/.agents/hooks.json", "**/.codex/hooks.json", "**/.gemini/settings.json",
+  "**/.github/hooks/**", "**/.github/copilot-instructions.md", "**/.github/instructions/**",
+]
+except = ["**/temp/**", "**/node_modules/**"]
+
+[secrets]          # asked before one of these is read, or named in a command
+enabled = true
+files = ["**/.env", "**/.env.*", "**/*.env", "**/.envrc", "**/.astra", "**/*.astra", "**/*.pem", "**/*.key", "**/*.p12", "**/*.pfx", "**/*.jks", "**/*.keystore",
+         "**/keystore.properties", "**/id_rsa", "**/id_dsa", "**/id_ecdsa", "**/id_ed25519", "**/credentials.json", "**/.git-credentials", "**/.netrc", "**/_netrc", "**/.pypirc",
+         "~/.npmrc", "~/.aws/credentials", "~/.kube/config", "~/.docker/config.json", "~/.config/gh/hosts.yml"]
+except = ["**/*.example", "**/*.sample", "**/*.pub"]
+
+[delete]           # asked before a delete of whole folders, a delete with a wildcard, or a move
+enabled = true
+free = ["**/temp/**", "**/tmp/**", "**/node_modules/**", "**/__pycache__/**", "**/build/**", "**/dist/**", "**/out/**", "**/target/**", "**/coverage/**",
+        "**/.next/**", "**/.pytest_cache/**", "**/.mypy_cache/**", "**/.ruff_cache/**", "**/.gradle/**", "**/.venv/**"]     # no question for these
+
+[remote]           # asked before a command that reaches a server or changes a firewall or cloud service
+enabled = true
+extra = []         # more of them, as regular expressions, for example "deploy\\.sh .*--production"
+
+[location]         # new files that are refused, for example "*" for the project folder itself
+enabled = true
+refuse_new = []
+
+[tasks]            # a task may be marked as verified only with proof
+enabled = false
+files = ["**/Tasks.md"]
+checker = ""       # for example ".agents/protocols/task-tracking/scripts/evidence_gate.py"
+evidence = "temp/evidence"      # relative to the folder of the task file

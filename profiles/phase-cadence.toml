@@ -80,7 +80,7 @@ new = "- \"Implement the minimal code to make the test pass\" - step\n- Tests ru
 [[replace]]
 skill = "writing-plans"
 file = "SKILL.md"
-old = "- [ ] **Step 2: Run test to verify it fails**\n\nRun: `pytest tests/path/test.py::test_name -v`\nExpected: FAIL with \"function not defined\"\n\n- [ ] **Step 3:"
+old = "- [ ] **Step 2: Run test to verify it fails**\n\nRun: `pytest tests/path/test.py::test_name -v`\nExpected: FAIL because the behaviour is missing, not because of a typo or a broken test\n\n- [ ] **Step 3:"
 new = "- [ ] **Step 2:"
 [[replace]]
 skill = "writing-plans"

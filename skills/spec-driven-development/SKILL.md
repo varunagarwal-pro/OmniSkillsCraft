@@ -1,9 +1,20 @@
 ---
 name: spec-driven-development
-description: "Write a spec before coding: requirements, acceptance criteria, scope and boundaries. Use when starting a project, feature or significant change with no spec, drafting a PRD or requirements document, turning the current conversation into a spec, when requirements are unclear, or when evolving a shipped spec."
+description: "Write a spec before coding: requirements, acceptance criteria, scope and boundaries. Use when starting a new project, service, feature or significant change with no spec, when the requirements must be defined first or one large requirement must be decomposed into modules, drafting a PRD or requirements document, turning the current conversation into a spec, when requirements are unclear, or when evolving a shipped spec."
 ---
 
 # Spec-Driven Development
+
+## Start here
+
+- **Synthesis mode:** when the decisions are already in the conversation, skip the questions and follow `references/merged/matt-to-spec/GUIDE.md`, which contains its template. The stop for approval still applies: show the spec, and wait for a yes before you publish it to an issue tracker or add the `ready-for-agent` label. Otherwise run the gated workflow below.
+- Before asking for approval of a spec that others will build from, give `builder-check-prompt.md` to a fresh subagent (or re-read the draft as if you had never seen the chat) and fix what it would have to guess.
+
+**Full guides.** Open one when its line applies, and read it before you go on:
+
+| When | Open |
+|---|---|
+| Everything is already decided in the conversation, and it only has to be written down as a spec | [to-spec, from Matt Pocock](references/merged/matt-to-spec/GUIDE.md) |
 
 ## Overview
 
@@ -216,7 +227,7 @@ Break the plan into discrete, implementable tasks:
 
 ### Phase 4: Implement
 
-Execute tasks one at a time following `skills/incremental-implementation/SKILL.md` (`incremental-implementation`) and `skills/test-driven-development/SKILL.md` (`test-driven-development`). Use `skills/context-engineering/SKILL.md` (`context-engineering`) to load the right spec sections and source files at each step rather than flooding the agent with the entire spec.
+Execute tasks one at a time following `incremental-implementation` and `test-driven-development`. Use `context-engineering` to load the right spec sections and source files at each step rather than flooding the agent with the entire spec.
 
 ## Keeping the Spec Alive
 
@@ -307,14 +318,3 @@ Before proceeding to implementation, confirm:
 - [ ] If this is a change to a shipped spec, it is a delta spec referencing the original, not a rewrite of it
 - [ ] If the request bundles several independently testable capabilities, a capability map (module ids, dependency direction, build order) was approved before any module spec was written
 - [ ] Every module spec traces to a module id in the approved map
-
-## How the merged parts fit together
-
-- **Synthesis mode:** when the decisions are already in the conversation, skip the questions and follow `references/merged/matt-to-spec/GUIDE.md`, which contains its template. The stop for approval still applies: show the spec, and wait for a yes before you publish it to an issue tracker or add the `ready-for-agent` label. Otherwise run the gated workflow above.
-- Before asking for approval of a spec that others will build from, give `builder-check-prompt.md` to a fresh subagent (or re-read the draft as if you had never seen the chat) and fix what it would have to guess.
-
-## Full source guides
-
-Read one when the text above points you to it or you need its detail.
-
-- [Matt Pocock: to-spec](references/merged/matt-to-spec/GUIDE.md)

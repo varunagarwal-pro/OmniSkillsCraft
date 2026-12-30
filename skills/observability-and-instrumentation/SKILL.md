@@ -1,6 +1,6 @@
 ---
 name: observability-and-instrumentation
-description: "Instruments code so production behavior is visible and diagnosable. Use when adding logging, metrics, tracing, or alerting. Use when shipping any feature that runs in production and you need evidence it works. Use when production issues are reported but you can't tell what happened from the available data."
+description: "Makes the behaviour of running code visible and diagnosable. Use when adding structured logging, metrics, tracing of requests across services, dashboards or alerts, when deciding what to be paged for on an endpoint, or when a production problem cannot be explained from the available data."
 ---
 
 # Observability and Instrumentation

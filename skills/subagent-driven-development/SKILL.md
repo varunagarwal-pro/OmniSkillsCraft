@@ -1,9 +1,26 @@
 ---
 name: subagent-driven-development
-description: "Use when executing implementation plans with independent tasks in the current session"
+description: "Use when a written implementation plan with mostly independent tasks should be carried out with subagents, or tickets should be built in parallel, and helper agents are available. A fresh agent builds each task and another reviews it."
 ---
 
 # Subagent-Driven Development
+
+## Start here
+
+- Default is the sequential flow: one builder at a time, reviewed per task. The ban on parallel builders in the task loop applies to this flow.
+- **Parallel mode** (independent tickets at the same time): read `references/parallel-mode.md` before you start it, and again after a compaction. Use it only when the user wants speed and the tickets truly share no files or state. Each builder gets its own worktree (`using-git-worktrees`), and each ticket is reviewed **before** it is merged.
+- **Tickets and no plan:** first write them into a plan file, one `Task N` per ticket with what blocks it, so that the ledger, the briefs and the review packages work as they do for any plan.
+- For slices touching auth, money, data deletion or migrations, add a `doubt-driven-development` review.
+- **Models:** choose only among the models and options your app's agent tool offers. Where settings or policy fix the model, follow them and skip the model advice below.
+- **Your app's agent tool differs from the text?** Read its note in `../using-agent-skills/references/merged/superpowers-using-superpowers/references/` (Claude Code, Codex, Pi and others) before you dispatch.
+
+**Full guides.** Open one when its line applies, and read it before you go on:
+
+| When | Open |
+|---|---|
+| The work comes as a set of tickets, and those without open dependencies should be built at the same time | [implement-spec, from Matt Pocock](references/merged/matt-implement-spec/GUIDE.md) |
+
+## The method
 
 Execute plan by dispatching a fresh implementer subagent per task, a task review (spec compliance + code quality) after each, and a broad whole-branch review at the end.
 
@@ -203,6 +220,8 @@ child is noticed within minutes, not at the end of the session.
 
 Record BASE (`git rev-parse HEAD`) before dispatching — the review package
 and fix-round diffs need it.
+Write `Task <N>: started (base <sha7>)` in the ledger: whoever resumes the task
+cuts its review from that commit.
 
 - **Task brief:** before dispatching an implementer, run this skill's
   `bash scripts/task-brief PLAN_FILE N` by its absolute path, from the
@@ -342,42 +361,3 @@ covers the whole-branch review, its single fix wave, and how you finish.
 | "Reviews slow the loop down" | The loop without reviews is just unverified churn. Reviews are the loop's brakes and steering. |
 | "Ledger bookkeeping is overhead" | The ledger is what survives compaction. Controllers without one have re-dispatched entire completed task sequences. |
 | "The implementer spawned its own reviewer — free extra assurance" | It's a duplicate seat reviewing the same diff; the task review is the gate. A worker-spawned reviewer is a defect to flag, not rigor. |
-
-## Parallel mode: independent tickets at the same time
-
-*From Matt Pocock, `implement-spec`, word for word.*
-
-### Steps
-
-1. Read the spec and tickets to understand the task graph.
-
-2. (optional) Use an **exploration subagent** to conduct any exploration required by the tickets - relevant codebase files or external documentation. Ensure the exploration subagent can save files - it should save its markdown notes in a directory outside the repo, accessible by all future subagents. This lets **implementer subagents** focus on implementation rather than exploration.
-
-3. Create the integration branch. If the issue tracker closes work through PRs, or the user asks for one, open a draft PR after the first merge in step 5 (a branch with no commits ahead of main can't open one), marked as closing the spec and tickets.
-
-4. Use a fresh **implementer subagent** for each ticket, each in its own worktree on its own branch. Each implementer subagent:
-   - confirms its worktree is based on the integration branch before starting, and resets onto it if not;
-   - calls the Skill tool with `test-driven-development` to build the ticket;
-   - merges the integration branch tip into its own branch before reporting done
-
-5. Once an **implementer subagent** completes, merge its work to the integration branch with a **merger subagent**.
-
-6. If this changes the **frontier** of available tickets, kick off more **implementer subagents** to work on the new tickets. This allows for maximum concurrency.
-
-7. Once all tickets are complete, call the Skill tool with `code-review-and-quality` on the integration branch. Fix all issues raised by the code review in a single fresh **implementer subagent**.
-
-8. If a draft PR exists, rewrite its body (keeping the closing references), comment the code review's reports on it and mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work, and report the integration branch.
-
-9. Clean up all **implementer subagent** worktrees.
-
-## How the merged parts fit together
-
-- Default is the sequential flow at the top: one builder at a time, reviewed per task.
-- Use parallel mode only when the user wants speed and the tickets truly share no files or state. Each builder gets its own worktree (`using-git-worktrees`), and each merged ticket still gets the task review.
-- For slices touching auth, money, data deletion or migrations, add a `doubt-driven-development` review.
-
-## Full source guides
-
-Read one when the text above points you to it or you need its detail.
-
-- [Matt Pocock: implement-spec](references/merged/matt-implement-spec/GUIDE.md)

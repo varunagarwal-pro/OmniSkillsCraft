@@ -27,11 +27,10 @@ flowchart LR
 `sources/addy`, `sources/matt` and `sources/superpowers` are copies of the upstream skills, with nothing edited. An update replaces them as a whole, so our own work is never overwritten. Two things are left out: `agents/openai.yaml` files, and README files that belong to no skill.
 
 > [!NOTE]
-> **Manual skills.** Upstream marks a skill as manual with `disable-model-invocation` and with `openai.yaml`. The build turns the first into the words "Manual-only" in the description, because agents treat the switches differently. Users get a real lock with the installer's `--lock-manual`. A change to an `openai.yaml` file is not reported, so check there if upstream says that it changed which skills are manual.
+> **Manual skills.** Upstream marks a skill as manual with `disable-model-invocation` and with `openai.yaml`. The build adds the words "Manual-only" to the description, for agents that know no such switch, and writes both switches into `skills/`, which plug-ins use. The installer removes the switches unless the user asks for `--lock-manual`, because other skills may start a manual one at the user's request. A change to an `openai.yaml` file is not reported, so check there if upstream says that it changed which skills are manual.
 
-Two folders are different:
+One folder is different:
 
-- **`sources/flutter`**: adapted from `flutter/agent-plugins`. The skills were combined and reworded, so `sync.py` never writes here. Its report lists upstream changes, and you port them by hand.
 - **`sources/own`**: our own skills. They have no upstream. Edit them directly.
 
 ## 📏 The merge rules
@@ -55,7 +54,8 @@ Two folders are different:
 | Copied sections | `add` (from, title, sections, file) | A donor does one part clearly better, or covers something the baseline lacks |
 | Attached guide | `donors` without `add` | The donor is useful for special cases only |
 | Lifted file | `lift` | The skill needs one file of a donor, such as a prompt |
-| Written rules | `rules` | Explain how the parts fit together and which side wins |
+| Opening line | `when` | Required for every donor: the situation in which an agent should open its full guide |
+| Written rules | `rules` | Explain how the parts fit together and which side wins. The build puts them at the top of the skill |
 | New description | `description` | The merged skill must react to more requests than the baseline did |
 | Rename | `[rename]`, `[rename_quoted]`, `[paths]` | Upstream text mentions a skill or path that has another name here |
 | Small edit | `[[patch]]` | One line must differ from upstream |
@@ -90,8 +90,7 @@ python scripts/sync.py --fetch matt
 | `addy` | Addy Osmani |
 | `matt` | Matt Pocock |
 | `superpowers` | SuperPowers |
-| `flutter` | The Dart and Flutter teams. This only reports, because those changes are ported by hand |
-| `all` | All four |
+| `all` | All three |
 
 The report lists new, changed and removed skills and names the skills of ours that each one feeds.
 
@@ -126,7 +125,6 @@ This replaces the source copy, records the commit and rebuilds. If the build sto
 | 📎 Guide | Nothing, unless a part has become better than the baseline |
 | 📄 File | Check that our skill still uses the file correctly |
 | 🩹 Edit | If the build reports drift, see whether upstream fixed the problem. Then remove or update the patch |
-| ✋ By hand | Compare with our version and port what is better, in our own style and wording |
 
 **Shared files** (only Addy Osmani; the report shows them with an underscore):
 
@@ -203,11 +201,7 @@ rules = """
 | `guide.toml does not match` | Add or remove the skill's entry in `recipes/guide.toml` |
 | `broken link` (from `check.py`) | Upstream moved a file. Add a `[paths]` line |
 
-### 4. Port the Dart and Flutter changes
-
-Open the comparison link in the report. For each changed skill, find ours in the map and port what is better. Then update `commit` and `synced` for that project under `watched` in `sources/UPSTREAM.json`.
-
-### 5. Raise our version and check
+### 4. Raise our version and check
 
 Raise the version in `plugin.json`, `gemini-extension.json`, `.codex-plugin/plugin.json`, `.cursor-plugin/plugin.json` and `.agents/plugins/marketplace.json`. The build copies it to the other plugin files. Some agents offer an update only when it changes. `check.py` reports it if they differ. The files in `.claude-plugin` have no version on purpose: Claude Code then follows the commit.
 
@@ -217,7 +211,7 @@ python scripts/check.py
 python -m unittest discover -s tests
 ```
 
-### 6. Review what users will get
+### 5. Review what users will get
 
 `git diff` does not show new files until Git knows about them:
 
@@ -235,7 +229,7 @@ Ask of every changed skill:
 
 For a changed baseline, also try the skill on a real task. Ask someone other than the author, or a fresh agent, to review a large update.
 
-### 7. Commit
+### 6. Commit
 
 Ask the maintainer before you commit. Use one commit for each collection, for example `sync(matt): 1.3.2 to 1.4.0`, and list the decisions in its text.
 
@@ -267,7 +261,6 @@ Matt Pocock changes `tdd`, and the report says `CHANGED tdd -> test-driven-devel
 - [ ] The `rules` of every affected skill were read again
 - [ ] No duplicate or conflicting sections
 - [ ] New licences and credits added
-- [ ] Hand-ported projects compared and their commit updated
 - [ ] The version was raised in every manifest
 - [ ] Build, checks and tests pass
 - [ ] `git diff skills/` read by someone who can judge it

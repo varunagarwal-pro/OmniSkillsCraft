@@ -9,7 +9,7 @@ Reading a very large file at once can fill the context window, cut the text off 
 
 ## When to read in parts
 
-Use this for a file of more than about 1,000 lines, a set of long documents, or reading shared between helper agents. Read anything smaller in the normal way, without notes.
+Use this for a file of more than about 1,000 lines, a set of long documents, a set of shorter files whose findings must survive an interruption, or reading shared between helper agents. Read anything smaller in the normal way, without notes.
 
 ## How to read in parts
 

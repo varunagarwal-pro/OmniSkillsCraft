@@ -1,0 +1,5 @@
+interface:
+  display_name: "Improve codebase architecture"
+  short_description: "You want a report on where the structure of a codebase could improve"
+policy:
+  allow_implicit_invocation: false

@@ -1,6 +1,6 @@
 ---
 name: remote-server-administration
-description: "Runs commands and scripts on remote Linux servers over SSH, one server or several at once, and keeps a private registry of server addresses, users and key locations. Use when inspecting, configuring or troubleshooting a remote server, checking disk, services or certificates on it, when an SSH command hangs or breaks on quoting, or when connection details need to be looked up or recorded."
+description: "Runs commands and scripts on remote Linux servers over SSH, one server or several at once, and keeps a private registry of server addresses, users and key locations. Use when inspecting, configuring or troubleshooting a remote server, checking disk space, services or certificates on a production machine, when an SSH command hangs or breaks on quoting, or when connection details need to be looked up or recorded."
 ---
 
 # Remote Server Administration
@@ -70,14 +70,16 @@ The bundled helper corrects line endings, sets time limits, runs on several serv
 python scripts/run_remote.py temp/check.sh --host web-1 --host web-2
 ```
 
+It takes `--host` (repeatable), `--port`, `--identity`, `--sequential` and `--timeout`, and reports `OK` or `FAIL` for each host. The optional `remote-server-administration` protocol uses this same script and these options.
+
 To do it by hand:
 
 ```bash
-scp -o ConnectTimeout=10 temp/check.sh web-1:/tmp/check.sh
+scp -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=5 -o ServerAliveCountMax=3 temp/check.sh web-1:/tmp/check.sh
 ssh -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=5 -o ServerAliveCountMax=3 web-1 'bash /tmp/check.sh; code=$?; rm -f /tmp/check.sh; exit $code'
 ```
 
-- `BatchMode=yes` makes SSH fail instead of waiting for a password that nobody will type.
+- `BatchMode=yes` makes SSH fail instead of waiting for a password that nobody will type. The user must therefore load a key that has a passphrase into `ssh-agent` first.
 - Accept a new host key only after comparing its fingerprint with one from a trusted source. A **changed** key may mean an attack. Stop and tell the user; do not delete the old key to make the warning go away.
 - Make changes on one server first. Continue with the others after it is confirmed healthy.
 

@@ -1,6 +1,6 @@
 ---
 name: task-tracking
-description: "Keeps a committed Tasks.md that shows which approved tasks are pending, in progress, blocked or verified, and stops approved work from being quietly changed. Use when starting work on an approved plan, updating progress, resuming a project in a new session, or when a task cannot be done as it was written."
+description: "Keeps a committed Tasks.md that shows which approved tasks are pending, in progress, blocked or verified, and stops approved work from being quietly changed. Use when creating or updating the task list, marking a task as done, asking what is still open, starting work on an approved plan, resuming a project in a new session, or when a task cannot be done as it was written."
 ---
 
 # Task Tracking

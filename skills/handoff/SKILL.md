@@ -1,8 +1,25 @@
 ---
 name: handoff
-description: "Manual-only: use only when the user names this skill or clearly asks for exactly this job. Compact the current conversation into a handoff document for another agent to pick up."
+description: "Manual-only: use only when the user names this skill or clearly asks for exactly this job. Save the state of the current session in a handoff document, so that another agent or a new session can continue the work. Use when stopping, switching sessions or running out of context."
 argument-hint: "What will the next session be used for?"
+disable-model-invocation: true
+triggers: [user]
 ---
+
+# Handoff
+
+## Start here
+
+- In Claude Code you may instead launch the next agent in the background: `references/merged/matt-claude-handoff/GUIDE.md` (beta upstream). Launch it only when the user asks for that, and give it the same date, time and live-state warning as any handoff.
+- **Not sure whether to hand off at all,** or to continue, clear, delegate or compact? See `../using-agent-skills/references/merged/matt-ask-matt/PHASE-BOUNDARIES.md`.
+
+**Full guides.** Open one when its line applies, and read it before you go on:
+
+| When | Open |
+|---|---|
+| You are in Claude Code, and the next agent should start at once in the background | [claude-handoff, from Matt Pocock](references/merged/matt-claude-handoff/GUIDE.md) |
+
+## The method
 
 Write a handoff document summarising the current conversation so a fresh agent can continue the work. Save to the temporary directory of the user's OS (`$TMPDIR`, else `/tmp`; `%TEMP%` on Windows) - not the current workspace.
 
@@ -15,13 +32,3 @@ Do not duplicate content already captured in other artifacts (specs, plans, ADRs
 Redact any sensitive information, such as API keys, passwords, or personally identifiable information.
 
 If the user passed arguments, treat them as a description of what the next session will focus on and tailor the doc accordingly.
-
-## How the merged parts fit together
-
-- In Claude Code you may instead launch the next agent in the background: `references/merged/matt-claude-handoff/GUIDE.md` (beta upstream).
-
-## Full source guides
-
-Read one when the text above points you to it or you need its detail.
-
-- [Matt Pocock: claude-handoff](references/merged/matt-claude-handoff/GUIDE.md)

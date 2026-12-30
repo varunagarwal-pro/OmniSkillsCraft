@@ -1,6 +1,6 @@
 ---
 name: domain-modeling
-description: "Build and sharpen a project's domain model. Use when discussing codebase terminology, agreeing what a term means, or writing or editing a GLOSSARY.md. For recording why a decision was made, use documentation-and-adrs."
+description: "Build and sharpen a project's domain model. Use when discussing codebase terminology, when it is unclear what a word means in the code base, to define or agree on a term, or writing or editing a GLOSSARY.md. For recording why a decision was made, use documentation-and-adrs."
 ---
 
 # Domain Modeling

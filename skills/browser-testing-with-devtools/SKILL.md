@@ -1,6 +1,6 @@
 ---
 name: browser-testing-with-devtools
-description: "Tests in real browsers via Chrome DevTools MCP. Use when building or debugging anything that runs in a browser. Use when you need to inspect the DOM, capture console errors, analyze network requests, profile performance, or verify visual output with real runtime data. Requires the chrome-devtools MCP server to be configured."
+description: "Tests and inspects pages in a real browser via the Chrome DevTools MCP server, which must be configured. Use when building or debugging anything that runs in a browser: look at the DOM, console errors, network requests while a page or dashboard loads, performance and visual output."
 ---
 
 # Browser Testing with DevTools
@@ -8,6 +8,8 @@ description: "Tests in real browsers via Chrome DevTools MCP. Use when building 
 ## Overview
 
 Use Chrome DevTools MCP to give your agent eyes into the browser. This bridges the gap between static code analysis and live browser execution — the agent can see what the user sees, inspect the DOM, read console logs, analyze network requests, and capture performance data. Instead of guessing what's happening at runtime, verify it.
+
+Without the MCP server you cannot see the page. Say that the behaviour is **unverified**, and give the user the steps to check it.
 
 ## When to Use
 

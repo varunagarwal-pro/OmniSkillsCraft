@@ -1,6 +1,8 @@
 ---
 name: setup-matt-pocock-skills
 description: "Manual-only: use only when the user names this skill or clearly asks for exactly this job. Configure this repo for the ticket skills: set up its issue tracker, triage label vocabulary, and domain doc layout. Run once per repository before first use of to-tickets, triage or wayfinder."
+disable-model-invocation: true
+triggers: [user]
 ---
 
 # Setup Matt Pocock's Skills

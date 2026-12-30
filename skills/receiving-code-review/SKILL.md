@@ -1,6 +1,6 @@
 ---
 name: receiving-code-review
-description: "Use when receiving code review feedback, before implementing suggestions, especially if feedback seems unclear or technically questionable - requires technical rigor and verification, not performative agreement or blind implementation"
+description: "Handle review comments and feedback on your own code, whether a reviewer left them on a pull request or a teammate or another agent said it in chat. Use before changing anything, especially when you do not agree or a comment is unclear: check whether it is right, then fix it or answer with reasons."
 ---
 
 # Code Review Reception
@@ -41,8 +41,8 @@ WHEN receiving code review feedback:
 
 ```
 IF any item is unclear:
-  STOP - do not implement anything yet
-  ASK for clarification on unclear items
+  ASK about it before you touch it or anything related to it
+  Items that are clearly independent of it, and verified, may go ahead
 
 WHY: Items may be related. Partial understanding = wrong implementation.
 ```
@@ -52,8 +52,8 @@ WHY: Items may be related. Partial understanding = wrong implementation.
 your human partner: "Fix 1-6"
 You understand 1,2,3,6. Unclear on 4,5.
 
-❌ WRONG: Implement 1,2,3,6 now, ask about 4,5 later
-✅ RIGHT: "I understand items 1,2,3,6. Need clarification on 4 and 5 before proceeding."
+❌ WRONG: Implement 1,2,3,6 now, without asking whether 4 or 5 changes them
+✅ RIGHT: "Need clarification on 4 and 5. Items 1 and 6 do not touch them, so I am doing those now; 2 and 3 wait."
 ```
 
 ## Source-Specific Handling
@@ -101,7 +101,7 @@ IF reviewer suggests "implementing properly":
 
 ```
 FOR multi-item feedback:
-  1. Clarify anything unclear FIRST
+  1. Ask about anything unclear FIRST; only items clearly independent of it may start before the answer
   2. Then implement in this order:
      - Blocking issues (breaks, security)
      - Simple fixes (typos, imports)

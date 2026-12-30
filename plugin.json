@@ -1,11 +1,11 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "omniskillscraft",
-  "version": "0.1.0",
-  "description": "Agent skills merged from SuperPowers, Matt Pocock, Addy Osmani, the Dart and Flutter teams and Varun Agarwal: design, planning, TDD, debugging, review, shipping and domain engineering.",
+  "version": "0.2.0",
+  "description": "Agent skills merged from SuperPowers, Matt Pocock, Addy Osmani and Varun Agarwal: design, planning, TDD, debugging, review, shipping and domain engineering.",
   "author": { "name": "Varun Agarwal", "url": "https://github.com/varunagarwal-pro" },
   "homepage": "https://github.com/varunagarwal-pro/OmniSkillsCraft",
   "repository": "https://github.com/varunagarwal-pro/OmniSkillsCraft",
-  "license": "MIT AND BSD-3-Clause",
+  "license": "MIT",
   "keywords": ["skills", "engineering", "tdd", "review", "planning"]
 }

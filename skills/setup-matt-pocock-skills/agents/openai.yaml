@@ -1,0 +1,5 @@
+interface:
+  display_name: "Setup matt pocock skills"
+  short_description: "Once per repository, before the ticket skills: choose the tracker and labels"
+policy:
+  allow_implicit_invocation: false

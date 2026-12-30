@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bring upstream changes into sources/. Reports by default; writes only with --apply.
 
-    python scripts/sync.py --fetch matt        # addy, matt, superpowers, flutter or all
+    python scripts/sync.py --fetch matt        # addy, matt, superpowers or all
     python scripts/sync.py --matt ~/Downloads/skills-main.zip --apply
 """
 import argparse, datetime, hashlib, io, json, os, re, shutil, sys, tempfile, urllib.request, zipfile
@@ -13,7 +13,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import build  # noqa: E402
 
 REPOS = {"addy": "addyosmani/agent-skills", "matt": "mattpocock/skills", "superpowers": "obra/superpowers"}
-EXTRA = {"addy": {"_references": "references", "_agents": "agents", "_hooks": "hooks", "_commands": ".claude/commands"}}
+EXTRA = {"addy": {"_references": "references", "_agents": "agents", "_hooks": "hooks", "_commands": ".claude/commands",
+                  "_evals": "evals/cases", "_eval_fixtures": "evals/fixtures"}}          # test cases, read by scripts/evals.py and the tests
 IGNORE = shutil.ignore_patterns("openai.yaml", "__pycache__", "*.pyc")
 
 
@@ -55,6 +56,11 @@ def stage(name, repo, out):
     for local, remote in EXTRA.get(name, {}).items():
         shutil.copytree(repo / remote, out / local, ignore=IGNORE)
     build.drop_empty(out)
+    for p in out.rglob("*"):                    # a zip carries no executable marks
+        if p.is_file():
+            with open(p, "rb") as f:
+                if f.read(2) == b"#!":
+                    p.chmod(0o755)
     if not any(out.glob("*/SKILL.md")):
         sys.exit(f"{name}: no skills found. Nothing was changed.")
 
@@ -91,33 +97,17 @@ def head(repo):
     return json.loads(get(f"https://api.github.com/repos/{repo}/commits/HEAD"))["sha"]
 
 
-def report_watched(record, watched):
-    """Projects whose changes are ported by hand: list what changed since the recorded commit."""
-    for name, r in record.get("watched", {}).items():
-        data = json.loads(get(f"https://api.github.com/repos/{r['repo']}/compare/{r['commit']}...HEAD"))
-        files = [f["filename"] for f in data.get("files", [])]
-        skills = sorted({m[1] for f in files if (m := re.search(r"(?:^|/)skills/([^/]+)/", f))})
-        print(f"\n== {name} ({r['repo']}, ported by hand): {data['total_commits']} new commits, {len(skills)} skills touched")
-        for s in skills:
-            ours = watched[name].get(s)
-            print(f"  {'NEW     ' if ours is None else 'CHANGED '} {s}  -> {ours or '(not used)'}")
-        if data["total_commits"]:
-            print(f"  read it: https://github.com/{r['repo']}/compare/{r['commit']}...HEAD")
-        if len(files) >= 300:
-            print("  GitHub lists at most 300 files, so more skills may have changed.")
-
-
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for name in REPOS:
         ap.add_argument(f"--{name}", metavar="DIR_OR_ZIP")
-    ap.add_argument("--fetch", choices=[*REPOS, "flutter", "all"], help="download the current version from GitHub")
+    ap.add_argument("--fetch", choices=[*REPOS, "all"], help="download the current version from GitHub")
     ap.add_argument("--commit", metavar="SHA", help="take exactly this commit, as shown in the report (with one collection)")
     ap.add_argument("--apply", action="store_true")
     args = ap.parse_args()
-    wanted = {n: getattr(args, n) for n in REPOS if getattr(args, n)}
+    wanted = {n: v for n in REPOS if (v := getattr(args, n))}
     if args.commit and (args.fetch not in REPOS or not re.fullmatch(r"[0-9a-f]{40}", args.commit)):
-        ap.error("--commit needs a full commit hash and --fetch with addy, matt or superpowers")
+        ap.error("--commit needs a full commit hash and --fetch with one collection")
     commits = {}
     if args.fetch:
         for n in (REPOS if args.fetch == "all" else [args.fetch] if args.fetch in REPOS else []):
@@ -170,11 +160,6 @@ def main():
                 build.swap_in([(tmp / name, SRC / name) for name in changed] + [(tmp / "record.json", SRC / "UPSTREAM.json")])
             except build.BuildError as e:
                 sys.exit(f"\n{e}")
-    if args.fetch in ("all", "flutter"):
-        try:
-            report_watched(record, cfg["watched"])
-        except (OSError, ValueError, KeyError) as e:
-            print(f"\nThe Dart and Flutter comparison failed: {e}. Run it again with --fetch flutter.")
     if not changed:
         if wanted:
             print("\nAlready up to date.")

@@ -47,6 +47,8 @@ Read the record or rule you are about to change and keep the full response. It i
 
 ### Step 4: Show the change and get approval
 
+If the current value already equals the new one, change nothing and say so. A routine DNS task never changes a security setting (proxy status, TLS mode, firewall or challenge rules): if it seems to need that, stop and ask.
+
 Show the current value, the new value and the effect on visitors. Always point out a change that:
 
 - turns off the proxy, because it publishes the origin server's address
@@ -80,7 +82,7 @@ DNS changes can take as long as the record's previous TTL to appear everywhere.
 A home or office connection may change its address, and a restricted token then returns 403.
 
 1. Confirm the cause. A 403 can also mean that a permission is missing, so read the error message.
-2. Find the current public address.
+2. Find the current public IPv4 **and** IPv6 address. Allow the IPv4 address as `/32`, and the IPv6 address as the prefix of your network, often `/64` to `/48`, because its last part changes regularly. With only one of the two, requests over the other still get a 403.
 3. The simplest fix is for the user to update the token in the Cloudflare dashboard.
 4. If this happens often, run the update from a server with a fixed address that is on the token's allow-list. It needs a token that can edit tokens, so the approval rule in Step 1 applies.
 5. Keep the fixed server addresses on the list. Without them you can lock yourself out completely.

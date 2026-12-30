@@ -1,9 +1,17 @@
 ---
 name: triage
-description: "Manual-only: use only when the user names this skill or clearly asks for exactly this job. Move issues and external PRs through a state machine of triage roles, categorise, verify, grill if needed, and write agent-ready briefs."
+description: "Manual-only: use only when the user names this skill or clearly asks for exactly this job. Triage incoming issues, bug reports and external pull requests: check, label and prioritise them, ask for missing details, and write a brief for those that are ready for an agent."
+disable-model-invocation: true
+triggers: [user]
 ---
 
 # Triage
+
+## Start here
+
+- Read the whole diff of an external pull request first, including tests, build files and install scripts. Run its code only in an isolated environment without secrets, and only after the maintainer agrees.
+
+## The method
 
 Move issues on the project issue tracker through a small state machine of triage roles.
 
@@ -109,7 +117,3 @@ Capture everything resolved during grilling under "established so far" so the wo
 ## Resuming a previous session
 
 If prior triage notes exist on the issue or PR, read them, check whether the reporter has answered any outstanding questions, and present an updated picture before continuing. Don't re-ask resolved questions.
-
-## Rules in this collection
-
-- Read the whole diff of an external pull request first, including tests, build files and install scripts. Run its code only in an isolated environment without secrets, and only after the maintainer agrees.

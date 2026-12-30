@@ -69,20 +69,27 @@ Wait for the user's approval before the live run.
 1. Build one package and use it for every server.
 2. Keep a copy of the current version for rollback. For Docker Compose, also note the image digest that each container runs now, because a tag such as `latest` points to the new image after `pull`. If the release changes a database, back it up first.
 3. Upload, install and restart on **one** server, and verify it (Step 6). Then do the others. Do them in parallel only when a brief restart on all of them at once is acceptable.
-4. Record the result for each server. A failure on one must not hide the results of the others.
+4. Remove the uploaded package from the server's temporary folder.
+5. Record the result for each server. A failure on one must not hide the results of the others.
+
+For several servers, run the upload and checks with the `run_remote.py` script of `remote-server-administration`: it runs the hosts at the same time and reports `OK` or `FAIL` for each, or one after another with `--sequential`.
 
 **Docker Compose:** sync only the Compose files. Leave the server's `.env` files and data directories alone. Then run:
 
 ```bash
+docker compose config --quiet
 docker compose pull
 docker compose up -d
 ```
+
+- **An env file outside the Compose folder** must be named in **every** command, also for `ps` and for a rollback: `docker compose --env-file <path> up -d`. Without it, Compose fills in blanks and recreates the containers with them. The message "variable is not set" means stop.
+- `up -d` recreates a container only if its image or its Compose definition changed. If only a mounted configuration file changed, use `docker compose up -d --force-recreate <service>`, or the old settings keep running and everything looks healthy.
 
 ### Step 6: Verify each server
 
 | Type | Check |
 |---|---|
-| systemd | `systemctl is-active <service>` returns `active`, and recent logs show no new errors |
+| systemd | `systemctl daemon-reload` was run after a unit file changed. `systemctl is-active <service>` returns `active`, and recent logs show no new errors |
 | Docker Compose | `docker compose ps --all` shows every expected container running, and none exited, restarting or unhealthy. A one-time job may have exited with code 0 |
 | Both | The service answers a real request and reports the new version |
 

@@ -11,47 +11,7 @@ Which upstream skill goes into which OmniSkillsCraft skill, and what to do when 
 | 📎 Guide | The full skill is kept in `references/merged/` and our text points to it |
 | 📄 File | A single file is copied next to our `SKILL.md` |
 | 🩹 Edit | We change a line of the upstream text |
-| ✋ By hand | Our skill was rewritten. Changes are read and ported by a person or agent |
 | ⛔ Not used | Left out on purpose |
-
-## Addy Osmani: addyosmani/agent-skills
-
-Version 0.6.21, commit `702dac3bb2282d8c88c003acb15070e21331cd08`, taken on 2026-12-28. 26 skills.
-
-| Upstream skill | Goes into | Part it plays | What is taken | When it changes |
-|---|---|---|---|---|
-| `accessibility-engineering` | `accessibility-engineering` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
-| `api-and-interface-design` | `api-and-interface-design` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
-| `browser-testing-with-devtools` | `browser-testing-with-devtools` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
-| `ci-cd-and-automation` | `ci-cd-and-automation` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
-| `code-review-and-quality` | `code-review-and-quality` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `code-review-and-quality` |
-| `code-simplification` | `code-simplification` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
-| `constraint-driven-development` | `constraint-driven-development` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `constraint-driven-development` |
-| `context-engineering` | `context-engineering` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `context-engineering` |
-| `debugging-and-error-recovery` | `diagnosing-bugs` | ➕ Sections | Error-Specific Patterns; Treating Error Output as Untrusted Data; The Stop-the-Line Rule; Step 1: Reproduce; Step 4: Fix the Root Cause; Step 5: Guard Against Recurrence | Named sections are copied again. Check whether a new section deserves a place in `diagnosing-bugs` |
-| `deprecation-and-migration` | `deprecation-and-migration` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
-| `documentation-and-adrs` | `documentation-and-adrs` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `documentation-and-adrs` |
-| `documentation-and-adrs` | `documentation-and-adrs` | 🩹 Edit | One small edit in `references/merged/matt-domain-modeling/ADR-FORMAT.md` | If the build reports drift, see whether the edit is still needed |
-| `doubt-driven-development` | `doubt-driven-development` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
-| `doubt-driven-development` | `doubt-driven-development` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
-| `frontend-ui-engineering` | `frontend-ui-engineering` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
-| `frontend-ui-engineering` | `frontend-ui-engineering` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
-| `frontend-ui-engineering` | `frontend-ui-engineering` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
-| `frontend-ui-engineering` | `frontend-ui-engineering` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
-| `git-workflow-and-versioning` | `git-workflow-and-versioning` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `git-workflow-and-versioning` |
-| `idea-refine` | `brainstorming` | ➕ Sections | Philosophy; Anti-patterns to Avoid | Named sections are copied again. Check whether a new section deserves a place in `brainstorming` |
-| `incremental-implementation` | `incremental-implementation` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `incremental-implementation` |
-| `interview-me` | `grilling` | ➕ Sections | The Process | Named sections are copied again. Check whether a new section deserves a place in `grilling` |
-| `observability-and-instrumentation` | `observability-and-instrumentation` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
-| `performance-optimization` | `performance-optimization` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
-| `planning-and-task-breakdown` | `writing-plans` | ➕ Sections | Task Sizing Guidelines; Parallelization Opportunities; Step 2: Identify the Dependency Graph; Step 3: Slice Vertically; Step 5: Order and Checkpoint | Named sections are copied again. Check whether a new section deserves a place in `writing-plans` |
-| `security-and-hardening` | `security-and-hardening` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `security-and-hardening` |
-| `shipping-and-launch` | `shipping-and-launch` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
-| `shipping-and-launch` | `shipping-and-launch` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
-| `source-driven-development` | `source-driven-development` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
-| `spec-driven-development` | `spec-driven-development` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `spec-driven-development` |
-| `test-driven-development` | `test-driven-development` | ➕ Sections | Discover the Stack First; The Test Pyramid; Test State, Not Interactions; DAMP Over DRY in Tests; Prefer Real Implementations Over Mocks | Named sections are copied again. Check whether a new section deserves a place in `test-driven-development` |
-| `using-agent-skills` | `using-agent-skills` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `using-agent-skills` |
 
 ## Matt Pocock: mattpocock/skills
 
@@ -63,29 +23,43 @@ Version 1.3.2, commit `558baad362af1352fb24c7998d758ba15ed8d581`, taken on 2026-
 | `claude-handoff` | `handoff` | 📎 Guide | Full text kept beside the skill | Copied again. Move a part into `handoff` only if it beats the baseline |
 | `code-review` | `code-review-and-quality` | ➕ Sections | Process; Why two axes | Named sections are copied again. Check whether a new section deserves a place in `code-review-and-quality` |
 | `codebase-design` | `codebase-design` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
+| `codebase-design` | `codebase-design` | 🩹 Edit | One small edit in `DEEPENING.md` | If the build reports drift, see whether the edit is still needed |
 | `diagnosing-bugs` | `diagnosing-bugs` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `diagnosing-bugs` |
+| `diagnosing-bugs` | `diagnosing-bugs` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `diagnosing-bugs` | `diagnosing-bugs` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
 | `domain-modeling` | `documentation-and-adrs` | ➕ Sections | When to offer an ADR | Named sections are copied again. Check whether a new section deserves a place in `documentation-and-adrs` |
 | `domain-modeling` | `domain-modeling` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
 | `domain-modeling` | `domain-modeling` | 🩹 Edit | One small edit in `ADR-FORMAT.md` | If the build reports drift, see whether the edit is still needed |
 | `ea` | `ea` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `ea` |
 | `git-guardrails-claude-code` | `git-workflow-and-versioning` | 📎 Guide | Full text kept beside the skill | Copied again. Move a part into `git-workflow-and-versioning` only if it beats the baseline |
-| `grill-me` | `grilling` | 📎 Guide | Full text kept beside the skill | Copied again. Move a part into `grilling` only if it beats the baseline |
-| `grill-with-docs` | `grilling` | 📎 Guide | Full text kept beside the skill | Copied again. Move a part into `grilling` only if it beats the baseline |
+| `grill-me` | — | ⛔ Not used | It has a single line, which starts `grilling`. | Ignore, unless the reason no longer holds |
+| `grill-with-docs` | — | ⛔ Not used | It has a single line, which starts `grilling` and `domain-modeling`. The rules of `grilling` say when to do so. | Ignore, unless the reason no longer holds |
 | `grilling` | `grilling` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `grilling` |
+| `grilling` | `grilling` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
 | `handoff` | `handoff` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `handoff` |
 | `implement` | `executing-plans` | 📎 Guide | Full text kept beside the skill | Copied again. Move a part into `executing-plans` only if it beats the baseline |
 | `implement-spec` | `subagent-driven-development` | ➕ Sections | Steps | Named sections are copied again. Check whether a new section deserves a place in `subagent-driven-development` |
 | `improve-codebase-architecture` | `improve-codebase-architecture` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
 | `loop-me` | `loop-me` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
 | `migrate-to-shoehorn` | `migrate-to-shoehorn` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
+| `migrate-to-shoehorn` | `migrate-to-shoehorn` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `migrate-to-shoehorn` | `migrate-to-shoehorn` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
 | `perfect-docs` | `perfect-docs` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
-| `pr` | `pr` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
+| `pr` | `pr` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `pr` |
 | `prototype` | `prototype` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
+| `prototype` | `prototype` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `prototype` | `prototype` | 🩹 Edit | One small edit in `UI.md` | If the build reports drift, see whether the edit is still needed |
 | `research` | `research` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
+| `research` | `research` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
 | `retro` | `retro` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `retro` |
 | `scaffold-exercises` | — | ⛔ Not used | It creates folders for one author's course repositories and has no general use. | Ignore, unless the reason no longer holds |
 | `setup-matt-pocock-skills` | `setup-matt-pocock-skills` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
+| `setup-matt-pocock-skills` | `setup-matt-pocock-skills` | 🩹 Edit | One small edit in `issue-tracker-local.md` | If the build reports drift, see whether the edit is still needed |
 | `setup-ts-deep-modules` | `setup-ts-deep-modules` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
+| `setup-ts-deep-modules` | `setup-ts-deep-modules` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `setup-ts-deep-modules` | `setup-ts-deep-modules` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `setup-ts-deep-modules` | `setup-ts-deep-modules` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `setup-ts-deep-modules` | `setup-ts-deep-modules` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
 | `setup-ts-deep-modules` | `setup-ts-deep-modules` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
 | `software-factory` | `software-factory` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
 | `tdd` | `test-driven-development` | ➕ Sections | Seams: where tests go; Anti-patterns; When to Mock | Named sections are copied again. Check whether a new section deserves a place in `test-driven-development` |
@@ -97,11 +71,70 @@ Version 1.3.2, commit `558baad362af1352fb24c7998d758ba15ed8d581`, taken on 2026-
 | `triage` | `triage` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `triage` |
 | `wait-what` | `wait-what` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
 | `wayfinder` | `wayfinder` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
+| `wayfinder` | `wayfinder` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
 | `wizard` | `wizard` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
 | `writing-beats` | `article-writing` | ➕ Sections | What is a beat; Ending the journey | Named sections are copied again. Check whether a new section deserves a place in `article-writing` |
 | `writing-for-agents` | `writing-skills` | ➕ Sections | Context pointers; Information hierarchy; Steps and completion criteria; When to split; Pruning | Named sections are copied again. Check whether a new section deserves a place in `writing-skills` |
 | `writing-fragments` | `article-writing` | ➕ Sections | What is a fragment; File format | Named sections are copied again. Check whether a new section deserves a place in `article-writing` |
 | `writing-shape` | `article-writing` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `article-writing` |
+
+## Addy Osmani: addyosmani/agent-skills
+
+Version 0.6.21, commit `702dac3bb2282d8c88c003acb15070e21331cd08`, taken on 2026-12-28. 26 skills.
+
+| Upstream skill | Goes into | Part it plays | What is taken | When it changes |
+|---|---|---|---|---|
+| `accessibility-engineering` | `accessibility-engineering` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
+| `api-and-interface-design` | `api-and-interface-design` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
+| `browser-testing-with-devtools` | `browser-testing-with-devtools` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
+| `browser-testing-with-devtools` | `browser-testing-with-devtools` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `ci-cd-and-automation` | `ci-cd-and-automation` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
+| `code-review-and-quality` | `code-review-and-quality` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `code-review-and-quality` |
+| `code-review-and-quality` | `code-review-and-quality` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `code-simplification` | `code-simplification` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
+| `code-simplification` | `code-simplification` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `constraint-driven-development` | `constraint-driven-development` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `constraint-driven-development` |
+| `constraint-driven-development` | `constraint-driven-development` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `context-engineering` | `context-engineering` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `context-engineering` |
+| `debugging-and-error-recovery` | `diagnosing-bugs` | ➕ Sections | Error-Specific Patterns; Treating Error Output as Untrusted Data; The Stop-the-Line Rule | Named sections are copied again. Check whether a new section deserves a place in `diagnosing-bugs` |
+| `deprecation-and-migration` | `deprecation-and-migration` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
+| `documentation-and-adrs` | `documentation-and-adrs` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `documentation-and-adrs` |
+| `documentation-and-adrs` | `documentation-and-adrs` | 🩹 Edit | One small edit in `references/merged/matt-domain-modeling/ADR-FORMAT.md` | If the build reports drift, see whether the edit is still needed |
+| `documentation-and-adrs` | `documentation-and-adrs` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `doubt-driven-development` | `doubt-driven-development` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
+| `doubt-driven-development` | `doubt-driven-development` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `frontend-ui-engineering` | `frontend-ui-engineering` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
+| `frontend-ui-engineering` | `frontend-ui-engineering` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `frontend-ui-engineering` | `frontend-ui-engineering` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `frontend-ui-engineering` | `frontend-ui-engineering` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `frontend-ui-engineering` | `frontend-ui-engineering` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `frontend-ui-engineering` | `frontend-ui-engineering` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `git-workflow-and-versioning` | `git-workflow-and-versioning` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `git-workflow-and-versioning` |
+| `git-workflow-and-versioning` | `git-workflow-and-versioning` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `git-workflow-and-versioning` | `git-workflow-and-versioning` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `git-workflow-and-versioning` | `git-workflow-and-versioning` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `git-workflow-and-versioning` | `git-workflow-and-versioning` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `git-workflow-and-versioning` | `git-workflow-and-versioning` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `git-workflow-and-versioning` | `git-workflow-and-versioning` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `idea-refine` | `brainstorming` | ➕ Sections | Philosophy; Anti-patterns to Avoid | Named sections are copied again. Check whether a new section deserves a place in `brainstorming` |
+| `incremental-implementation` | `incremental-implementation` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `incremental-implementation` |
+| `interview-me` | `grilling` | ➕ Sections | The Process | Named sections are copied again. Check whether a new section deserves a place in `grilling` |
+| `observability-and-instrumentation` | `observability-and-instrumentation` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
+| `performance-optimization` | `performance-optimization` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
+| `planning-and-task-breakdown` | `writing-plans` | ➕ Sections | Task Sizing Guidelines; Parallelization Opportunities; Step 2: Identify the Dependency Graph; Step 3: Slice Vertically; Step 5: Order and Checkpoint | Named sections are copied again. Check whether a new section deserves a place in `writing-plans` |
+| `security-and-hardening` | `security-and-hardening` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `security-and-hardening` |
+| `shipping-and-launch` | `shipping-and-launch` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
+| `shipping-and-launch` | `shipping-and-launch` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `source-driven-development` | `source-driven-development` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
+| `spec-driven-development` | `spec-driven-development` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `spec-driven-development` |
+| `spec-driven-development` | `spec-driven-development` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `test-driven-development` | `test-driven-development` | ➕ Sections | Discover the Stack First | Named sections are copied again. Check whether a new section deserves a place in `test-driven-development` |
+| `using-agent-skills` | `using-agent-skills` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `using-agent-skills` |
+| `using-agent-skills` | `using-agent-skills` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `using-agent-skills` | `using-agent-skills` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `using-agent-skills` | `using-agent-skills` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `using-agent-skills` | `using-agent-skills` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `using-agent-skills` | `using-agent-skills` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
 
 ## SuperPowers: obra/superpowers
 
@@ -112,20 +145,58 @@ Version 7.1.0, commit `522986dabe61efd8bee711a6ffe30df679cf6195`, taken on 2026-
 | `brainstorming` | `brainstorming` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `brainstorming` |
 | `brainstorming` | `spec-driven-development` | 📄 File | `builder-check-prompt.md` | Copied again. Check that the skill still refers to it correctly |
 | `brainstorming` | `brainstorming` | 🩹 Edit | One small edit in `scripts/server.cjs` | If the build reports drift, see whether the edit is still needed |
-| `diagnosing-superpowers` | `retro` | 📎 Guide | Full text kept beside the skill | Copied again. Move a part into `retro` only if it beats the baseline |
+| `brainstorming` | `brainstorming` | 🩹 Edit | One small edit in `references/judging-directions.md` | If the build reports drift, see whether the edit is still needed |
+| `brainstorming` | `brainstorming` | 🩹 Edit | One small edit in `references/merged/addy-idea-refine/GUIDE.md` | If the build reports drift, see whether the edit is still needed |
+| `diagnosing-superpowers` | `diagnosing-sessions` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `diagnosing-sessions` |
+| `diagnosing-superpowers` | `diagnosing-sessions` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `diagnosing-superpowers` | `diagnosing-sessions` | 🩹 Edit | One small edit in `references/github-issues.md` | If the build reports drift, see whether the edit is still needed |
 | `dispatching-parallel-agents` | `dispatching-parallel-agents` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
+| `dispatching-parallel-agents` | `dispatching-parallel-agents` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `dispatching-parallel-agents` | `dispatching-parallel-agents` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `dispatching-parallel-agents` | `dispatching-parallel-agents` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
 | `executing-plans` | `executing-plans` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `executing-plans` |
+| `executing-plans` | `executing-plans` | 🩹 Edit | One small edit in `references/merged/matt-implement/GUIDE.md` | If the build reports drift, see whether the edit is still needed |
+| `executing-plans` | `executing-plans` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `executing-plans` | `executing-plans` | 🩹 Edit | One small edit in `scripts/task-start` | If the build reports drift, see whether the edit is still needed |
 | `finishing-a-development-branch` | `finishing-a-development-branch` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
+| `finishing-a-development-branch` | `finishing-a-development-branch` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `finishing-a-development-branch` | `finishing-a-development-branch` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
 | `receiving-code-review` | `receiving-code-review` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
-| `requesting-code-review` | `code-review-and-quality` | ➕ Sections | When to Request Review; How to Request | Named sections are copied again. Check whether a new section deserves a place in `code-review-and-quality` |
+| `receiving-code-review` | `receiving-code-review` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `receiving-code-review` | `receiving-code-review` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `receiving-code-review` | `receiving-code-review` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `requesting-code-review` | `code-review-and-quality` | 📎 Guide | Full text kept beside the skill | Copied again. Move a part into `code-review-and-quality` only if it beats the baseline |
 | `requesting-code-review` | `code-review-and-quality` | 📄 File | `code-reviewer.md` | Copied again. Check that the skill still refers to it correctly |
 | `subagent-driven-development` | `subagent-driven-development` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `subagent-driven-development` |
+| `subagent-driven-development` | `subagent-driven-development` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `subagent-driven-development` | `subagent-driven-development` | 🩹 Edit | One small edit in `references/resuming.md` | If the build reports drift, see whether the edit is still needed |
+| `subagent-driven-development` | `subagent-driven-development` | 🩹 Edit | One small edit in `references/parallel-mode.md` | If the build reports drift, see whether the edit is still needed |
+| `subagent-driven-development` | `subagent-driven-development` | 🩹 Edit | One small edit in `references/parallel-mode.md` | If the build reports drift, see whether the edit is still needed |
+| `subagent-driven-development` | `subagent-driven-development` | 🩹 Edit | One small edit in `references/parallel-mode.md` | If the build reports drift, see whether the edit is still needed |
+| `subagent-driven-development` | `subagent-driven-development` | 🩹 Edit | One small edit in `references/parallel-mode.md` | If the build reports drift, see whether the edit is still needed |
+| `subagent-driven-development` | `subagent-driven-development` | 🩹 Edit | One small edit in `references/parallel-mode.md` | If the build reports drift, see whether the edit is still needed |
+| `subagent-driven-development` | `subagent-driven-development` | 🩹 Edit | One small edit in `references/final-review.md` | If the build reports drift, see whether the edit is still needed |
 | `systematic-debugging` | `diagnosing-bugs` | ➕ Sections | Red Flags - STOP and Follow Process; Common Rationalizations | Named sections are copied again. Check whether a new section deserves a place in `diagnosing-bugs` |
 | `test-driven-development` | `test-driven-development` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `test-driven-development` |
+| `test-driven-development` | `test-driven-development` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `test-driven-development` | `test-driven-development` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `test-driven-development` | `test-driven-development` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `test-driven-development` | `test-driven-development` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `test-driven-development` | `test-driven-development` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `test-driven-development` | `test-driven-development` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `test-driven-development` | `test-driven-development` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
 | `using-git-worktrees` | `using-git-worktrees` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
-| `using-superpowers` | `using-agent-skills` | ➕ Sections | The Rule; Skill Priority; Red Flags | Named sections are copied again. Check whether a new section deserves a place in `using-agent-skills` |
+| `using-git-worktrees` | `using-git-worktrees` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `using-git-worktrees` | `using-git-worktrees` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `using-superpowers` | `using-agent-skills` | 📎 Guide | Full text kept beside the skill | Copied again. Move a part into `using-agent-skills` only if it beats the baseline |
 | `verification-before-completion` | `verification-before-completion` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `verification-before-completion` |
 | `writing-plans` | `writing-plans` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `writing-plans` |
+| `writing-plans` | `writing-plans` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `writing-plans` | `writing-plans` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `writing-plans` | `writing-plans` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `writing-plans` | `writing-plans` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `writing-plans` | `writing-plans` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `writing-plans` | `writing-plans` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
 | `writing-skills` | `writing-skills` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `writing-skills` |
 
 ### Shared files from Addy Osmani
@@ -134,40 +205,9 @@ Version 7.1.0, commit `522986dabe61efd8bee711a6ffe30df679cf6195`, taken on 2026-
 |---|---|
 | `references/*.md` | The `references/` folder of every skill that mentions the file |
 | `agents/*.md` | `agents/`, and `references/persona-*.md` in every skill that mentions the file |
-| `.claude/commands/*.md` | `commands/` and `.github/prompts/`: `/spec`, `/plan`, `/build`, `/test`, `/review`, `/ship`, `/a11y`, `/webperf`, `/constraints`, `/code-simplify` |
+| `.claude/commands/*.md` | `commands/` and `.github/prompts/`: `/spec`, `/plan`, `/build`, `/test`, `/review`, `/ship`, `/a11y`, `/webperf`, `/constraints`, `/code-simplify`. Edited by a `[[patch]]`: `/build`, `/code-simplify`, `/constraints`, `/plan`, `/ship`, `/spec`, `/test`, `/webperf` |
 | `hooks/*` | `hooks/`, except `session-start*.sh`: it would load the whole router skill into every session |
-
-## Ported by hand: flutter/agent-plugins
-
-Last compared with commit `4525385100af3536abbe04230bcf2fea265ae56d` on 2026-12-28.
-
-| Upstream skill | Goes into | Part it plays | When it changes |
-|---|---|---|---|
-| `dart-add-unit-test` | `dart-testing` | ✋ By hand | Compare the change with `sources/flutter/dart-testing` and port what is better |
-| `dart-build-cli-app` | `dart-cli-development` | ✋ By hand | Compare the change with `sources/flutter/dart-cli-development` and port what is better |
-| `dart-collect-coverage` | `dart-testing` | ✋ By hand | Compare the change with `sources/flutter/dart-testing` and port what is better |
-| `dart-fix-runtime-errors` | `flutter-debugging` | ✋ By hand | Compare the change with `sources/flutter/flutter-debugging` and port what is better |
-| `dart-generate-test-mocks` | `dart-testing` | ✋ By hand | Compare the change with `sources/flutter/dart-testing` and port what is better |
-| `dart-migrate-to-checks-package` | `dart-testing` | ✋ By hand | Compare the change with `sources/flutter/dart-testing` and port what is better |
-| `dart-resolve-package-conflicts` | `dart-dependency-management` | ✋ By hand | Compare the change with `sources/flutter/dart-dependency-management` and port what is better |
-| `dart-run-static-analysis` | `dart-code-quality` | ✋ By hand | Compare the change with `sources/flutter/dart-code-quality` and port what is better |
-| `dart-setup-ffi-assets` | — | ⛔ Not used | Consider it if a Dart skill here needs the topic |
-| `dart-use-doc-examples` | — | ⛔ Not used | Consider it if a Dart skill here needs the topic |
-| `dart-use-ffigen` | — | ⛔ Not used | Consider it if a Dart skill here needs the topic |
-| `dart-use-path-package` | — | ⛔ Not used | Consider it if a Dart skill here needs the topic |
-| `dart-use-pattern-matching` | `dart-code-quality` | ✋ By hand | Compare the change with `sources/flutter/dart-code-quality` and port what is better |
-| `dart-use-primary-constructors` | — | ⛔ Not used | Consider it if a Dart skill here needs the topic |
-| `dart-write-documentation` | — | ⛔ Not used | Consider it if a Dart skill here needs the topic |
-| `flutter-add-integration-test` | `flutter-testing` | ✋ By hand | Compare the change with `sources/flutter/flutter-testing` and port what is better |
-| `flutter-add-widget-preview` | `flutter-ui-development` | ✋ By hand | Compare the change with `sources/flutter/flutter-ui-development` and port what is better |
-| `flutter-add-widget-test` | `flutter-testing` | ✋ By hand | Compare the change with `sources/flutter/flutter-testing` and port what is better |
-| `flutter-apply-architecture-best-practices` | `flutter-architecture` | ✋ By hand | Compare the change with `sources/flutter/flutter-architecture` and port what is better |
-| `flutter-build-responsive-layout` | `flutter-ui-development` | ✋ By hand | Compare the change with `sources/flutter/flutter-ui-development` and port what is better |
-| `flutter-fix-layout-issues` | `flutter-debugging` | ✋ By hand | Compare the change with `sources/flutter/flutter-debugging` and port what is better |
-| `flutter-implement-json-serialization` | `flutter-networking` | ✋ By hand | Compare the change with `sources/flutter/flutter-networking` and port what is better |
-| `flutter-setup-declarative-routing` | `flutter-navigation` | ✋ By hand | Compare the change with `sources/flutter/flutter-navigation` and port what is better |
-| `flutter-setup-localization` | `flutter-localization` | ✋ By hand | Compare the change with `sources/flutter/flutter-localization` and port what is better |
-| `flutter-use-http-package` | `flutter-networking` | ✋ By hand | Compare the change with `sources/flutter/flutter-networking` and port what is better |
+| `evals/cases/*` and `evals/fixtures/*` | Not installed. `scripts/evals.py` runs the negative routing requests; the behaviour cases are kept for runs with a model |
 
 ## The same map, by our skill
 
@@ -189,12 +229,9 @@ Last compared with commit `4525385100af3536abbe04230bcf2fea265ae56d` on 2026-12-
 | `codebase-design` | `matt/codebase-design` | — |
 | `constraint-driven-development` | `addy/constraint-driven-development` | `own/setup-pre-commit` |
 | `context-engineering` | `addy/context-engineering` | `own/chunked-file-reading` |
-| `dart-cli-development` | `flutter/dart-cli-development` | — |
-| `dart-code-quality` | `flutter/dart-code-quality` | — |
-| `dart-dependency-management` | `flutter/dart-dependency-management` | — |
-| `dart-testing` | `flutter/dart-testing` | — |
 | `deprecation-and-migration` | `addy/deprecation-and-migration` | — |
 | `diagnosing-bugs` | `matt/diagnosing-bugs` | `superpowers/systematic-debugging`, `addy/debugging-and-error-recovery` |
+| `diagnosing-sessions` | `superpowers/diagnosing-superpowers` | — |
 | `dispatching-parallel-agents` | `superpowers/dispatching-parallel-agents` | — |
 | `dns-filter-management` | `own/dns-filter-management` | — |
 | `dns-resolver-configuration` | `own/dns-resolver-configuration` | — |
@@ -205,17 +242,10 @@ Last compared with commit `4525385100af3536abbe04230bcf2fea265ae56d` on 2026-12-
 | `executing-plans` | `superpowers/executing-plans` | `matt/implement` |
 | `finishing-a-development-branch` | `superpowers/finishing-a-development-branch` | — |
 | `fire-tv-diagnostics` | `own/fire-tv-diagnostics` | — |
-| `flutter-architecture` | `flutter/flutter-architecture` | — |
-| `flutter-debugging` | `flutter/flutter-debugging` | — |
-| `flutter-localization` | `flutter/flutter-localization` | — |
-| `flutter-navigation` | `flutter/flutter-navigation` | — |
-| `flutter-networking` | `flutter/flutter-networking` | — |
-| `flutter-testing` | `flutter/flutter-testing` | — |
-| `flutter-ui-development` | `flutter/flutter-ui-development` | — |
 | `fork-maintenance` | `own/fork-maintenance` | — |
 | `frontend-ui-engineering` | `addy/frontend-ui-engineering` | — |
 | `git-workflow-and-versioning` | `addy/git-workflow-and-versioning` | `matt/git-guardrails-claude-code` |
-| `grilling` | `matt/grilling` | `addy/interview-me`, `matt/grill-me`, `matt/grill-with-docs` |
+| `grilling` | `matt/grilling` | `addy/interview-me` |
 | `handoff` | `matt/handoff` | `matt/claude-handoff` |
 | `improve-codebase-architecture` | `matt/improve-codebase-architecture` | — |
 | `incremental-implementation` | `addy/incremental-implementation` | — |
@@ -231,7 +261,7 @@ Last compared with commit `4525385100af3536abbe04230bcf2fea265ae56d` on 2026-12-
 | `reliable-scripting` | `own/reliable-scripting` | — |
 | `remote-server-administration` | `own/remote-server-administration` | — |
 | `research` | `matt/research` | — |
-| `retro` | `matt/retro` | `superpowers/diagnosing-superpowers` |
+| `retro` | `matt/retro` | — |
 | `security-and-hardening` | `addy/security-and-hardening` | `own/credential-and-edge-guardrails` |
 | `service-deployment` | `own/service-deployment` | — |
 | `setup-matt-pocock-skills` | `matt/setup-matt-pocock-skills` | — |

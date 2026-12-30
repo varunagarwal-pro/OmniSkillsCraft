@@ -1,9 +1,30 @@
 ---
 name: brainstorming
-description: "Use before any creative work - a new feature, component, behaviour change or anything new - to think it through and agree a design before building. Use when the user wants to design how something should work, add something, think it through, or has a rough or vague idea to refine; to ideate, brainstorm, explore directions and expand options before converging."
+description: "Use before any creative work - when someone wants to make or build something new, such as an app, a todo list, a feature or a component, or to change how something behaves - to think it through and agree a design before building. Use when the user wants to design how something should work, add something, think it through, or has a rough or vague idea to refine; to brainstorm or ideate on ways to improve a product, explore directions and expand options before converging."
 ---
 
 # Brainstorming
+
+## Start here
+
+- **A quick, clear change** (one value or one file, said precisely): just make it and say what you did.
+- **The user asks to brainstorm or to see approaches:** do that here, however detailed the request is.
+- **Only ideas wanted:** stop at the ideas, with a one-page summary if it helps. No design document and no plan unless asked.
+- **Choosing between directions:** `references/judging-directions.md` says how to judge and narrow them.
+- **Idea still foggy** ("something like...", several directions possible): ask who it is for and why, let the user describe it, then diverge with `references/merged/addy-idea-refine/GUIDE.md`, then continue the flow below with the direction the user picks.
+- **Plan already exists and only needs stress-testing:** use the `grilling` skill instead.
+- **One document, not two.** The approved design **is** the spec: go from it straight to `writing-plans`. Use `spec-driven-development` instead of this skill when the user asks for a spec or PRD, knows what they want and it is more than a quick change, or changes something that has a spec.
+- **After a compaction:** read the saved design, or your last summary of the conversation, before you go on.
+- **Where the design is saved:** if the project uses `/plan` or `/build`, or already has a `SPEC.md`, save it as `SPEC.md` in the root, or as `SPEC-<change>.md` beside an existing one, because those commands look only there. Otherwise use the folder named under **The Written Design**.
+- Every design you present ends with a **Not Doing (and why)** list.
+
+**Full guides.** Open one when its line applies, and read it before you go on:
+
+| When | Open |
+|---|---|
+| The idea is still foggy, or the user wants several directions before choosing one | [idea-refine, from Addy Osmani](references/merged/addy-idea-refine/GUIDE.md) |
+
+## The method
 
 You are very good at building. You build what you believe your human
 partner wants, and that belief is usually thinner than it feels. This
@@ -353,40 +374,3 @@ question about a UI topic isn't automatically a visual question.
 
 If they accept, read `visual-companion.md` in this directory before
 starting the server.
-
-## Judging and narrowing the directions
-
-*From Addy Osmani, `idea-refine`, word for word.*
-
-### Philosophy
-
-- Simplicity is the ultimate sophistication. Push toward the simplest version that still solves the real problem.
-- Start with the user experience, work backwards to technology.
-- Say no to 1,000 things. Focus beats breadth.
-- Challenge every assumption. "How it's usually done" is not a reason.
-- Show people the future — don't just give them better horses.
-- The parts you can't see should be as beautiful as the parts you can.
-
-### Anti-patterns to Avoid
-
-- **Don't generate 20+ ideas.** Quality over quantity. 5-8 well-considered variations beat 20 shallow ones.
-- **Don't be a yes-machine.** Push back on weak ideas with specificity and kindness.
-- **Don't skip "who is this for."** Every good idea starts with a person and their problem.
-- **Don't produce a plan without surfacing assumptions.** Untested assumptions are the #1 killer of good ideas.
-- **Don't over-engineer the process.** Three phases, each doing one thing well. Resist adding steps.
-- **Don't just list ideas — tell a story.** Each variation should have a reason it exists, not just be a bullet point.
-- **Don't ignore the codebase.** If you're in a project, the existing architecture is a constraint and an opportunity. Use it.
-
-## How the merged parts fit together
-
-- **Idea still foggy** ("something like...", several directions possible): first diverge with `references/merged/addy-idea-refine/GUIDE.md`, then continue the flow above with the direction the user picks.
-- **Plan already exists and only needs stress-testing:** use the `grilling` skill instead.
-- **One document, not two.** The approved design **is** the spec: go from it straight to `writing-plans`. Use `spec-driven-development` instead of this skill when the user asks for a spec or PRD, already knows what they want, or changes something that has a spec.
-- If the user works with `/plan` or `/build`, save the approved design as `SPEC.md` in the root, or as `SPEC-<change>.md` if `SPEC.md` exists. Those commands look only there.
-- Every design you present ends with a **Not Doing (and why)** list.
-
-## Full source guides
-
-Read one when the text above points you to it or you need its detail.
-
-- [Addy Osmani: idea-refine](references/merged/addy-idea-refine/GUIDE.md)

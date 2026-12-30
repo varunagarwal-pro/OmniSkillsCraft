@@ -1,6 +1,6 @@
 ---
 name: dns-resolver-configuration
-description: "Keeps the DNS, DNS-over-HTTPS and DNS-over-TLS resolver addresses in an app or router in step with the live servers, including bootstrap addresses and failover order. Use when changing resolver IPs or hostnames, adding a backup resolver, or when a VPN or DNS app has no internet at start-up."
+description: "Keeps the DNS, DNS-over-HTTPS and DNS-over-TLS resolver addresses in an app or router in step with the live servers, including bootstrap addresses and failover order. Use when changing the DNS or DoH server addresses built into an app, resolver IPs or hostnames, adding a backup resolver, or when a VPN or DNS app has no internet at start-up."
 ---
 
 # DNS Resolver Configuration

@@ -22,7 +22,7 @@ Describe the job, or name the skill. From the plugin, type `/omniskillscraft:` t
 
 ## Project rules
 
-Antigravity reads `AGENTS.md` in the project, and rules in `.agents/`. If you already keep your own rules there, nothing changes: the installer writes only to `.agents/skills`.
+Antigravity reads `AGENTS.md` in the project, and rules in `.agents/`. If you already keep your own rules there, nothing of yours changes. The installer writes to `.agents/skills`, and only if you ask for them also to `.agents/protocols`, `.agents/guards` and `.agents/hooks.json`.
 
 ## Check, update, remove
 

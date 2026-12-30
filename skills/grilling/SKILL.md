@@ -1,7 +1,25 @@
 ---
 name: grilling
-description: "Interview the user relentlessly to stress-test a plan, decision, idea or design. Use when the user says grill me or interview me, wants holes poked in their thinking, asks to be questioned one question at a time until the feature is understood, or when a request is underspecified (no clear who or why) and you would otherwise guess the requirements."
+description: "Interview the user relentlessly to stress-test a plan, decision, idea or design, or to find out what they actually want before anything is built. Use when the user says grill me or interview me, wants holes poked in their thinking, asks to be questioned one question at a time until the feature is understood, or when a request is underspecified (no clear who or why) and you would otherwise guess the requirements."
 ---
+
+# Grilling
+
+## Start here
+
+- **Nobody there to answer** (CI, a scheduled or looping run): do not interview. Record the open questions and the assumptions you made.
+- **Two modes of asking.** **Rounds** (the default, to stress-test a plan or a decision): **The method** below. **One question at a time** (the request has no clear user or reason, or the user asks to be interviewed or for one question at a time): the section of that name. Its case against batches is about this mode only.
+- **Stateful** (you are in a project and the user wants the thinking kept, or says "grill this with docs"): load `domain-modeling` and record terms and decisions as they settle. It also works in a project that has no `GLOSSARY.md` or decision record yet: the first term or decision creates the file, so ask once before creating it.
+- **Stateless** (no project, or the user wants no files): write nothing.
+- In a project and it is not clear which the user wants? Say which you will do and go on; they can change it.
+
+**Full guides.** Open one when its line applies, and read it before you go on:
+
+| When | Open |
+|---|---|
+| The user is not sure what they want, or you are about to guess who it is for and why. It has the confidence test, the wording of questions and worked examples | [interview-me, from Addy Osmani](references/merged/addy-interview-me/GUIDE.md) |
+
+## The method
 
 Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.
 
@@ -29,7 +47,7 @@ Finding _facts_ is your job, never the user's. When a frontier question needs a 
 
 The session is done when the frontier is empty: every branch of the design tree visited, every fact looked up, nothing left silently assumed. Do not act on it until the user confirms you have reached a shared understanding.
 
-## When the user does not yet know what they want
+## One question at a time: when the user does not yet know what they want
 
 *From Addy Osmani, `interview-me`, word for word.*
 
@@ -59,7 +77,7 @@ GUESS: <your hypothesis for the answer, with the reasoning that produced it>
 
 Wait for the user to react before asking the next question.
 
-**Why one at a time, not a batch:**
+**Why one at a time in this mode, not a batch:**
 
 - The user can't react to your hypotheses if you bury them in a list
 - Batches encourage skim-reading and surface answers
@@ -136,17 +154,3 @@ You're done when you can answer yes to this:
 If yes, you have shared understanding. Stop interviewing and produce the restate. If no, you're not done; ask the next question.
 
 This is a checkable test, not a vibe. It also has a floor: if you've gone several rounds and still can't predict, that's information about the ask, not a reason to keep grinding. Stop and tell the user: "I've asked X questions and I still can't predict your reactions. Something foundational is missing. Want to step back?"
-
-## How the merged parts fit together
-
-- Default: rounds, as described at the top.
-- Switch to the one-question-at-a-time process when the request is underspecified at its root (no clear user or reason), or the user asks to be interviewed.
-- With a codebase and a `GLOSSARY.md`, also follow `references/merged/matt-grill-with-docs/GUIDE.md` and record decisions as you go.
-
-## Full source guides
-
-Read one when the text above points you to it or you need its detail.
-
-- [Addy Osmani: interview-me](references/merged/addy-interview-me/GUIDE.md)
-- [Matt Pocock: grill-me](references/merged/matt-grill-me/GUIDE.md)
-- [Matt Pocock: grill-with-docs](references/merged/matt-grill-with-docs/GUIDE.md)

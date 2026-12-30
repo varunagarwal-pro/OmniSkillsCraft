@@ -1,0 +1,5 @@
+interface:
+  display_name: "Wait what"
+  short_description: "The agent's last message made no sense to you"
+policy:
+  allow_implicit_invocation: false

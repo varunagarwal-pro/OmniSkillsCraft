@@ -1,0 +1,781 @@
+# Requests that must lead to a skill. scripts/evals.py ranks all skills for each one, and check.py enforces the result.
+# prompts = the descriptions may be improved with these.
+# held    = never read these while you edit a description: they show whether an improvement is real.
+# later   = held back too, added after the first floors were recorded: it has floors of its own.
+# Write requests as a user would say them. Never copy words from a description, and never change a request to make it pass.
+# The requests for skills from Addy Osmani's collection come from its evals (MIT, see THIRD_PARTY_NOTICES.md).
+
+[accessibility-engineering]
+prompts = [
+  "Audit the checkout page for accessibility violations before we ship",
+  "Run axe-core on the dashboard and tell me which WCAG AA rules are failing",
+  "Our screen reader users are stuck on the signup form — check the a11y on it",
+]
+held = [
+  "pa11y is failing on contrast in CI — triage the violations it reports",
+]
+
+[android-release-engineering]
+prompts = [
+  "Build a signed release APK",
+  "Bump the versionCode and publish the Android app",
+  "Users cannot install the update over the old version of our Android app",
+]
+held = [
+  "Set up signing for our Android release builds",
+]
+
+[android-service-reliability]
+prompts = [
+  "Android kills our VPN service in the background",
+  "Keep the foreground service alive while other apps play video",
+  "Restart our Android service after a reboot",
+]
+held = [
+  "Our background sync stops after a few minutes on Android",
+]
+
+[android-tv-development]
+prompts = [
+  "Make our app usable with a TV remote",
+  "Add d-pad focus handling to this Android TV screen",
+  "The app does not show up on the Fire TV home screen",
+]
+held = [
+  "Build a row of cards for Google TV",
+]
+
+[api-and-interface-design]
+prompts = [
+  "Design a REST endpoint for creating invoices, including error responses and versioning",
+  "What should the public interface of this payments module expose to other teams?",
+  "Help me define the contract between the frontend and the orders service",
+]
+later = [
+  "Partners will call this. What should the request and the response look like?",
+]
+
+[article-writing]
+prompts = [
+  "Turn my notes into an article",
+  "Help me write a blog post from this transcript",
+  "Shape this raw material into an essay",
+]
+held = [
+  "Write an article with me, step by step",
+]
+
+[brainstorming]
+prompts = [
+  "I have an idea for a price alert feature, let's think it through before we build it",
+  "I have a rough idea for a habit tracker, help me refine it",
+  "Ideate on ways to improve developer retention in the product",
+  "Let's make a React todo list",
+]
+later = [
+  "I want to add dark mode, what are my options?",
+]
+
+[browser-testing-with-devtools]
+prompts = [
+  "Use Chrome DevTools to figure out why the checkout button click does nothing",
+  "Inspect the network requests the dashboard makes when it first loads",
+  "Verify in a real browser that the form submits and the data persists in localStorage",
+]
+later = [
+  "The page is blank after I log in, open it up and see what the console says",
+]
+
+[chatops-bot-operations]
+prompts = [
+  "Add a restart command to our Telegram bot",
+  "Deploy the Discord bot that manages our servers",
+  "Is our Slack bot safe against command injection?",
+]
+held = [
+  "The Telegram bot says permission denied when it runs a script",
+]
+
+[ci-cd-and-automation]
+prompts = [
+  "Set up a GitHub Actions pipeline that runs the tests on every pull request",
+  "Add a deploy stage to the pipeline with a manual approval gate",
+  "Automate the quality gates so nothing merges without passing checks",
+  "The CD stage fails after every merge",
+]
+held = [
+  "Set up CI for this repo",
+]
+
+[cloudflare-administration]
+prompts = [
+  "Add a DNS record in Cloudflare",
+  "Create a WAF rule that challenges logins",
+  "Deploy this Worker to Cloudflare",
+]
+held = [
+  "Cloudflare shows error 525 for our site",
+]
+
+[code-review-and-quality]
+prompts = [
+  "Review this pull request before I merge it",
+  "Do a quality pass on this diff for correctness and readability",
+  "Can you review the changes another model just wrote for me?",
+]
+held = [
+  "Review this diff before I merge it. It adds paging to the orders endpoint.",
+]
+
+[code-simplification]
+prompts = [
+  "This function works but it is way too clever, simplify it without changing behavior",
+  "Reduce the complexity of this module so juniors can maintain it",
+  "Clean up this working code, it has grown hard to follow",
+  "Clean this up, it works but it has grown hard to follow. Here is the function.",
+]
+held = [
+  "Simplify this function, it works but it is hard to read.",
+]
+later = [
+  "My team cannot follow this class, make it easier for them",
+]
+
+[codebase-design]
+prompts = [
+  "Design a deep module for the billing logic",
+  "This interface has too many methods, how should the module be shaped?",
+  "Where should the seam between these two modules go?",
+]
+held = [
+  "Help me hide this complexity behind a small interface",
+]
+
+[constraint-driven-development]
+prompts = [
+  "Set up quality constraints for this project — I want to define our bar before the agent writes more code",
+  "We have no written standards. Ask me what I care about and write it down with sane defaults",
+  "The agent keeps adding @ts-ignore and skipping tests to get green. How do I stop that?",
+  "I care about accessibility and web performance — set those up as enforced constraints",
+]
+held = [
+  "What coverage threshold should we enforce, and where should it run so it doesn't slow us down?",
+]
+
+[context-engineering]
+prompts = [
+  "What context should I load into the agent before starting this refactor?",
+  "The model's output quality dropped mid-session, how do I fix its context?",
+  "Set up rules files and context packing for my repository",
+]
+later = [
+  "You keep forgetting our conventions halfway through, sort out what you read first",
+]
+
+[deprecation-and-migration]
+prompts = [
+  "We are sunsetting the v1 API, plan the deprecation",
+  "Migrate users off the legacy auth system without breaking them",
+  "How do I remove this old feature safely for existing users?",
+  "How do I drop a column safely in production?",
+]
+held = [
+  "Rename a database column without downtime",
+]
+
+[diagnosing-bugs]
+prompts = [
+  "The app crashes with a TypeError when I click save, help me find the root cause",
+  "The API is throwing intermittent 500 errors in production, help me find the root cause",
+  "This test passed yesterday and fails today, figure out what broke",
+  "Here is the stack trace and the function that throws. Why does it crash?",
+  "This test started failing right after this change, here is the diff, what broke?",
+]
+later = [
+  "It worked before my last commit and now the build is red. Why?",
+]
+
+[dispatching-parallel-agents]
+prompts = [
+  "These three test files fail for different reasons, fix them in parallel",
+  "Investigate these four unrelated failures at the same time",
+  "Split these independent problems across several agents",
+]
+held = [
+  "Can you send out agents to look at these separate bugs simultaneously",
+]
+
+[dns-filter-management]
+prompts = [
+  "Block these ad domains without breaking playback",
+  "A website stopped working because of our blocklist",
+  "Add this tracker to the DNS blocklist",
+]
+held = [
+  "Which allowlist entry does the streaming app need?",
+]
+
+[dns-resolver-configuration]
+prompts = [
+  "Change the DoH server addresses in our app",
+  "The VPN app has no internet right after it starts",
+  "Add a backup DNS resolver to the router",
+]
+held = [
+  "Update the bootstrap IPs for DNS over TLS",
+]
+
+[documentation-and-adrs]
+prompts = [
+  "Write an ADR for choosing Postgres over MongoDB",
+  "Document the architecture decision behind the queue design",
+  "Update the documentation for the new setup flow and record why it changed",
+  "Some of our docs describe behaviour we changed months ago - work out which ones are still accurate",
+  "Set something up so our module docs cannot silently go out of date again",
+]
+held = [
+  "Our docs are out of date with the code",
+]
+
+[domain-modeling]
+prompts = [
+  "We use \"account\" for three different things, help us agree on terms",
+  "Create a glossary for this project",
+  "What does \"settlement\" mean in our code base? Let's define it",
+]
+held = [
+  "Sharpen the domain language of this project",
+]
+
+[doubt-driven-development]
+prompts = [
+  "This change touches production auth, cross-examine every assumption before we proceed",
+  "I am not confident in this approach, adversarially review my reasoning in a fresh context",
+  "High-stakes migration tomorrow, stress the plan for hidden failure modes",
+]
+later = [
+  "Before we drop that table, have someone with fresh eyes try to prove me wrong",
+]
+
+[ea]
+prompts = [
+  "Act as my executive assistant for this project",
+  "Use ea to delegate the work and keep a wiki",
+  "Be my chief of staff, hand the work to subagents and remember what we learn",
+]
+held = [
+  "Manage this effort for me with delegated agents",
+]
+
+[executing-plans]
+prompts = [
+  "Execute the plan in docs/plan.md",
+  "Carry out this implementation plan task by task",
+  "Continue with task 4 of the plan we wrote yesterday",
+]
+held = [
+  "The plan is approved, please work through it yourself without subagents",
+]
+
+[finishing-a-development-branch]
+prompts = [
+  "This branch is done, what now?",
+  "All tests pass, how should we integrate this work?",
+  "Wrap up this branch: merge it, open a PR or drop it",
+]
+held = [
+  "I finished the feature branch, help me close it out",
+]
+
+[fire-tv-diagnostics]
+prompts = [
+  "Get the logs from my Fire TV Stick",
+  "Connect to the Fire TV over adb",
+  "The app crashes on the Fire Stick but not in the emulator",
+]
+held = [
+  "Record a logcat from the TV while I reproduce the freeze",
+]
+
+[fork-maintenance]
+prompts = [
+  "Bring the latest upstream commits into our fork",
+  "Our fork is 200 commits behind upstream, how do we catch up without losing our changes?",
+  "Decide which upstream commits to port",
+]
+held = [
+  "Sync our customised fork with the original project",
+]
+
+[frontend-ui-engineering]
+prompts = [
+  "Make this page responsive and WCAG compliant",
+  "Build an accessible modal component with keyboard support",
+  "Make the pricing page accessible and responsive on mobile",
+  "Rework the profile page into reusable components with proper state management",
+  "The UI looks broken on mobile",
+]
+held = [
+  "Refactor the dashboard into reusable components with sane state management",
+]
+
+[git-workflow-and-versioning]
+prompts = [
+  "Split this messy working tree into clean atomic commits",
+  "Resolve the merge conflict on this feature branch",
+  "How should we tag and version this release?",
+  "Write me a commit message for this diff.",
+  "Write the changelog entry for this diff.",
+]
+held = [
+  "Commit this work and open a pull request",
+]
+
+[grilling]
+prompts = [
+  "Interview me about what I actually want before you build anything",
+  "Grill me on the requirements, the ask is fuzzy",
+  "Ask me one question at a time until you understand the feature",
+  "Stress-test my plan for the new onboarding flow",
+]
+later = [
+  "Poke holes in my rollout idea",
+]
+
+[handoff]
+prompts = [
+  "Write a handoff for the next session",
+  "Compact this conversation so another agent can continue",
+  "I have to stop, save the state for a new session",
+]
+held = [
+  "Prepare a handover document",
+]
+
+[improve-codebase-architecture]
+prompts = [
+  "Find places where our codebase architecture could be improved",
+  "Scan the codebase for shallow modules worth refactoring",
+  "Use improve-codebase-architecture on this repo",
+]
+held = [
+  "Which refactoring opportunities would make this codebase easier for agents to work in?",
+]
+
+[incremental-implementation]
+prompts = [
+  "Implement the next task from the plan as a small verifiable slice",
+  "Build this feature step by step, committing after each working increment",
+  "Ship this change behind a feature flag in thin slices",
+]
+later = [
+  "Add the export feature a little at a time so it never stops working",
+]
+
+[loop-me]
+prompts = [
+  "Use loop-me to plan this workflow",
+  "Interview me about a recurring task I want to automate",
+  "Grill me about a loop I want to build",
+]
+held = [
+  "Help me specify a workflow that agents should run repeatedly",
+]
+
+[migrate-to-shoehorn]
+prompts = [
+  "Replace the as casts in our tests with shoehorn",
+  "Migrate these test files to @total-typescript/shoehorn",
+  "Our tests are full of type assertions for partial objects, use shoehorn instead",
+]
+held = [
+  "Get rid of \"as unknown as\" in the test files",
+]
+
+[observability-and-instrumentation]
+prompts = [
+  "Add structured logging and metrics to the checkout service",
+  "Set up tracing so we can follow a request across services",
+  "What alerts should we page on for this new endpoint?",
+]
+later = [
+  "When it fails at night we have no idea why, give us something to look at",
+]
+
+[perfect-docs]
+prompts = [
+  "What should our library's documentation site look like?",
+  "Plan the docs site for our open source package: quick start, guides, reference",
+  "Improve the structure of our library documentation",
+]
+held = [
+  "Write a quick start page for our SDK",
+]
+
+[performance-optimization]
+prompts = [
+  "Optimize this N+1 query",
+  "The dashboard takes eight seconds to load, profile it and fix the bottleneck",
+  "Profile these slow database queries and add the right indexes",
+  "Core Web Vitals are failing, improve our LCP",
+  "This takes four seconds on two million rows. How do I make it fast?",
+  "Why is this function slow? Here is the code.",
+]
+held = [
+  "The orders endpoint has a slow N+1 query pattern, profile it and fix the bottleneck",
+]
+
+[pr]
+prompts = [
+  "Write a pull request description for this branch",
+  "Give me a title and summary for my PR",
+  "Draft the merge request text for reviewers",
+  "Summarize this branch for the people who will review it",
+]
+later = [
+  "Describe these changes for whoever reviews them",
+]
+
+[prototype]
+prompts = [
+  "Build a throwaway prototype to see how this state machine feels",
+  "Show me a few rough UI variations I can click through",
+  "Prototype this idea before we commit to it",
+]
+held = [
+  "Quick and dirty demo to answer whether this layout works",
+]
+
+[react-doctor]
+prompts = [
+  "Run React Doctor on my changes",
+  "Check this React code for common problems before I commit",
+  "What is the health score of our React app?",
+]
+held = [
+  "I just finished a React component, scan it for issues",
+]
+
+[receiving-code-review]
+prompts = [
+  "Go through the review comments on this pull request",
+  "The reviewer left feedback, decide what to change",
+  "I don't agree with this review comment, is the reviewer right?",
+  "A teammate asked me in chat to remove the fallback. Should I?",
+]
+held = [
+  "Address the feedback I got on my code",
+]
+later = [
+  "My colleague says this function is wrong, what do I do with that?",
+]
+
+[reliable-scripting]
+prompts = [
+  "Write a PowerShell script that renames these files safely",
+  "My batch script corrupts umlauts",
+  "Write a Python script to update hundreds of files",
+]
+held = [
+  "This shell script hangs when a command asks for input",
+]
+
+[remote-server-administration]
+prompts = [
+  "Run this script on all our servers over SSH",
+  "Check disk space on the production machine",
+  "SSH into the server and restart nginx",
+]
+held = [
+  "Execute a command on three Linux hosts at once",
+]
+
+[research]
+prompts = [
+  "Research which vector databases support hybrid search and write it down",
+  "Investigate how Stripe handles idempotency keys, with sources",
+  "Find out from primary sources what changed in HTTP/3",
+]
+held = [
+  "Look into this question and save your findings with citations",
+]
+
+[retro]
+prompts = [
+  "Run a retro on this session",
+  "What went wrong in this session and how do we stop it from happening again?",
+  "Hold a retrospective on how the agent worked",
+]
+held = [
+  "Learn from the mistakes of this session",
+]
+later = [
+  "What should we change so the agent stops making that mistake?",
+]
+
+[security-and-hardening]
+prompts = [
+  "Audit this file upload handler for vulnerabilities",
+  "Is this login flow safe against the OWASP top ten?",
+  "Harden the webhook endpoint that fetches user-supplied URLs",
+  "Is this new package safe to install? Check for typosquatting and supply chain risk",
+  "Add auth and rotate the session cookie",
+]
+held = [
+  "Run a dependency audit and triage the findings",
+]
+
+[service-deployment]
+prompts = [
+  "Deploy the new version of our service to the servers",
+  "Update the docker compose stack on both nodes",
+  "Roll back the systemd service to the last version",
+]
+held = [
+  "Our service runs different versions on each server",
+]
+
+[setup-matt-pocock-skills]
+prompts = [
+  "Set up the ticket skills for this repo",
+  "Configure the issue tracker and triage labels for the skills",
+  "Run setup-matt-pocock-skills",
+]
+held = [
+  "Tell the skills whether we use GitHub issues or local files",
+]
+
+[setup-ts-deep-modules]
+prompts = [
+  "Set up deep modules enforcement in our TypeScript repo",
+  "Stop other packages from importing internals of this TypeScript package",
+  "Use setup-ts-deep-modules here",
+]
+held = [
+  "Configure dependency-cruiser so modules only expose their entry point",
+]
+
+[shipping-and-launch]
+prompts = [
+  "Run the pre-launch checklist before we go live tomorrow",
+  "What needs to be in place before shipping this to production?",
+  "Prepare the rollback plan for Friday's deploy",
+]
+later = [
+  "We open it to customers on Monday. What have we forgotten?",
+]
+
+[software-factory]
+prompts = [
+  "Set up a software factory for this repo",
+  "Use software-factory to run tickets automatically",
+  "Build an automated pipeline of agents that turns issues into pull requests",
+]
+held = [
+  "How do I run agents on our backlog unattended?",
+]
+later = [
+  "Plan agents that pick up tickets and open pull requests on their own",
+]
+
+[source-driven-development]
+prompts = [
+  "Verify against the official Next.js docs before implementing this",
+  "I want source-cited code for the new Stripe integration",
+  "Ground every framework decision in the official documentation",
+]
+later = [
+  "Don't code the payment call from memory, look it up first",
+]
+
+[spec-driven-development]
+prompts = [
+  "Write a spec for the new billing feature before we write any code",
+  "Draft a PRD with objectives and boundaries for this project",
+  "We are starting a new service, define the requirements first",
+  "This feature already has a spec, but now we want OCR instead of the manual step — spec that change before building",
+  "This one requirement covers identity, billing, notifications, and reporting — decompose it into independently specifiable modules first",
+  "Before we spec this platform, map the capabilities and their dependency order",
+]
+held = [
+  "We shipped the V1 we specced — how do I spec the V2 features we deferred?",
+]
+
+[subagent-driven-development]
+prompts = [
+  "Build this plan with subagents",
+  "Use a fresh agent for each task of the plan and review each one",
+  "Run the plan with one implementer subagent per task",
+]
+held = [
+  "Have separate agents implement and review every task in this plan",
+]
+
+[task-tracking]
+prompts = [
+  "Mark task 3 as done in Tasks.md",
+  "Create a Tasks.md for this project",
+  "What is still open in our task list?",
+]
+held = [
+  "Update the status of the approved tasks",
+]
+
+[teach]
+prompts = [
+  "Teach me Rust ownership over several sessions",
+  "I want to learn how compilers work, be my teacher",
+  "Use teach to give me a lesson on SQL indexes",
+]
+held = [
+  "Give me the next lesson",
+]
+
+[test-driven-development]
+prompts = [
+  "Write a failing test for this bug before fixing it",
+  "Implement the streak calculator using red-green-refactor",
+  "What tests should cover this new parsing logic before I write it?",
+  "Fix this bug: splitCents(100, 3) returns [33, 33, 33] and a cent goes missing. Here is the function.",
+]
+held = [
+  "Add unit tests for this function. There are none yet.",
+]
+
+[text-encoding-repair]
+prompts = [
+  "The file shows Ã¼ instead of ü",
+  "Fix the mojibake in these Markdown files",
+  "There are replacement characters all over this document",
+]
+held = [
+  "Find files with broken encoding in the repo",
+]
+
+[to-questionnaire]
+prompts = [
+  "Make a questionnaire for our compliance officer",
+  "I need answers from someone else, write them questions to fill in",
+  "Turn these open questions into a form I can send to the client",
+  "Prepare questions for the stakeholder who knows this",
+]
+later = [
+  "Write down what to ask the finance team so they can answer by email",
+]
+
+[to-tickets]
+prompts = [
+  "Split this spec into tickets",
+  "Create issues with blocking dependencies from this plan",
+  "Turn this into tracer-bullet tickets",
+]
+held = [
+  "Break the PRD into issues on our tracker",
+]
+
+[triage]
+prompts = [
+  "Triage the open issues",
+  "Go through new bug reports and label them",
+  "Which of these issues are ready for an agent?",
+]
+held = [
+  "Sort the incoming issues and pull requests",
+]
+
+[using-agent-skills]
+prompts = [
+  "Which skill should I use for this task?",
+  "How do I decide which workflow applies to this piece of work?",
+  "Route this request to the right skill in the pack",
+]
+later = [
+  "I don't know where to start with this, what do you have that helps?",
+]
+
+[using-git-worktrees]
+prompts = [
+  "Start this feature in a separate worktree",
+  "I want to work on two branches at once without stashing",
+  "Set up an isolated workspace for this branch",
+]
+held = [
+  "Create a git worktree for the hotfix",
+]
+
+[verification-before-completion]
+prompts = [
+  "Are you sure this is really done? Prove it",
+  "Verify that the fix actually works before you tell me it's finished",
+  "Confirm the tests pass before claiming success",
+]
+held = [
+  "Show me evidence that it works",
+]
+
+[wait-what]
+prompts = [
+  "Wait, what? I don't understand your last message",
+  "That went over my head, explain it again in plain words",
+  "You lost me, say that again more simply",
+]
+held = [
+  "Re-explain that with the context I am missing",
+]
+
+[wayfinder]
+prompts = [
+  "This project is huge and foggy, use wayfinder to map it",
+  "Chart a map of decisions for this large effort",
+  "Work on the next ticket of the wayfinder map",
+]
+held = [
+  "The way to the goal is unclear and too big for one session",
+]
+
+[wizard]
+prompts = [
+  "Create an interactive script that walks me through the setup steps only I can do",
+  "Make a wizard for collecting the API keys",
+  "Generate a bash wizard for this migration",
+]
+held = [
+  "I need a guided script for the manual steps in the cloud console",
+]
+
+[writing-plans]
+prompts = [
+  "Break this spec into small verifiable tasks with acceptance criteria",
+  "Turn the PRD into an ordered task list we can execute",
+  "Plan the work into implementable chunks before we start coding",
+]
+later = [
+  "Before any code, lay out the steps to add multi-tenancy",
+]
+
+[writing-skills]
+prompts = [
+  "Write a new skill for our release process",
+  "Turn this workflow into a SKILL.md",
+  "My skill never triggers, fix it",
+  "Tighten our AGENTS.md",
+]
+held = [
+  "Test whether this agent skill works",
+]
+later = [
+  "Our CLAUDE.md is far too long, cut it down",
+]
+
+[diagnosing-sessions]
+prompts = [
+  "The earlier session was unexpectedly expensive after compaction. Find out why from the transcript and show your numbers.",
+  "My agent ignored an approved plan. Give me an evidence-based bug report for maintainers and nothing else",
+  "The agent keeps waiting and the review has no output. What is it doing in the current session?",
+  "Why did that skill not fire in yesterday's session?",
+]
+later = [
+  "The last run burned a huge number of tokens. I want proof from the logs.",
+  "Read yesterday's transcript and tell me where it went off track",
+  "It took an hour to change one line. What happened in there?",
+]

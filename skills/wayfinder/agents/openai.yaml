@@ -1,0 +1,5 @@
+interface:
+  display_name: "Wayfinder"
+  short_description: "The project is too large and unclear for one session"
+policy:
+  allow_implicit_invocation: false

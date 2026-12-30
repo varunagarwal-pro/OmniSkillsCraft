@@ -57,8 +57,39 @@ def check_links():
             if target in ("link", "url", "path", "URL") or re.search(r"[<>{}\[\]*]", target):
                 continue
             if not (md.parent / target).exists():
-                entry = f"{md.relative_to(ROOT)}: broken link {link}"
-                (errors if md.name == "SKILL.md" or md in docs else warnings).append(entry)
+                errors.append(f"{md.relative_to(ROOT)}: broken link {link}")
+
+
+def check_protocols():
+    """Protocols are written by hand from private rules, so their check is stricter than that of the skills."""
+    folder, skills = ROOT / "protocols", {d.parent.name for d in (ROOT / "skills").glob("*/SKILL.md")}
+    names = {d.name for d in folder.iterdir() if d.is_dir()}
+    allowed = {"example.com", "example.org", "img.shields.io", "shields.io", "system.io", "api.ipify.org", "ifconfig.me"}
+    private = {"a path on somebody's computer": r"(?i)\b[A-Z]:[\\/]+\w|file:/|/(?:home|Users)/\w", "an identifier": r"\b(?:[0-9a-f]{32}|[0-9a-f]{40}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\b",
+               "a chat or account number": r"(?<![\d.,-])\d{8,}(?![\d.,-])", "an address of a person or account": r"(?<![<>\w])[\w.+-]+@(?!203\.0\.113\.)[\w-]+(?:\.[\w-]+)+", "a credential folder": r"(?i)\bconfidential[\\/]|\bcredentials[\\/]\w"}
+    for d in sorted(names):
+        if not (folder / d / "PROTOCOL.md").is_file():
+            errors.append(f"protocols/{d} has no PROTOCOL.md")
+        elif build.scalar(build.split_front(build.read(folder / d / "PROTOCOL.md"))[0].get("name", [""])) != d:
+            errors.append(f"protocols/{d}: the name in PROTOCOL.md differs from the folder")
+    for p in [*folder.rglob("*"), ROOT / "templates" / "protocol-rules.md"]:
+        if not p.is_file():
+            continue
+        rel, text = p.relative_to(ROOT), p.read_text(encoding="utf-8")
+        if p.name == "SKILL.md":
+            errors.append(f"{rel}: call it PROTOCOL.md, or tools would find a second skill")
+        for label, pat in private.items():
+            for hit in sorted(set(re.findall(pat, text))):
+                errors.append(f"{rel}: {label}: {hit}")
+        for host in sorted(set(re.findall(r"(?i)(?<![\w.@-])(?:[a-z0-9-]+\.)+(?:com|org|net|in|io|dev|pro|me|app|cloud|kg|uk|us|de|eu|xyz|info|co|ai|tv)\b(?!\()", text))):
+            if host.lower() not in allowed:
+                errors.append(f"{rel}: a real domain: {host}. Use example.com")
+        for link in links_outside_code(text) if p.suffix == ".md" else []:
+            if not re.match(r"[a-z]+:|#", link) and not (p.parent / link.split("#")[0]).exists():
+                errors.append(f"{rel}: broken link {link}")
+    for skill, rules in tomllib.loads(build.read(folder / "protocols.toml"))["skills"].items():
+        if skill not in skills or set(rules) - names:
+            errors.append(f"protocols.toml: unknown name in {skill} = {rules}")
 
 
 def check_mentions():
@@ -100,7 +131,7 @@ def check_leaks():
         for label, pat in patterns.items():
             if re.search(pat, text):
                 errors.append(f"{rel}: possible {label}")
-        ours = rel.parts[0] not in ("skills", "sources", "commands", "agents", "hooks") or rel.parts[:2] in (("sources", "own"), ("sources", "flutter"))
+        ours = rel.parts[0] not in ("skills", "sources", "commands", "agents", "hooks") or rel.parts[:2] in (("sources", "own"),)
         for ip in set(re.findall(r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?!\d|\.\d)", text)) if not ours else ():     # upstream text: only private addresses count
             try:
                 a = ipaddress.ip_address(ip)
@@ -225,8 +256,184 @@ def check_syntax():
             errors.append(f"{rel}: {e}")
 
 
+def check_executable():
+    """A script must be marked as executable in Git, or Linux and macOS refuse to start it directly."""
+    if not shutil.which("git"):
+        return
+    r = subprocess.run(["git", "-C", str(ROOT), "ls-files", "--stage", "-z"], capture_output=True)
+    if r.returncode:
+        return                  # not a Git checkout, for example a downloaded archive
+    script = lambda f: f.is_file() and open(f, "rb").read(2) == b"#!"
+    new = subprocess.run(["git", "-C", str(ROOT), "ls-files", "--others", "--exclude-standard", "-z"], capture_output=True).stdout.decode("utf-8").split("\0")
+    new = [n for n in new if n and script(ROOT / n) and (os.name == "nt" or not os.access(ROOT / n, os.X_OK))]
+    if new:
+        print(f"NOTE  {len(new)} new scripts are not in Git yet, for example {new[0]}. After 'git add', run: python scripts/check.py --mark-scripts")
+    wrong = []
+    for entry in filter(None, r.stdout.decode("utf-8").split("\0")):
+        mode, name = entry.split(" ", 1)[0], entry.split("\t", 1)[1]
+        file = ROOT / name
+        if mode == "100644" and script(file):
+            wrong.append(name)
+    if wrong:
+        errors.append(f"{len(wrong)} scripts are not marked as executable, for example {wrong[0]}. Run: python scripts/check.py --mark-scripts")
+    return wrong
+
+
+def check_nothing_lost():
+    """Every line of an upstream skill must be in a skill that is built from it, or be listed in recipes/changed.toml with a reason."""
+    cfg = build.load_config()
+    bare = lambda line: re.sub(r"[^\w]+", " ", re.sub(r"\]\([^)]*\)", "]", line)).strip().lower()
+    texts = lambda folder: [p for p in folder.rglob("*") if p.is_file() and (p.suffix in build.TEXT or not p.suffix)]
+    lines = lambda folder: {bare(line) for p in texts(folder) for line in build.read(p).split("\n")}
+    built = {s["name"]: lines(ROOT / "skills" / s["name"]) for s in cfg["skill"]}
+    shared = set().union(*built.values(), *(lines(ROOT / d) for d in ("commands", "agents", "hooks")))
+    users = {}
+    for s in cfg["skill"]:
+        for key in [s["base"], *s.get("donors", [])]:
+            users.setdefault(key, []).append(built[s["name"]])
+    allowed = {x["start"]: x["reason"] for x in tomllib.loads(build.read(ROOT / "recipes" / "changed.toml"))["line"]}
+    used = set()
+    for source in build.REPO:
+        for p in texts(ROOT / "sources" / source):
+            key = f"{source}/{p.relative_to(ROOT / 'sources' / source).parts[0]}"
+            if key in cfg["excluded"] or p.name.startswith("session-start") or key.split("/")[1].startswith("_eval"):      # test cases are no skill text
+                continue
+            have = set().union(*users[key]) if key in users else shared         # shared: _references, _agents, _commands, _hooks
+            for line in build.rename(build.read(p), cfg).split("\n"):
+                if bare(line) in have or not bare(line) or p.name == "SKILL.md" and line.startswith(("description:", "disable-model-invocation:")) or p.parent.name == "_commands" and line.startswith("description:"):
+                    continue
+                start = next((s for s in allowed if line.strip().startswith(s)), None)
+                used.add(start)
+                if not start:
+                    errors.append(f"{p.relative_to(ROOT).as_posix()}: this line is in no built skill: {line.strip()[:120]}")
+    for start in allowed.keys() - used:
+        warnings.append(f"recipes/changed.toml: no longer needed: {start[:80]}")
+    keep = tomllib.loads(build.read(ROOT / "recipes" / "keep.toml"))
+    for name, words in keep.items():
+        text = " ".join(build.read(p) for p in texts(ROOT / "skills" / name)).lower()
+        for word in words["must"]:
+            if word.lower() not in text:
+                errors.append(f"{name} no longer mentions {word!r}. recipes/keep.toml says that it must")
+
+
+def our_skills():
+    return {d.parent.name for d in (ROOT / "skills").glob("*/SKILL.md")}
+
+
+def agent_texts():
+    """(path, root) of every text an agent reads as an instruction: skills and the files beside them, commands, personas, protocols."""
+    for d in sorted((ROOT / "skills").iterdir()):
+        if d.is_dir():
+            for p in sorted(d.rglob("*.md")):
+                if "references" not in p.relative_to(d).parts and p.name != "NOTICE.md":
+                    yield p, d
+    for folder in ("commands", "agents"):
+        yield from ((p, ROOT / folder) for p in sorted((ROOT / folder).glob("*.md")))
+    yield from ((p, ROOT / "protocols") for p in sorted((ROOT / "protocols").rglob("*.md")))
+
+
+def check_dependencies():
+    """A skill that sends the reader to another one must say so in recipes/needs.toml, or the installer cannot know."""
+    cfg = build.load_config()
+    names = our_skills()
+    for s in cfg["skill"]:
+        if s.get("catalog"):
+            continue
+        declared = {n for k in ("requires", "suggests") for n in cfg["needs"].get(s["name"], {}).get(k, [])}
+        for other in sorted(build.mentioned(build.skill_text(ROOT / "skills" / s["name"]), names - {s["name"]}) - declared):
+            errors.append(f"{s['name']} names the skill {other}: add it to requires or suggests in recipes/needs.toml")
+    for command in cfg["commands"]:
+        entry = cfg["command_needs"].get(command, {})
+        declared = {build.STARTS[command], *entry.get("requires", []), *entry.get("suggests", [])}
+        for other in sorted(build.mentioned(build.read(ROOT / "commands" / f"{command}.md"), names) - declared):
+            errors.append(f"command {command} names the skill {other}: add it to requires or suggests in recipes/needs.toml")
+
+
+EXAMPLE_PATHS = {"scripts/helper.py", "scripts/tool.sh"}      # made-up files that upstream shows while teaching how to write a skill
+GONE = {"frontend-design"}                                     # skills that upstream text names and nobody ships
+
+
+def check_stale():
+    """No instruction may send an agent to a skill or a file that is not there."""
+    cfg = build.load_config()
+    names = our_skills()
+    upstream = {p.parent.name for p in (ROOT / "sources").glob("*/*/SKILL.md")}
+    protocols = {d.name for d in (ROOT / "protocols").iterdir() if d.is_dir()}      # a protocol may keep a name that the skill lost
+    stale = (upstream | set(cfg["rename"]) | GONE) - names - set(cfg["rename_quoted"]) - protocols
+    for p, root in agent_texts():
+        rel, text = p.relative_to(ROOT).as_posix(), build.read(p)
+        body = "\n".join(line for line in text.split("\n") if not line.startswith("*From "))      # credit lines name the source
+        for old in sorted(o for o in stale if re.search(rf"`/?{re.escape(o)}`|(?<![\w./}}<-])/{re.escape(o)}(?![\w/-]|\.\w)", body)):
+            errors.append(f"{rel}: names `{old}`, which is not a skill here")
+        for ref in sorted(set(re.findall(r"`((?:references|scripts|prompts|templates)/[\w./-]+\.\w+)`", text)) - EXAMPLE_PATHS):
+            folders = [p.parent, *(f for f in p.parent.parents if f == root or root in f.parents)]
+            if not any((f / ref).exists() for f in folders):
+                errors.append(f"{rel}: names the file `{ref}`, which does not exist")
+
+
+def check_copies():
+    """A file that two skills carry must be the same in both, or they drift apart."""
+    cfg = build.load_config()
+    home = {s["base"]: s["name"] for s in cfg["skill"]}
+    for s in cfg["skill"]:
+        for donor in s.get("donors", []):
+            if donor not in home or home[donor] == s["name"]:
+                continue
+            guide = ROOT / "skills" / s["name"] / "references" / "merged" / donor.replace("/", "-")
+            for p in sorted(guide.rglob("*")):
+                twin = ROOT / "skills" / home[donor] / p.relative_to(guide)
+                if p.is_file() and p.name not in ("GUIDE.md", "NOTICE.md") and twin.is_file() and p.read_bytes() != twin.read_bytes():
+                    errors.append(f"{p.relative_to(ROOT).as_posix()} differs from {twin.relative_to(ROOT).as_posix()}: patch both or neither")
+
+
+TOP_CHARS = 8000            # what an agent has certainly read, also after a compaction
+
+
+def check_contracts(only=None):
+    """recipes/contracts.toml: what a merged skill or command must say, where it must say it, and what it must never say."""
+    rules = tomllib.loads(build.read(ROOT / "recipes" / "contracts.toml")).get("contract", [])
+    picked = [c for c in rules if only is None or c["task"] == only]
+    if only and not picked:
+        errors.append(f"recipes/contracts.toml has no contract for task {only}")
+    for c in picked:
+        if "skill" in c:
+            f = ROOT / "skills" / c["skill"] / c.get("file", "SKILL.md")
+        elif "command" in c:
+            f = ROOT / "commands" / f"{c['command']}.md"
+        else:
+            f = ROOT / c["file"]
+        where = f"contract {c['task']}, {f.relative_to(ROOT).as_posix()}"
+        if not f.is_file():
+            errors.append(f"{where}: the file does not exist")
+            continue
+        text = build.read(f)
+        errors.extend(f"{where}: must say {p!r}" for p in c.get("must", []) if p not in text)
+        errors.extend(f"{where}: must say near the top {p!r}" for p in c.get("top", []) if p not in text[:TOP_CHARS])
+        errors.extend(f"{where}: must not say {p!r}" for p in c.get("never", []) if p in text)
+        places = [text.find(p) for p in c.get("order", [])]
+        if -1 in places or places != sorted(places):
+            errors.append(f"{where}: these must appear in this order: {c['order']}")
+        if "max_bytes" in c and len(text.encode("utf-8")) > c["max_bytes"]:
+            errors.append(f"{where}: {len(text.encode('utf-8'))} bytes, more than {c['max_bytes']}")
+
+
+def check_triggers():
+    import evals
+    errors.extend(evals.problems())
+
+
 if __name__ == "__main__":
-    for step in (check_skills, check_links, check_mentions, check_leaks, check_fresh, check_credits, check_profiles, check_private, check_versions, check_syntax):
+    if sys.argv[1:] == ["--mark-scripts"]:
+        files = check_executable() or []
+        for i in range(0, len(files), 50):
+            subprocess.run(["git", "-C", str(ROOT), "update-index", "--chmod=+x", "--", *files[i:i + 50]], check=True)
+        print(f"marked {len(files)} scripts")
+        sys.exit(0)
+    steps = (check_executable, check_nothing_lost, check_triggers, check_skills, check_links, check_protocols, check_mentions, check_dependencies, check_stale,
+             check_copies, check_contracts, check_leaks, check_fresh, check_credits, check_profiles, check_private, check_versions, check_syntax)
+    if sys.argv[1:2] == ["--contracts"] and len(sys.argv) == 3:           # only the contracts of one task
+        steps = (lambda: check_contracts(sys.argv[2]),)
+    for step in steps:
         try:
             step()
         except (build.BuildError, OSError) as e:

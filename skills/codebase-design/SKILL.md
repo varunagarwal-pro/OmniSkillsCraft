@@ -1,6 +1,6 @@
 ---
 name: codebase-design
-description: "Shared vocabulary for designing deep modules. Use when the user wants to design or improve a module's interface, find deepening opportunities, decide where a seam goes, make code more testable or AI-navigable, or when another skill needs the deep-module vocabulary."
+description: "Shape a module: a small interface that hides a lot of complexity (a deep module). Use when designing or improving a module's interface, when it has too many methods, when deciding where the seam between two modules goes, or to make code easier to test and for agents to navigate."
 ---
 
 # Codebase Design

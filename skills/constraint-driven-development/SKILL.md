@@ -5,6 +5,17 @@ description: "Write down a project's quality bar and stop agents quietly lowerin
 
 # Constraint-Driven Development
 
+## Start here
+
+- **After a compaction:** read `CONSTRAINTS.md` again, if it exists, before you go on with the section you were in.
+- After writing `CONSTRAINTS.md`, offer to enforce it: for JavaScript and TypeScript projects follow `references/merged/own-setup-pre-commit/GUIDE.md`. Put only fast checks in the hook: lint-staged, and the type check if it takes a few seconds. Leave the full test suite to the end of the task and to CI.
+
+**Full guides.** Open one when its line applies, and read it before you go on:
+
+| When | Open |
+|---|---|
+| A JavaScript or TypeScript project should check formatting and types before each commit | [setup-pre-commit, from Varun Agarwal](references/merged/own-setup-pre-commit/GUIDE.md) |
+
 ## Overview
 
 Other skills in this pack describe what good looks like. `code-review-and-quality` gives you five axes. `test-driven-development` gives you a cycle. `security-and-hardening` gives you a threat list. All of that lives in prose the agent reads and may or may not follow, and none of it survives the end of the session.
@@ -178,7 +189,7 @@ Add each one to the project's own script so it's reproducible without an agent:
     "check:fast": "tsc --noEmit && eslint . && gitleaks dir . --redact --no-banner",
     "check:task": "npm run check:fast && vitest run --coverage",
     "check:security": "semgrep scan --config p/default --strict --json > semgrep-results.json && node scripts/quality-gate.mjs semgrep semgrep-results.json",
-    "check:a11y": "axe \"$PREVIEW_URL\" --tags wcag2a,wcag2aa,wcag21aa --stdout > axe-results.json && node scripts/quality-gate.mjs axe axe-results.json",
+    "check:a11y": "axe \"$PREVIEW_URL\" --tags wcag2a,wcag2aa,wcag21aa,wcag22aa --stdout > axe-results.json && node scripts/quality-gate.mjs axe axe-results.json",
     "check:full": "npm run check:task && npm run check:security && osv-scanner scan source -r ."
   }
 }
@@ -317,13 +328,3 @@ The skill was applied correctly when:
 - `test-driven-development` — the suite that coverage and mutation constraints measure
 - `security-and-hardening` — what the security dimension should contain
 - `performance-optimization` — where the performance numbers come from
-
-## How the merged parts fit together
-
-- After writing `CONSTRAINTS.md`, offer to enforce it: for JavaScript and TypeScript projects follow `references/merged/own-setup-pre-commit/GUIDE.md`. Put only fast checks in the hook: lint-staged, and the type check if it takes a few seconds. Leave the full test suite to the end of the task and to CI.
-
-## Full source guides
-
-Read one when the text above points you to it or you need its detail.
-
-- [Varun Agarwal: setup-pre-commit](references/merged/own-setup-pre-commit/GUIDE.md)

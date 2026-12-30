@@ -1,6 +1,6 @@
 ---
 name: frontend-ui-engineering
-description: "Builds production-quality, accessible, responsive user-facing UIs. Use when building or modifying interfaces and pages, creating components, implementing layouts, meeting WCAG accessibility requirements, managing state, or when the output needs to look and feel production-quality rather than AI-generated."
+description: "Builds production-quality, accessible, responsive web interfaces. Use when building or changing pages, reusable components, modals, forms, dashboards or layouts, managing UI state, supporting the keyboard and WCAG, or when the result looks AI-generated and should not."
 ---
 
 # Frontend UI Engineering
@@ -68,7 +68,7 @@ src/components/
 export function TaskItem({ task, onToggle, onDelete }: TaskItemProps) {
   return (
     <li className="flex items-center gap-3 p-3">
-      <Checkbox checked={task.done} onChange={() => onToggle(task.id)} />
+      <Checkbox aria-label={`Mark ${task.title} as done`} checked={task.done} onChange={() => onToggle(task.id)} />
       <span className={task.done ? 'line-through text-muted' : ''}>{task.title}</span>
       <Button variant="ghost" size="sm" aria-label={`Delete ${task.title}`} onClick={() => onDelete(task.id)}>
         <TrashIcon />
@@ -230,7 +230,8 @@ function Dialog({ isOpen, onClose }: DialogProps) {
   }, [isOpen]);
 
   return (
-    <dialog ref={ref} onClose={onClose}>
+    <dialog ref={ref} onClose={onClose} aria-labelledby="dialog-title">
+      <h2 id="dialog-title">Dialog title</h2>
       <button onClick={onClose}>Close</button>
       {/* dialog content */}
     </dialog>

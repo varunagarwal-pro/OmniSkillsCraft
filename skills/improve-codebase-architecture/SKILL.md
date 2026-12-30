@@ -1,6 +1,8 @@
 ---
 name: improve-codebase-architecture
-description: "Manual-only: use only when the user names this skill or clearly asks for exactly this job. Scan a codebase for deepening opportunities, present them as a visual HTML report, then grill through whichever one you pick."
+description: "Manual-only: use only when the user names this skill or clearly asks for exactly this job. Find places where the architecture of a codebase can be improved: shallow modules, tangled boundaries and refactoring candidates. Shows them in a visual HTML report, then works out the one you pick."
+disable-model-invocation: true
+triggers: [user]
 ---
 
 # Improve Codebase Architecture

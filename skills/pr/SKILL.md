@@ -1,6 +1,6 @@
 ---
 name: pr
-description: "Write the title and description of a pull request or merge request. Use when opening a pull request, or when asked for its text or a summary of a branch for reviewers."
+description: "Write the title and description of a pull request or merge request. Use when opening a pull request, or when asked for its text or to summarize a branch for the people who will review it."
 metadata:
   credits:
     skill: show-me
@@ -8,6 +8,14 @@ metadata:
     organisation: Humanlayer
     url: "https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md"
 ---
+
+# Pr
+
+## Start here
+
+- **Title:** one line in the imperative that says what changes for whoever is affected, about 70 characters at most. Add a ticket number only if the project's convention asks for it.
+
+## The method
 
 Use this template for writing the PR body:
 

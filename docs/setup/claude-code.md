@@ -17,6 +17,8 @@ Skills go to `.claude/skills` and slash commands to `.claude/commands`. For all 
 /plugin install omniskillscraft@omniskillscraft
 ```
 
+To load fewer skills, use the installer: a plugin cannot be divided into packs, because Claude Code would load all commands and reviewers with each of them (tested with version 2.1.358).
+
 ## Use
 
 - Describe the job, and Claude picks a skill by its description.
@@ -29,7 +31,8 @@ Claude Code reads `CLAUDE.md`. To share one file with other agents, keep your ru
 
 ## Options
 
-- `--lock-manual` makes sure Claude never starts a 🔒 skill by itself. You can still start it by name.
+- `--lock-manual` makes sure Claude never starts a 🔒 skill by itself. You can still start it by name. The plugin always has this lock.
+- `--guards` asks you before commits, pushes, deletes, server commands and changes to your rules. See [guards](guards.md).
 - The plugin includes five reviewer agents from `agents/`. The installer copies those that the installed commands need to `.claude/agents`.
 - The scripts in `hooks/` are optional and switched off. Read `hooks/SDD-CACHE.md` and `hooks/SIMPLIFY-IGNORE.md` first.
 

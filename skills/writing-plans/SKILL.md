@@ -1,9 +1,24 @@
 ---
 name: writing-plans
-description: "Write an implementation plan: break a spec or requirements into ordered, small, verifiable tasks with acceptance criteria before touching code. Use when asked for a plan, a task list or a step by step breakdown, to split a feature or PRD into tasks, when a task feels too big to start, or to estimate scope and find parallel work."
+description: "Write an implementation plan: break a spec or requirements into ordered, small, verifiable tasks or chunks with acceptance criteria before any code is written. Use when asked to plan the work, for a task list or a step by step breakdown, to split a feature or turn a PRD into an ordered task list, when a task feels too big to start, or to estimate scope and find parallel work."
 ---
 
 # Writing Plans
+
+## Start here
+
+- Keep the `Task N` heading format from the template below: `executing-plans` and `subagent-driven-development` depend on it.
+- **Where the plan goes:** if the work uses `/plan`, `/build` or `spec-driven-development`, save it to `tasks/plan.md`, because those look there. Otherwise use the folder named below. Keep one plan, in one place, and say which spec it was made from on its `Source spec:` line.
+- **One task list:** where the project's rules or the user name an issue tracker, the tracker is the only list and the plan holds an ordered index of its items. Otherwise, with `tasks/plan.md`, the list is `tasks/todo.md`.
+- Never overwrite a plan that still has unfinished tasks without asking.
+- **The user asks for tickets:** that is `to-tickets`, straight from the spec or the conversation; do not write a plan first. When they asked for a plan and the work is tracked as tickets, suggest `to-tickets` after the plan. It runs only when they ask.
+
+**Full guides.** Open one when its line applies, and read it before you go on:
+
+| When | Open |
+|---|---|
+| The work is hard to divide, has many dependencies, or you need its template for tasks, checkpoints and risks | [planning-and-task-breakdown, from Addy Osmani](references/merged/addy-planning-and-task-breakdown/GUIDE.md) |
+| The tasks will be tracked as tickets with blocking links | [to-tickets, from Matt Pocock](references/merged/matt-to-tickets/GUIDE.md) |
 
 ## Overview
 
@@ -64,7 +79,7 @@ independently testable deliverable.
 
 **Tech Stack:** [Key technologies/libraries]
 
-**Spec:** [path to the spec/design doc this plan implements — the plan
+Source spec: [path to the spec/design doc this plan implements — the plan
 argues from the spec, so the spec travels with it; executors read both]
 
 ## Global Constraints
@@ -85,6 +100,9 @@ meet, and its silence on an input is not permission for that input to
 break the program. Write the list here, once, with the spec in front of
 you. Then, for each line, add the test that pins it to the task that
 owns the code, in that task's own step style.]
+
+[Keep each line here after its test exists: the final reviewer checks every
+one deliberately, tested or not.]
 
 ---
 ```
@@ -116,7 +134,7 @@ def test_specific_behavior():
 - [ ] **Step 2: Run test to verify it fails**
 
 Run: `pytest tests/path/test.py::test_name -v`
-Expected: FAIL with "function not defined"
+Expected: FAIL because the behaviour is missing, not because of a typo or a broken test
 
 - [ ] **Step 3: Implement `function(input: InputType) -> ResultType` in `exact/path/to/file.py`**
 
@@ -186,7 +204,7 @@ them to review the plan and choose an execution method before implementation.
 
 **When no execution method has already been supplied:**
 
-**"Plan complete and saved to `docs/superpowers/plans/<filename>.md`. Please review the plan. Which execution approach would you prefer?**
+**"Plan complete and saved to `<the path you saved it to>`. Please review the plan. Which execution approach would you prefer?**
 
 - **Subagent-driven** - A fresh subagent implements each task and a fresh reviewer checks it before the next one starts, then a whole-branch review at the end. Most thorough; costs a fresh context per task and per review.
 - **Native** - I implement every task myself in this session, the way this harness runs work, then one fresh reviewer on the most capable model checks the whole branch. Cheapest and fastest; no independent review until the end. Runs well with a mid-tier session model, since the plan carries the design.
@@ -195,7 +213,7 @@ them to review the plan and choose an execution method before implementation.
 
 **When an execution method has already been supplied:**
 
-**"Plan complete and saved to `docs/superpowers/plans/<filename>.md`. Please review the plan. Does it capture what you want?"**
+**"Plan complete and saved to `<the path you saved it to>`. Please review the plan. Does it capture what you want?"**
 
 **If Subagent-driven chosen:**
 - **REQUIRED SUB-SKILL:** Use subagent-driven-development
@@ -237,7 +255,7 @@ When multiple agents or sessions are available:
 
 *From Addy Osmani, `planning-and-task-breakdown`, word for word.*
 
-### Step 2: Identify the Dependency Graph
+### Identify the Dependency Graph
 
 Map what depends on what:
 
@@ -259,7 +277,7 @@ Database schema
 
 Implementation order follows the dependency graph bottom-up: build foundations first.
 
-### Step 3: Slice Vertically
+### Slice Vertically
 
 Instead of building all the database, then all the API, then all the UI — build one complete feature path at a time:
 
@@ -281,7 +299,7 @@ Task 4: User can view task list (query + API + UI for list view)
 
 Each vertical slice delivers working, testable functionality.
 
-### Step 5: Order and Checkpoint
+### Order and Checkpoint
 
 Arrange tasks so that:
 
@@ -297,14 +315,14 @@ Add explicit checkpoints to the task list target:
 - [ ] All tests pass
 - [ ] Application builds without errors
 - [ ] Core user flow works end-to-end
-- [ ] Review with human before proceeding
+- [ ] Report here if the user asked to review at checkpoints; otherwise go on when the checks pass
 ```
 
 ## Vertical slices and wide refactors
 
 *From Matt Pocock, `to-tickets`, word for word.*
 
-### 3. Draft vertical slices
+### Draft vertical slices
 
 Break the work into **tracer bullet** tickets.
 
@@ -320,17 +338,3 @@ Break the work into **tracer bullet** tickets.
 Give each ticket its **blocking edges**: the other tickets that must complete before it can start. A ticket with no blockers can start immediately.
 
 **Wide refactors are the exception to vertical slicing.** A **wide refactor** is one mechanical change (rename a column, retype a shared symbol) whose **blast radius** fans across the whole codebase, so a single edit breaks thousands of call sites at once and no vertical slice can land green. Don't force it into a tracer bullet; sequence it as **expand–contract**. First expand: add the new form beside the old so nothing breaks. Then migrate the call sites over in batches sized by blast radius (per package, per directory), each batch its own ticket blocked by the expand, keeping CI green batch to batch because the old form still exists. Finally contract: delete the old form once no caller remains, in a ticket blocked by every migrate batch. When even the batches can't stay green alone, keep the sequence but let them share an integration branch that all block a final integrate-and-verify ticket; green is promised only there.
-
-## How the merged parts fit together
-
-- Keep the `Task N` heading format above: `executing-plans` and `subagent-driven-development` depend on it.
-- **Where the plan goes:** if the work uses `/plan`, `/build` or `spec-driven-development`, save it to `tasks/plan.md` and its task list to `tasks/todo.md`, because those look there. Otherwise use the folder named above. Keep one plan, in one place.
-- Never overwrite a plan that still has unfinished tasks without asking.
-- If the work is tracked as tickets, use `to-tickets` after the plan, not instead of it.
-
-## Full source guides
-
-Read one when the text above points you to it or you need its detail.
-
-- [Addy Osmani: planning-and-task-breakdown](references/merged/addy-planning-and-task-breakdown/GUIDE.md)
-- [Matt Pocock: to-tickets](references/merged/matt-to-tickets/GUIDE.md)

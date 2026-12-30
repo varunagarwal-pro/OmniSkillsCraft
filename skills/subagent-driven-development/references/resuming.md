@@ -10,3 +10,8 @@ resume the loop at the next round. A ledger whose first line names a
 different plan file — or a stray ledger at the old flat path
 `.omniskillscraft/sdd/progress.md` — is another plan's progress: leave it in
 place and start your own, fresh.
+
+A task with a `started (base <sha7>)` line and no `complete` line was begun by
+either executor: review it from that base, after settling its open findings. A
+`done, uncommitted` line (the phase-cadence rule) means written and waiting for
+the phase's verification: do not redo it.

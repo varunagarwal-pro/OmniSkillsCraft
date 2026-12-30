@@ -1,0 +1,47 @@
+# What our own skills must be able to do. Their text may be improved freely, but check.py fails if one of these disappears.
+# Dropping one needs the maintainer's agreement. Skills that come from upstream are compared line by line, see changed.toml.
+
+[android-tv-development]
+must = ["LEANBACK_LAUNCHER", "android.software.leanback", "android.hardware.touchscreen", "faketouch", "tv_banner", "320 by 180", "48 dp", "27 dp", "14 sp", "nextFocusUp", "KEYCODE_DPAD_CENTER", "mCurrentFocus"]
+
+[android-service-reliability]
+must = ["START_STICKY", "systemExempted", "POST_NOTIFICATIONS", "REQUEST_IGNORE_BATTERY_OPTIMIZATIONS", "isForeground", "RUNNING_CRITICAL", "oom_score_adj", "deviceidle whitelist", "startForeground()", "notification channel"]
+
+[android-release-engineering]
+must = ["mavenCentral()", "arm64-v8a", "armeabi-v7a", "apksigner verify", "INSTALL_FAILED_UPDATE_INCOMPATIBLE", "keystore.properties", "byte-order mark", "SHA-256"]
+
+[fire-tv-diagnostics]
+must = ["seven times", "platform-tools", "adb connect", "errors.log", "raw.log", "lowmemorykiller", "ANR in", "UnsatisfiedLinkError", "ActivityManager", "ConnectivityService"]
+
+[dns-filter-management]
+must = ["allowlist", "blocklist", "licence", "manifest", "lowercase", "duplicates"]
+
+[dns-resolver-configuration]
+must = ["bootstrap", "failover", "kdig", "dns-query", "IPv6"]
+
+[chatops-bot-operations]
+must = ["compileall", "F821", "visudo", "SSH_ORIGINAL_COMMAND", "3800", "html.escape", "409 Conflict", "Traceback", "authorized_keys", "anchored pattern", "after unpacking"]
+
+[service-deployment]
+must = ["dry-run", "VERSION", "install.sh", "daemon-reload", "is-active", "docker compose pull", "roll back", ".env", "--env-file", "--force-recreate", "temporary folder"]
+
+[remote-server-administration]
+must = ["ServerAliveInterval", "ConnectTimeout", "BatchMode", "\\r", "bash -n", "SERVER_REGISTRY", "fingerprint", "ssh-agent"]
+
+[cloudflare-administration]
+must = ["/32", "IPv6", "403", "Zone", "WAF", "proxy"]
+
+[text-encoding-repair]
+must = ["--backup", "mojibake", "byte-order mark", "U+FFFD", "--uncertain"]
+
+[fork-maintenance]
+must = ["cherry-pick", "ledger"]
+
+[reliable-scripting]
+must = ["utf-8"]
+
+[task-tracking]
+must = ["Tasks.md", "approved", "blocked"]
+
+[react-doctor]
+must = ["react-doctor"]

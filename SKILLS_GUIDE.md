@@ -1,6 +1,6 @@
 # 🧭 Skills guide
 
-![Skills](https://img.shields.io/badge/skills-83-blue) ![Manual](https://img.shields.io/badge/manual_only-15-orange)
+![Skills](https://img.shields.io/badge/skills-73-blue) ![Manual](https://img.shields.io/badge/manual_only-15-orange)
 
 Find the right skill, see what to say, and learn how the skills work together. Read section 1, then jump to what you need.
 
@@ -103,7 +103,6 @@ Small jobs skip most of this. A bug needs `diagnosing-bugs` and a test, not a sp
 | Follow the official documentation | `source-driven-development` |
 | Build a web page | `frontend-ui-engineering` |
 | Design an API | `api-and-interface-design` |
-| Build a Flutter app | `flutter-architecture`, then `flutter-ui-development` |
 | Build a TV app | `android-tv-development` |
 | **Fix and improve** | |
 | Find the cause of a bug | `diagnosing-bugs` |
@@ -135,6 +134,7 @@ Small jobs skip most of this. A bug needs `diagnosing-bugs` and a test, not a sp
 | Write an article | `article-writing` |
 | Write a skill | `writing-skills` |
 | Continue in a new session | `handoff` |
+| Find out why a session went wrong or cost so much | `diagnosing-sessions` |
 | Learn from a session | `retro` |
 | Learn a topic | `teach` |
 
@@ -160,8 +160,9 @@ Small jobs skip most of this. A bug needs `diagnosing-bugs` and a test, not a sp
 
 1. `setup-matt-pocock-skills`: once for each repository
 2. `triage`: sort incoming reports
-3. `wayfinder` for something large and unclear, or `to-tickets` for a finished specification
-4. `executing-plans`: one ticket at a time
+3. For something too large and unclear for one session: `wayfinder`, then `spec-driven-development` to write down what it decided
+4. `to-tickets`: split the specification into tickets
+5. `executing-plans`: one ticket at a time
 
 ### Improve old code
 
@@ -182,15 +183,6 @@ Small jobs skip most of this. A bug needs `diagnosing-bugs` and a test, not a sp
 2. `service-deployment`: preview, approve, deploy and verify
 3. `remote-server-administration`: look at logs and health
 4. `cloudflare-administration`: DNS and protection
-
-### A Flutter app
-
-1. `flutter-architecture`: the layers
-2. `flutter-navigation` and `flutter-ui-development`: the screens
-3. `flutter-networking`: the data
-4. `dart-testing` and `flutter-testing`: the tests
-5. `flutter-debugging` when something breaks
-6. `android-release-engineering`: the Android release
 
 ### An app for Android TV or Fire TV
 
@@ -227,7 +219,6 @@ Skills that did the same job have been merged. These remain separate because the
 | `domain-modeling`, `documentation-and-adrs` | Terms, or documents and decisions | |
 | `shipping-and-launch`, `service-deployment` | Is it ready? Or: put it on the servers | One decides, the other acts |
 | `git-workflow-and-versioning`, `android-release-engineering` | The second for Android | It adds signing and version codes |
-| `flutter-debugging`, `dart-code-quality` | A running app, or warnings in the editor | |
 | `handoff`, `retro` | Continue the work, or improve the way of working | |
 | `loop-me`, `software-factory` | One repeated job, or a whole system of agents | |
 
@@ -299,13 +290,14 @@ CI/CD, shipping, observability, migration.
 | [`observability-and-instrumentation`](skills/observability-and-instrumentation/SKILL.md) | 🤖 | You need logs, metrics and alerts to see what happens in production | Add logging and metrics to the payment service. |
 | [`shipping-and-launch`](skills/shipping-and-launch/SKILL.md) | 🤖 | You are about to release to real users | Take me through the launch checklist. |
 
-### knowledge (8)
+### knowledge (9)
 
 Docs, context, research, handoff, skill writing.
 
 | Skill | Start | Use it when | Say this |
 |---|---|---|---|
 | [`context-engineering`](skills/context-engineering/SKILL.md) | 🤖 | The agent needs the right files and rules, or must read something very large | Set up the context for this project. |
+| [`diagnosing-sessions`](skills/diagnosing-sessions/SKILL.md) | 🤖 | A session went wrong, was slow or cost too much, and you want to know why, from its record | Find out why that session took so long, and show your numbers. |
 | [`documentation-and-adrs`](skills/documentation-and-adrs/SKILL.md) | 🤖 | You write or update documentation, or record why a decision was made | Record why we chose PostgreSQL. |
 | [`domain-modeling`](skills/domain-modeling/SKILL.md) | 🤖 | The project needs agreed terms and a glossary | Define what 'signal' and 'alert' mean in this project. |
 | [`handoff`](skills/handoff/SKILL.md) | 🔒 | You end a session and another one must continue | Use handoff. The next session will build the alert screen. |
@@ -333,24 +325,6 @@ Planning on issue trackers, prototypes, learning and writing helpers.
 | [`wait-what`](skills/wait-what/SKILL.md) | 🔒 | The agent's last message made no sense to you | Use wait-what. |
 | [`wayfinder`](skills/wayfinder/SKILL.md) | 🔒 | The project is too large and unclear for one session | Use wayfinder. I want to rebuild the whole platform. |
 | [`wizard`](skills/wizard/SKILL.md) | 🤖 | A person must do steps that an agent cannot, such as creating accounts | Create a wizard that guides me through the cloud setup. |
-
-### dart-flutter (11)
-
-Dart and Flutter engineering.
-
-| Skill | Start | Use it when | Say this |
-|---|---|---|---|
-| [`dart-cli-development`](skills/dart-cli-development/SKILL.md) | 🤖 | You build a command-line tool in Dart | Build a Dart command-line tool that renames files. |
-| [`dart-code-quality`](skills/dart-code-quality/SKILL.md) | 🤖 | Dart code has analyzer warnings or old-style syntax | Fix the analyzer warnings. |
-| [`dart-dependency-management`](skills/dart-dependency-management/SKILL.md) | 🤖 | `pub get` fails or packages need an update | Resolve this version conflict. |
-| [`dart-testing`](skills/dart-testing/SKILL.md) | 🤖 | You write Dart unit tests, mocks or coverage reports | Write unit tests for the parser. |
-| [`flutter-architecture`](skills/flutter-architecture/SKILL.md) | 🤖 | You structure a Flutter app into layers | Set up the structure for the orders feature. |
-| [`flutter-debugging`](skills/flutter-debugging/SKILL.md) | 🤖 | A Flutter app shows layout errors or crashes | Fix this RenderFlex overflow. |
-| [`flutter-localization`](skills/flutter-localization/SKILL.md) | 🤖 | A Flutter app needs more than one language | Add Hindi and German translations. |
-| [`flutter-navigation`](skills/flutter-navigation/SKILL.md) | 🤖 | You set up routes, deep links or tabs in Flutter | Add deep links to the product page. |
-| [`flutter-networking`](skills/flutter-networking/SKILL.md) | 🤖 | A Flutter app calls an API or parses JSON | Load the orders from the API. |
-| [`flutter-testing`](skills/flutter-testing/SKILL.md) | 🤖 | You test Flutter widgets or whole user journeys | Write widget tests for the cart screen. |
-| [`flutter-ui-development`](skills/flutter-ui-development/SKILL.md) | 🤖 | You build Flutter screens that fit every size | Make this screen work on tablets. |
 
 ### android (4)
 
@@ -452,88 +426,78 @@ More help is in the [setup guide](docs/setup/README.md#-troubleshooting).
 | Skill | Pack | No. in the README table |
 |---|---|---|
 | [`accessibility-engineering`](skills/accessibility-engineering/SKILL.md) | quality | 21 |
-| [`android-release-engineering`](skills/android-release-engineering/SKILL.md) | android | 71 |
-| [`android-service-reliability`](skills/android-service-reliability/SKILL.md) | android | 72 |
-| [`android-tv-development`](skills/android-tv-development/SKILL.md) | android | 73 |
+| [`android-release-engineering`](skills/android-release-engineering/SKILL.md) | android | 61 |
+| [`android-service-reliability`](skills/android-service-reliability/SKILL.md) | android | 62 |
+| [`android-tv-development`](skills/android-tv-development/SKILL.md) | android | 63 |
 | [`api-and-interface-design`](skills/api-and-interface-design/SKILL.md) | web | 28 |
-| [`article-writing`](skills/article-writing/SKILL.md) | extras | 47 |
+| [`article-writing`](skills/article-writing/SKILL.md) | extras | 48 |
 | [`brainstorming`](skills/brainstorming/SKILL.md) | core | 1 |
 | [`browser-testing-with-devtools`](skills/browser-testing-with-devtools/SKILL.md) | web | 29 |
-| [`chatops-bot-operations`](skills/chatops-bot-operations/SKILL.md) | infra | 75 |
+| [`chatops-bot-operations`](skills/chatops-bot-operations/SKILL.md) | infra | 65 |
 | [`ci-cd-and-automation`](skills/ci-cd-and-automation/SKILL.md) | ops | 34 |
-| [`cloudflare-administration`](skills/cloudflare-administration/SKILL.md) | infra | 76 |
+| [`cloudflare-administration`](skills/cloudflare-administration/SKILL.md) | infra | 66 |
 | [`code-review-and-quality`](skills/code-review-and-quality/SKILL.md) | core | 2 |
 | [`code-simplification`](skills/code-simplification/SKILL.md) | quality | 22 |
 | [`codebase-design`](skills/codebase-design/SKILL.md) | quality | 23 |
 | [`constraint-driven-development`](skills/constraint-driven-development/SKILL.md) | quality | 24 |
 | [`context-engineering`](skills/context-engineering/SKILL.md) | knowledge | 39 |
-| [`dart-cli-development`](skills/dart-cli-development/SKILL.md) | dart-flutter | 60 |
-| [`dart-code-quality`](skills/dart-code-quality/SKILL.md) | dart-flutter | 61 |
-| [`dart-dependency-management`](skills/dart-dependency-management/SKILL.md) | dart-flutter | 62 |
-| [`dart-testing`](skills/dart-testing/SKILL.md) | dart-flutter | 63 |
 | [`deprecation-and-migration`](skills/deprecation-and-migration/SKILL.md) | ops | 35 |
 | [`diagnosing-bugs`](skills/diagnosing-bugs/SKILL.md) | core | 3 |
+| [`diagnosing-sessions`](skills/diagnosing-sessions/SKILL.md) | knowledge | 40 |
 | [`dispatching-parallel-agents`](skills/dispatching-parallel-agents/SKILL.md) | core | 4 |
-| [`dns-filter-management`](skills/dns-filter-management/SKILL.md) | infra | 77 |
-| [`dns-resolver-configuration`](skills/dns-resolver-configuration/SKILL.md) | infra | 78 |
-| [`documentation-and-adrs`](skills/documentation-and-adrs/SKILL.md) | knowledge | 40 |
-| [`domain-modeling`](skills/domain-modeling/SKILL.md) | knowledge | 41 |
+| [`dns-filter-management`](skills/dns-filter-management/SKILL.md) | infra | 67 |
+| [`dns-resolver-configuration`](skills/dns-resolver-configuration/SKILL.md) | infra | 68 |
+| [`documentation-and-adrs`](skills/documentation-and-adrs/SKILL.md) | knowledge | 41 |
+| [`domain-modeling`](skills/domain-modeling/SKILL.md) | knowledge | 42 |
 | [`doubt-driven-development`](skills/doubt-driven-development/SKILL.md) | core | 5 |
-| [`ea`](skills/ea/SKILL.md) | extras | 48 |
+| [`ea`](skills/ea/SKILL.md) | extras | 49 |
 | [`executing-plans`](skills/executing-plans/SKILL.md) | core | 6 |
 | [`finishing-a-development-branch`](skills/finishing-a-development-branch/SKILL.md) | core | 7 |
-| [`fire-tv-diagnostics`](skills/fire-tv-diagnostics/SKILL.md) | android | 74 |
-| [`flutter-architecture`](skills/flutter-architecture/SKILL.md) | dart-flutter | 64 |
-| [`flutter-debugging`](skills/flutter-debugging/SKILL.md) | dart-flutter | 65 |
-| [`flutter-localization`](skills/flutter-localization/SKILL.md) | dart-flutter | 66 |
-| [`flutter-navigation`](skills/flutter-navigation/SKILL.md) | dart-flutter | 67 |
-| [`flutter-networking`](skills/flutter-networking/SKILL.md) | dart-flutter | 68 |
-| [`flutter-testing`](skills/flutter-testing/SKILL.md) | dart-flutter | 69 |
-| [`flutter-ui-development`](skills/flutter-ui-development/SKILL.md) | dart-flutter | 70 |
+| [`fire-tv-diagnostics`](skills/fire-tv-diagnostics/SKILL.md) | android | 64 |
 | [`fork-maintenance`](skills/fork-maintenance/SKILL.md) | ops | 36 |
 | [`frontend-ui-engineering`](skills/frontend-ui-engineering/SKILL.md) | web | 30 |
 | [`git-workflow-and-versioning`](skills/git-workflow-and-versioning/SKILL.md) | core | 8 |
 | [`grilling`](skills/grilling/SKILL.md) | core | 9 |
-| [`handoff`](skills/handoff/SKILL.md) | knowledge | 42 |
+| [`handoff`](skills/handoff/SKILL.md) | knowledge | 43 |
 | [`improve-codebase-architecture`](skills/improve-codebase-architecture/SKILL.md) | quality | 25 |
 | [`incremental-implementation`](skills/incremental-implementation/SKILL.md) | core | 10 |
-| [`loop-me`](skills/loop-me/SKILL.md) | extras | 49 |
+| [`loop-me`](skills/loop-me/SKILL.md) | extras | 50 |
 | [`migrate-to-shoehorn`](skills/migrate-to-shoehorn/SKILL.md) | web | 31 |
 | [`observability-and-instrumentation`](skills/observability-and-instrumentation/SKILL.md) | ops | 37 |
-| [`perfect-docs`](skills/perfect-docs/SKILL.md) | knowledge | 43 |
+| [`perfect-docs`](skills/perfect-docs/SKILL.md) | knowledge | 44 |
 | [`performance-optimization`](skills/performance-optimization/SKILL.md) | quality | 26 |
 | [`pr`](skills/pr/SKILL.md) | core | 11 |
-| [`prototype`](skills/prototype/SKILL.md) | extras | 50 |
+| [`prototype`](skills/prototype/SKILL.md) | extras | 51 |
 | [`react-doctor`](skills/react-doctor/SKILL.md) | web | 32 |
 | [`receiving-code-review`](skills/receiving-code-review/SKILL.md) | core | 12 |
-| [`reliable-scripting`](skills/reliable-scripting/SKILL.md) | infra | 79 |
-| [`remote-server-administration`](skills/remote-server-administration/SKILL.md) | infra | 80 |
-| [`research`](skills/research/SKILL.md) | knowledge | 44 |
-| [`retro`](skills/retro/SKILL.md) | knowledge | 45 |
+| [`reliable-scripting`](skills/reliable-scripting/SKILL.md) | infra | 69 |
+| [`remote-server-administration`](skills/remote-server-administration/SKILL.md) | infra | 70 |
+| [`research`](skills/research/SKILL.md) | knowledge | 45 |
+| [`retro`](skills/retro/SKILL.md) | knowledge | 46 |
 | [`security-and-hardening`](skills/security-and-hardening/SKILL.md) | quality | 27 |
-| [`service-deployment`](skills/service-deployment/SKILL.md) | infra | 81 |
-| [`setup-matt-pocock-skills`](skills/setup-matt-pocock-skills/SKILL.md) | extras | 51 |
+| [`service-deployment`](skills/service-deployment/SKILL.md) | infra | 71 |
+| [`setup-matt-pocock-skills`](skills/setup-matt-pocock-skills/SKILL.md) | extras | 52 |
 | [`setup-ts-deep-modules`](skills/setup-ts-deep-modules/SKILL.md) | web | 33 |
 | [`shipping-and-launch`](skills/shipping-and-launch/SKILL.md) | ops | 38 |
-| [`software-factory`](skills/software-factory/SKILL.md) | extras | 52 |
+| [`software-factory`](skills/software-factory/SKILL.md) | extras | 53 |
 | [`source-driven-development`](skills/source-driven-development/SKILL.md) | core | 13 |
 | [`spec-driven-development`](skills/spec-driven-development/SKILL.md) | core | 14 |
 | [`subagent-driven-development`](skills/subagent-driven-development/SKILL.md) | core | 15 |
-| [`task-tracking`](skills/task-tracking/SKILL.md) | infra | 82 |
-| [`teach`](skills/teach/SKILL.md) | extras | 53 |
+| [`task-tracking`](skills/task-tracking/SKILL.md) | infra | 72 |
+| [`teach`](skills/teach/SKILL.md) | extras | 54 |
 | [`test-driven-development`](skills/test-driven-development/SKILL.md) | core | 16 |
-| [`text-encoding-repair`](skills/text-encoding-repair/SKILL.md) | infra | 83 |
-| [`to-questionnaire`](skills/to-questionnaire/SKILL.md) | extras | 54 |
-| [`to-tickets`](skills/to-tickets/SKILL.md) | extras | 55 |
-| [`triage`](skills/triage/SKILL.md) | extras | 56 |
+| [`text-encoding-repair`](skills/text-encoding-repair/SKILL.md) | infra | 73 |
+| [`to-questionnaire`](skills/to-questionnaire/SKILL.md) | extras | 55 |
+| [`to-tickets`](skills/to-tickets/SKILL.md) | extras | 56 |
+| [`triage`](skills/triage/SKILL.md) | extras | 57 |
 | [`using-agent-skills`](skills/using-agent-skills/SKILL.md) | core | 17 |
 | [`using-git-worktrees`](skills/using-git-worktrees/SKILL.md) | core | 18 |
 | [`verification-before-completion`](skills/verification-before-completion/SKILL.md) | core | 19 |
-| [`wait-what`](skills/wait-what/SKILL.md) | extras | 57 |
-| [`wayfinder`](skills/wayfinder/SKILL.md) | extras | 58 |
-| [`wizard`](skills/wizard/SKILL.md) | extras | 59 |
+| [`wait-what`](skills/wait-what/SKILL.md) | extras | 58 |
+| [`wayfinder`](skills/wayfinder/SKILL.md) | extras | 59 |
+| [`wizard`](skills/wizard/SKILL.md) | extras | 60 |
 | [`writing-plans`](skills/writing-plans/SKILL.md) | core | 20 |
-| [`writing-skills`](skills/writing-skills/SKILL.md) | knowledge | 46 |
+| [`writing-skills`](skills/writing-skills/SKILL.md) | knowledge | 47 |
 
 ## Old names
 
@@ -544,27 +508,8 @@ Skills from the source collections that are now part of another skill:
 | `ask-matt` | Matt Pocock | `using-agent-skills` |
 | `claude-handoff` | Matt Pocock | `handoff` |
 | `code-review` | Matt Pocock | `code-review-and-quality` |
-| `dart-add-unit-test` | the Dart and Flutter teams | `dart-testing` |
-| `dart-build-cli-app` | the Dart and Flutter teams | `dart-cli-development` |
-| `dart-collect-coverage` | the Dart and Flutter teams | `dart-testing` |
-| `dart-fix-runtime-errors` | the Dart and Flutter teams | `flutter-debugging` |
-| `dart-generate-test-mocks` | the Dart and Flutter teams | `dart-testing` |
-| `dart-migrate-to-checks-package` | the Dart and Flutter teams | `dart-testing` |
-| `dart-resolve-package-conflicts` | the Dart and Flutter teams | `dart-dependency-management` |
-| `dart-run-static-analysis` | the Dart and Flutter teams | `dart-code-quality` |
-| `dart-use-pattern-matching` | the Dart and Flutter teams | `dart-code-quality` |
 | `debugging-and-error-recovery` | Addy Osmani | `diagnosing-bugs` |
-| `diagnosing-superpowers` | SuperPowers | `retro` |
-| `flutter-add-integration-test` | the Dart and Flutter teams | `flutter-testing` |
-| `flutter-add-widget-preview` | the Dart and Flutter teams | `flutter-ui-development` |
-| `flutter-add-widget-test` | the Dart and Flutter teams | `flutter-testing` |
-| `flutter-apply-architecture-best-practices` | the Dart and Flutter teams | `flutter-architecture` |
-| `flutter-build-responsive-layout` | the Dart and Flutter teams | `flutter-ui-development` |
-| `flutter-fix-layout-issues` | the Dart and Flutter teams | `flutter-debugging` |
-| `flutter-implement-json-serialization` | the Dart and Flutter teams | `flutter-networking` |
-| `flutter-setup-declarative-routing` | the Dart and Flutter teams | `flutter-navigation` |
-| `flutter-setup-localization` | the Dart and Flutter teams | `flutter-localization` |
-| `flutter-use-http-package` | the Dart and Flutter teams | `flutter-networking` |
+| `diagnosing-superpowers` | SuperPowers | `diagnosing-sessions` |
 | `git-guardrails-claude-code` | Matt Pocock | `git-workflow-and-versioning` |
 | `grill-me` | Matt Pocock | `grilling` |
 | `grill-with-docs` | Matt Pocock | `grilling` |

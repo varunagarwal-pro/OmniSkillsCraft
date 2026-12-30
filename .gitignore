@@ -1,4 +1,4 @@
-# Credentials & local env (camouflage standard)
+# Credentials and local settings
 .astra
 *.astra
 .env
@@ -26,3 +26,6 @@ __pycache__/
 *.swap-new
 *.swap-old
 *.pyc
+
+# What a guard remembers (its log and copies of rule files)
+guards/state/

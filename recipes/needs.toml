@@ -1,0 +1,67 @@
+# What each skill and command needs, and what it only points to.
+#   requires = it cannot do its job without these: the installer brings them along.
+#   suggests = a handoff, a boundary ("use X instead") or an extra: the installer names them.
+# check.py fails when a skill names another skill that is in neither list.
+# using-agent-skills lists every skill and is left out.
+
+[skills]
+accessibility-engineering = { suggests = ["frontend-ui-engineering"] }
+android-release-engineering = { suggests = ["shipping-and-launch", "text-encoding-repair"] }
+android-tv-development = { suggests = ["android-service-reliability", "fire-tv-diagnostics"] }
+api-and-interface-design = { suggests = ["deprecation-and-migration"] }
+brainstorming = { requires = ["writing-plans"], suggests = ["grilling", "spec-driven-development"] }
+chatops-bot-operations = { requires = ["service-deployment"] }
+ci-cd-and-automation = { suggests = ["diagnosing-bugs"] }
+cloudflare-administration = { suggests = ["remote-server-administration"] }
+code-review-and-quality = { requires = ["receiving-code-review"], suggests = ["constraint-driven-development", "executing-plans", "performance-optimization", "security-and-hardening", "subagent-driven-development"] }
+constraint-driven-development = { requires = ["grilling"], suggests = ["ci-cd-and-automation", "code-review-and-quality", "performance-optimization", "security-and-hardening", "test-driven-development"] }
+deprecation-and-migration = { suggests = ["incremental-implementation"] }
+diagnosing-bugs = { suggests = ["performance-optimization", "test-driven-development"] }
+dns-filter-management = { suggests = ["dns-resolver-configuration"] }
+dns-resolver-configuration = { suggests = ["dns-filter-management"] }
+documentation-and-adrs = { suggests = ["domain-modeling"] }
+domain-modeling = { suggests = ["documentation-and-adrs"] }
+doubt-driven-development = { suggests = ["code-review-and-quality", "diagnosing-bugs", "source-driven-development", "test-driven-development"] }
+ea = { requires = ["retro", "spec-driven-development", "subagent-driven-development", "to-tickets", "writing-skills"] }
+executing-plans = { requires = ["code-review-and-quality", "finishing-a-development-branch", "incremental-implementation", "subagent-driven-development", "test-driven-development", "using-agent-skills", "using-git-worktrees", "verification-before-completion", "writing-plans"], suggests = ["diagnosing-bugs"] }
+fire-tv-diagnostics = { suggests = ["diagnosing-bugs"] }
+git-workflow-and-versioning = { suggests = ["api-and-interface-design", "code-review-and-quality", "deprecation-and-migration", "finishing-a-development-branch", "pr", "shipping-and-launch", "using-git-worktrees"] }
+grilling = { requires = ["domain-modeling"], suggests = ["spec-driven-development"] }
+improve-codebase-architecture = { requires = ["codebase-design", "domain-modeling", "grilling"] }
+incremental-implementation = { requires = ["test-driven-development"], suggests = ["git-workflow-and-versioning"] }
+loop-me = { requires = ["grilling"] }
+observability-and-instrumentation = { suggests = ["diagnosing-bugs", "performance-optimization", "security-and-hardening", "shipping-and-launch"] }
+performance-optimization = { suggests = ["diagnosing-bugs"] }
+reliable-scripting = { suggests = ["text-encoding-repair"] }
+remote-server-administration = { suggests = ["cloudflare-administration", "service-deployment"] }
+retro = { requires = ["diagnosing-sessions", "writing-skills"] }
+diagnosing-sessions = { suggests = ["retro"] }
+context-engineering = { requires = ["using-agent-skills"] }
+handoff = { requires = ["using-agent-skills"] }
+security-and-hardening = { suggests = ["diagnosing-bugs", "observability-and-instrumentation"] }
+service-deployment = { suggests = ["chatops-bot-operations", "remote-server-administration", "shipping-and-launch"] }
+setup-matt-pocock-skills = { suggests = ["domain-modeling", "grilling", "improve-codebase-architecture", "pr", "prototype", "research", "spec-driven-development", "to-tickets", "triage", "wayfinder"] }
+setup-ts-deep-modules = { requires = ["codebase-design"] }
+shipping-and-launch = { suggests = ["android-release-engineering", "observability-and-instrumentation", "service-deployment"] }
+source-driven-development = { suggests = ["security-and-hardening"] }
+spec-driven-development = { requires = ["incremental-implementation", "test-driven-development", "writing-plans"], suggests = ["api-and-interface-design", "context-engineering"] }
+subagent-driven-development = { requires = ["code-review-and-quality", "finishing-a-development-branch", "test-driven-development", "using-agent-skills", "using-git-worktrees"], suggests = ["doubt-driven-development", "executing-plans"] }
+dispatching-parallel-agents = { requires = ["using-agent-skills"] }
+finishing-a-development-branch = { requires = ["using-agent-skills"] }
+task-tracking = { suggests = ["executing-plans", "subagent-driven-development", "to-tickets", "writing-plans"] }
+test-driven-development = { suggests = ["codebase-design", "diagnosing-bugs", "writing-skills"] }
+text-encoding-repair = { suggests = ["reliable-scripting"] }
+to-tickets = { requires = ["setup-matt-pocock-skills"] }
+triage = { requires = ["domain-modeling", "grilling", "setup-matt-pocock-skills"] }
+verification-before-completion = { suggests = ["constraint-driven-development"] }
+wayfinder = { requires = ["domain-modeling", "grilling", "prototype", "research", "setup-matt-pocock-skills"] }
+writing-plans = { requires = ["executing-plans", "subagent-driven-development"], suggests = ["spec-driven-development", "to-tickets", "using-git-worktrees"] }
+writing-skills = { requires = ["test-driven-development"], suggests = ["using-agent-skills", "verification-before-completion"] }
+
+# A command always requires the skill it starts (STARTS in scripts/build.py).
+[commands]
+build = { requires = ["diagnosing-bugs", "executing-plans", "test-driven-development", "writing-plans"], suggests = ["doubt-driven-development", "spec-driven-development", "subagent-driven-development"] }
+code-simplify = { requires = ["code-review-and-quality"] }
+review = { suggests = ["performance-optimization", "security-and-hardening"] }
+ship = { suggests = ["doubt-driven-development"] }
+test = { suggests = ["browser-testing-with-devtools"] }

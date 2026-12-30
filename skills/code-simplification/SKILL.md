@@ -1,6 +1,6 @@
 ---
 name: code-simplification
-description: "Simplifies code for clarity. Use when refactoring code for clarity without changing behavior. Use when code works but is harder to read, maintain, or extend than it should be. Use when reviewing code that has accumulated unnecessary complexity. Use when asked to simplify, clean up, or reduce the nesting of a function or module that already works, even when the code is pasted inline and nothing else needs to change."
+description: "Simplifies code for clarity. Use when refactoring code for clarity without changing behavior. Use when code works but is harder to read, maintain, or extend than it should be. Use when reviewing code that has accumulated unnecessary complexity. Use when asked to simplify, clean up, or reduce the complexity or nesting of a function or module that already works, so that others can maintain it, even when the code is pasted inline and nothing else needs to change."
 ---
 
 # Code Simplification
@@ -82,10 +82,10 @@ const result = items.reduce((acc, item) => ({
   [item.id]: { ...acc[item.id], count: (acc[item.id]?.count ?? 0) + 1 }
 }), {});
 
-// CLEAR: Named intermediate step
-const countById = new Map<string, number>();
+// CLEAR: Named intermediate step, and callers get the same shape as before
+const countById: Record<string, { count: number }> = {};
 for (const item of items) {
-  countById.set(item.id, (countById.get(item.id) ?? 0) + 1);
+  countById[item.id] = { count: (countById[item.id]?.count ?? 0) + 1 };
 }
 ```
 

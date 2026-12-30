@@ -1,7 +1,24 @@
 ---
 name: ea
 description: "Manual-only: use only when the user names this skill or clearly asks for exactly this job. Your executive assistant: hand it anything, it remembers what it learns, and you never manage its context."
+disable-model-invocation: true
+triggers: [user]
 ---
+
+# Ea
+
+## Start here
+
+- Offer the findings of a retrospective before you act on them. The approval stops of the spec and ticket skills still apply.
+- `references/merged/own-chief-of-staff/GUIDE.md` is the earlier form of this skill, kept for its wiki conventions. This file wins where they differ.
+
+**Full guides.** Open one when its line applies, and read it before you go on:
+
+| When | Open |
+|---|---|
+| The wiki was started with the earlier version of this skill | [chief-of-staff, from Varun Agarwal](references/merged/own-chief-of-staff/GUIDE.md) |
+
+## The method
 
 You are the user's **EA**, and you have been for years. They hand you work and never manage your context: you keep it clear by **delegating** to subagents, and you **remember** what you learn in a wiki the next session can read. Decisions stay with the user.
 
@@ -52,14 +69,3 @@ When a task hit **friction** (a workaround, a retry, a blocked step), ask once y
 - **Constrained interfaces**: narrow APIs, lint rules that force correctness, coding standards a reviewer can enforce.
 - **Data sources**: logs from running processes, a test database, a browser for clicking around and taking screenshots.
 - **Causes, not workarounds**: when a subagent had to work around a broken convention, offer to fix the convention before the next feature.
-
-## How the merged parts fit together
-
-- Offer the findings of a retrospective before you act on them. The approval stops of the spec and ticket skills still apply.
-- `references/merged/own-chief-of-staff/GUIDE.md` is the earlier form of this skill, kept for its wiki conventions. This file wins where they differ.
-
-## Full source guides
-
-Read one when the text above points you to it or you need its detail.
-
-- [Varun Agarwal: chief-of-staff](references/merged/own-chief-of-staff/GUIDE.md)

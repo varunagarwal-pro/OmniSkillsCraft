@@ -28,7 +28,7 @@ Read the DNS log while using the app, once with filtering on and once with it of
 | Class | Meaning | Action |
 |---|---|---|
 | Essential | Sign-in, licences, content, updates, keep-alive | Allow |
-| Mixed | Content and tracking on the same name | Allow. DNS cannot separate them |
+| Mixed | Content and tracking on the same name | Allow. DNS cannot separate them. Only a filter that sees the request can remove the unwanted part, or give the empty answer that a video player waits for |
 | Unwanted only | Observed to serve nothing the app needs | Block |
 | Unknown | Not observed yet | Leave alone and watch |
 
@@ -50,7 +50,7 @@ The script reports invalid names, duplicates and names found on both lists. It r
 ### Step 5: Test on a real device
 
 1. Clear the DNS cache on the device and in the app, or restart them.
-2. Sign in, use the main functions, play and seek a video, and leave the app running for a while.
+2. Sign in, use the main functions, play and seek a video, and leave the app running for a while. Endless loading or a player error usually means that a licence, manifest, segment or keep-alive name is blocked.
 3. Read the DNS log. Every blocked name should be one you expected.
 4. If something broke, undo the newest half of the changes, test again, and repeat until the entry is found. Then move it to the right class.
 

@@ -29,7 +29,7 @@ Codex reads `AGENTS.md` by itself. Do not paste skills into it. That would load 
 
 ## Options
 
-`--lock-manual` writes the setting that stops Codex from starting 🔒 skills by itself.
+`--lock-manual` keeps the setting that stops Codex from starting 🔒 skills by itself. The plugin always has it.
 
 ## Check, update, remove
 

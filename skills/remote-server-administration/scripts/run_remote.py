@@ -18,7 +18,7 @@ OPTIONS = ["-o", "BatchMode=yes", "-o", "ConnectTimeout=10",
 
 # Runs only a complete copy, so a lost connection cannot run half a script. The script itself gets no input,
 # so no command in it can wait for an answer.
-REMOTE = """bash -c 'f=$(mktemp) || exit 125; trap "rm -f $f" EXIT; cat > "$f"; if [ $(wc -c < "$f") -ne %d ]; then echo "The script did not arrive completely" >&2; exit 125; fi; bash "$f" < /dev/null'"""
+REMOTE = r"""bash -c 'f=$(mktemp) || exit 125; trap "rm -f \"\$f\"" EXIT; cat > "$f"; if [ $(wc -c < "$f") -ne %d ]; then echo "The script did not arrive completely" >&2; exit 125; fi; bash "$f" < /dev/null'"""
 
 
 def run(host, script, args):

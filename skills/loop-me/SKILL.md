@@ -1,8 +1,12 @@
 ---
 name: loop-me
-description: "Manual-only: use only when the user names this skill or clearly asks for exactly this job. Grill me about specs for the workflows I want to build, within this workspace."
+description: "Manual-only: use only when the user names this skill or clearly asks for exactly this job. Interview the user about a recurring task, loop or workflow they want to automate with agents, and write its specification, within this workspace."
 argument-hint: "A workflow to design, or nothing to go find one"
+disable-model-invocation: true
+triggers: [user]
 ---
+
+# Loop me
 
 Run a stateful `/grilling` session whose only output is **workflow** specs. Use the grilling discipline (relentless, a round of questions at a time, a recommended answer attached to each) aimed at the vocabulary and goal below. Create, edit, and delete specs as the grilling resolves things.
 

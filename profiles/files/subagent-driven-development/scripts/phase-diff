@@ -5,7 +5,8 @@
 set -euo pipefail
 [ $# -eq 1 ] || { echo "usage: phase-diff OUTFILE" >&2; exit 2; }
 case "$1" in /*|?:*) out=$1 ;; *) out=$PWD/$1 ;; esac
-cd "$(git rev-parse --show-toplevel)"
+root=$(git rev-parse --show-toplevel) && [ -n "$root" ] || { echo "refusing: not inside a Git repository" >&2; exit 2; }
+cd "$root"
 mkdir -p "$(dirname "$out")"
 if git ls-files --error-unmatch -- "$out" >/dev/null 2>&1; then echo "refusing: $out is tracked by Git" >&2; exit 2; fi
 rm -f "$out"          # an earlier review file is not part of the work

@@ -1,6 +1,6 @@
 ---
 name: performance-optimization
-description: "Optimizes application performance across frontend, backend, queries and databases. Use when something was never fast enough, when a performance target exists, when Core Web Vitals or load times need improvement, or to fix N+1 queries and measured bottlenecks. If it became slow recently, use diagnosing-bugs."
+description: "Makes slow things fast: page loads, Core Web Vitals, functions, database queries, N+1 problems and large data sets, always measured before and after. Use when something is or was always too slow, takes seconds, or must reach a performance target. If it became slow only recently, use diagnosing-bugs."
 ---
 
 # Performance Optimization

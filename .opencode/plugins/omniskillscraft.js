@@ -9,12 +9,19 @@ const skillsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
 function readSkills() {
   return fs.readdirSync(skillsDir, { withFileTypes: true }).flatMap((entry) => {
     const file = path.join(skillsDir, entry.name, 'SKILL.md');
-    if (!entry.isDirectory() || !fs.existsSync(file)) return [];
-    const parts = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n').match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
-    if (!parts) return [];
-    const line = parts[1].match(/^description: *(.*)$/m);
-    const raw = line ? line[1].trim() : '';
-    return [{ id: entry.name, name: entry.name, description: raw.startsWith('"') ? JSON.parse(raw) : raw, path: file, content: parts[2] }];
+    // One skill that cannot be read must not take the others with it.
+    try {
+      if (!entry.isDirectory() || !fs.existsSync(file)) return [];
+      const parts = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n').match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+      if (!parts) return [];
+      const line = parts[1].match(/^description: *(.*)$/m);
+      const raw = line ? line[1].trim() : '';
+      // OpenCode documents no switch for manual-only skills: their description starts with "Manual-only:".
+      return [{ id: entry.name, name: entry.name, description: raw.startsWith('"') ? JSON.parse(raw) : raw, path: file, content: parts[2] }];
+    } catch (error) {
+      console.error(`[omniskillscraft] ${entry.name} was skipped:`, error);
+      return [];
+    }
   });
 }
 

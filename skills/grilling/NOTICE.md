@@ -4,8 +4,6 @@ This skill is part of [OmniSkillsCraft](https://github.com/varunagarwal-pro/Omni
 
 - Matt Pocock: `grilling`
 - Addy Osmani: `interview-me`
-- Matt Pocock: `grill-me`
-- Matt Pocock: `grill-with-docs`
 
 The files were combined and edited. The licences below apply to the respective parts.
 

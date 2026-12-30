@@ -5,6 +5,16 @@ description: "Hardens code against vulnerabilities. Use when auditing an input h
 
 # Security and Hardening
 
+## Start here
+
+- The limits on the agent apply even when a task seems to call for an exception: ask first.
+
+**Full guides.** Open one when its line applies, and read it before you go on:
+
+| When | Open |
+|---|---|
+| The task touches credential files, sign-in, firewalls or the protection in front of a site | [credential-and-edge-guardrails, from Varun Agarwal](references/merged/own-credential-and-edge-guardrails/GUIDE.md) |
+
 ## Overview
 
 Security-first development practices for web applications. Treat every external input as hostile, every secret as sacred, and every authorization check as mandatory. Security isn't a phase — it's a constraint on every line of code that touches user data, authentication, or external systems.
@@ -217,7 +227,7 @@ After implementing security-relevant code:
 
 ## Limits on the agent itself
 
-*From Varun Agarwal, `credential-and-edge-guardrails`, word for word.*
+*From Varun Agarwal, `credential-and-edge-guardrails`.*
 
 ### Credential files
 
@@ -243,13 +253,3 @@ Before a command that changes credentials, access or edge settings, confirm that
 - you know the current state and can restore it
 - the action affects only the intended system
 - no secret will appear in the command, its output or a log
-
-## How the merged parts fit together
-
-- The limits on the agent apply even when a task seems to call for an exception: ask first.
-
-## Full source guides
-
-Read one when the text above points you to it or you need its detail.
-
-- [Varun Agarwal: credential-and-edge-guardrails](references/merged/own-credential-and-edge-guardrails/GUIDE.md)

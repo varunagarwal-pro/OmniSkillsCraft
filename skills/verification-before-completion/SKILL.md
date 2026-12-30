@@ -5,6 +5,21 @@ description: "Prove it works before saying so. Use when about to claim work is d
 
 # Verification Before Completion
 
+## Start here
+
+- Paste the command and its exact output, with every secret replaced by `<REDACTED>`. Never rewrite it from memory. For long output, quote the lines that matter and the summary line exactly, save the full log to a file and name it.
+- Say what was tested: the commit, or "uncommitted changes on `<commit>`". Evidence from an earlier state does not count.
+- **The repository's test policy wins.** A suite that it leaves to CI, to a later step or to an explicit request is reported as **deferred**, with who runs it, never as passed.
+- With helper agents, the controller runs the final check itself. Reviewers judge the evidence and the diff and do not repeat whole suites.
+- What could not be checked is reported as **UNVERIFIED**, not as done.
+- If the project has a `CONSTRAINTS.md`, run its gates too (`constraint-driven-development`).
+
+**Full guides.** Open one when its line applies, and read it before you go on:
+
+| When | Open |
+|---|---|
+| You write a completion report | [evidence-rules, from Varun Agarwal](references/merged/own-evidence-rules/GUIDE.md) |
+
 ## Overview
 
 **Core principle:** Evidence before claims, always.
@@ -121,7 +136,7 @@ Skip any step = lying, not verifying
 
 ## Every reported fact needs a source
 
-*From Varun Agarwal, `evidence-rules`, word for word.*
+*From Varun Agarwal, `evidence-rules`.*
 
 ### Facts come from tool calls
 
@@ -130,15 +145,3 @@ Every number, result, count, file path, test outcome or "it works" statement in 
 ### What a completion report contains
 
 The command that was run, its output unedited except that every secret is replaced by `<REDACTED>`, and a list of everything still `UNVERIFIED`. A task that cannot be verified is reported as `UNVERIFIED`, never as done.
-
-## How the merged parts fit together
-
-- Paste the command and its exact output, with every secret replaced by `<REDACTED>`. Never rewrite it from memory.
-- What could not be checked is reported as **UNVERIFIED**, not as done.
-- If the project has a `CONSTRAINTS.md`, run its gates too (`constraint-driven-development`).
-
-## Full source guides
-
-Read one when the text above points you to it or you need its detail.
-
-- [Varun Agarwal: evidence-rules](references/merged/own-evidence-rules/GUIDE.md)

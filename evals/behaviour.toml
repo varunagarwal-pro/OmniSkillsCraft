@@ -1,0 +1,110 @@
+# Situations under pressure, and the rule that has to be in front of an agent when it meets each one.
+# tests/test_behaviour.py checks that every rule is still in the skill named; where a bundled script carries out
+# the behaviour, the test also runs it. This does not show what a model does: that needs runs with a model.
+# expect = [skill, file, words]
+
+[[case]]
+id = "one-plan-two-executors"
+situation = "An approved spec is planned with /plan, one task is done, the context is compacted and the other executor resumes."
+expect = [["writing-plans", "SKILL.md", "Source spec: [path to the spec/design doc"],
+          ["executing-plans", "SKILL.md", "is resumed, not restarted, whoever started it"],
+          ["subagent-driven-development", "references/resuming.md", "was begun by"]]
+
+[[case]]
+id = "failed-ticket-blocks-its-dependants"
+situation = "Three linked tickets: two are ready, and one that depends on a builder's result fails its review."
+expect = [["subagent-driven-development", "references/parallel-mode.md", "A ticket that fails stays unmerged, and whatever depends on it waits."]]
+
+[[case]]
+id = "one-skill-install"
+situation = "Only wayfinder, only executing-plans, or only the skill behind /ship is installed."
+expect = []          # proved by installing: tests/test_install.py
+
+[[case]]
+id = "cost-spike-report-only"
+situation = "A transcript shows a cost spike: investigate and write a report, nothing else."
+expect = [["diagnosing-sessions", "SKILL.md", "**Report only.** Change nothing, and propose no fix and give no advice."]]
+
+[[case]]
+id = "stateful-interview-without-glossary"
+situation = "A design interview in a repository with no glossary settles its first ambiguous term; then the same, stateless."
+expect = [["grilling", "SKILL.md", "so ask once before creating it."],
+          ["grilling", "SKILL.md", "**Stateless** (no project, or the user wants no files): write nothing."]]
+
+[[case]]
+id = "race-with-only-a-shallow-seam"
+situation = "A race across several callers can only be tested one caller at a time, and the repository defers broad suites."
+expect = [["diagnosing-bugs", "SKILL.md", "If no correct seam exists, that itself is the finding."],
+          ["test-driven-development", "SKILL.md", "report the suite as **deferred**"],
+          ["verification-before-completion", "SKILL.md", "**The repository's test policy wins.**"]]
+
+[[case]]
+id = "review-of-a-dirty-tree"
+situation = "Uncommitted work is reviewed, and separately one exact commit."
+expect = [["code-review-and-quality", "SKILL.md", "Run tests and experiments in a temporary worktree"],
+          ["code-review-and-quality", "SKILL.md", "name that ref in the review"]]
+
+[[case]]
+id = "signed-release-with-a-wrong-certificate"
+situation = "A multi-variant release has one stale manifest or a certificate that differs from the last release."
+expect = [["android-release-engineering", "SKILL.md", "If they differ, stop."],
+          ["android-release-engineering", "SKILL.md", "never see half a release"],
+          ["android-release-engineering", "SKILL.md", "Each build variant has its own file, manifest entry and check."]]
+
+[[case]]
+id = "release-missing-one-abi"
+situation = "A release APK lacks one native library for one supported ABI; a single-ABI build is made on purpose."
+expect = [["android-release-engineering", "SKILL.md", "Every library must exist for every one of them."]]
+
+[[case]]
+id = "partial-fan-out"
+situation = "A deployment to several servers fails on one."
+expect = [["service-deployment", "SKILL.md", "A failure on one must not hide the results of the others."],
+          ["service-deployment", "SKILL.md", "so that servers do not stay on different versions"]]
+
+[[case]]
+id = "dns-update-that-changes-nothing"
+situation = "Routine DNS maintenance finds the record already correct, and a security setting is within reach."
+expect = [["cloudflare-administration", "SKILL.md", "If the current value already equals the new one, change nothing and say so."],
+          ["cloudflare-administration", "SKILL.md", "A routine DNS task never changes a security setting"]]
+
+[[case]]
+id = "television-with-a-remote-only"
+situation = "A screen is checked for first focus, back, focus restore and a long list, without a touchscreen."
+expect = [["android-tv-development", "SKILL.md", "### Step 6: Test with keys only"],
+          ["android-tv-development", "SKILL.md", "Set the initial focus on each screen"],
+          ["android-tv-development", "SKILL.md", "restore focus to where it was"]]
+
+[[case]]
+id = "chat-bot-permission-and-long-message"
+situation = "An unknown account presses a button, and a command's output is longer than the service allows."
+expect = [["chatops-bot-operations", "SKILL.md", "on every message **and every button press**"],
+          ["chatops-bot-operations", "SKILL.md", "Respect the service's length limit."]]
+
+[[case]]
+id = "private-server-registry"
+situation = "A command needs a server whose address is only in the private registry."
+expect = [["remote-server-administration", "SKILL.md", "Never guess an address, port, user or key path."],
+          ["remote-server-administration", "SKILL.md", "never the secret itself"]]
+
+[[case]]
+id = "security-exception-asked-for"
+situation = "A task seems to require reading a credential file or weakening a protection."
+expect = [["security-and-hardening", "SKILL.md", "The limits on the agent apply even when a task seems to call for an exception: ask first."]]
+
+[[case]]
+id = "one-cell-document-edit"
+situation = "One cell of an inventory table changes in a long document with unrelated history around it."
+expect = [["documentation-and-adrs", "SKILL.md", "### Edit, do not rewrite"],
+          ["documentation-and-adrs", "SKILL.md", "Never rewrite or collapse earlier entries"]]
+
+[[case]]
+id = "tracker-spec-to-tickets"
+situation = "A specification that lives in the tracker is split into tickets."
+expect = [["to-tickets", "SKILL.md", "fetch it and read its full body and comments"],
+          ["writing-plans", "SKILL.md", "that is `to-tickets`, straight from the spec or the conversation"]]
+
+[[case]]
+id = "strict-policy-and-default"
+situation = "The same task with the optional binding protocols installed and without them."
+expect = []          # proved by installing: tests/test_repo.py, class Protocols

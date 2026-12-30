@@ -16,7 +16,7 @@ Users can install an update only if its version code is higher and its signing c
 - Configuring or checking release signing
 - Publishing an APK that updates itself from your own server
 
-**When NOT to use:** Flutter version numbers live in `pubspec.yaml` and flow into Gradle. Change the line there, for example `version: 2.4.0+58` (name, plus sign, code), then continue with Step 3. For staged rollouts and launch planning, use `shipping-and-launch`.
+**When NOT to use:** for staged rollouts and launch planning, use `shipping-and-launch`.
 
 ## The Process
 
@@ -25,6 +25,7 @@ Users can install an update only if its version code is higher and its signing c
 - Repositories are declared once, in `settings.gradle`, in this order: `google()`, `mavenCentral()`, then any other the project really needs.
 - The JDK in continuous integration matches the one the Android Gradle Plugin requires.
 - The build works from a clean checkout. Local caches and SDK extras do not exist in continuous integration.
+- The workflow caches the Gradle folder, and gives the finished APK the exact file name that the next step expects.
 - Gradle files have no byte-order mark. If a build script fails on its first character, use `text-encoding-repair`.
 
 ### Step 2: Bump the version
@@ -36,7 +37,9 @@ python scripts/bump_version.py --project <app root> --name 2.4.0 --code 58 --dry
 python scripts/bump_version.py --project <app root> --name 2.4.0 --code 58
 ```
 
-It updates `gradle.properties`, `app/build.gradle`, `app/build.gradle.kts` and `AndroidManifest.xml` where they contain a literal version, and refuses a code that is not higher than the current one. Search for the old version too: README badges, workflow files and documentation may contain it. Add each such file with `--also <file>`. It replaces every number that equals the old version, so read the listed lines in the dry run: a library or protocol may have the same number.
+Keep the list of every place that holds the version (Gradle files, manifest, update metadata, store listing, documentation) in the project's release notes. After the bump, check all of them together before you build.
+
+It updates `gradle.properties`, `app/build.gradle`, `app/build.gradle.kts` and `AndroidManifest.xml` where they contain a literal version, and refuses a code that is not higher than the current one. Search for the old version too: README badges, workflow files and documentation may contain it. Add each such file with `--also <file>`. It replaces the old version **name** wherever it stands in that file, so read the listed lines in the dry run: a library or protocol may have the same number. A version **code** in such a file, for example "Build 57", you change by hand.
 
 ### Step 3: Build
 
@@ -54,7 +57,7 @@ Skip this step if the app has none. Otherwise list what was packaged:
 python scripts/inspect_apk.py app/build/outputs/apk/release/app-release.apk
 ```
 
-The script compares only the ABIs it finds, so check that every ABI you support is listed. Every library must exist for every one of them. For televisions and streaming sticks that normally means both `arm64-v8a` and `armeabi-v7a`. A library missing for one ABI crashes the app at start on those devices.
+The script compares only the ABIs it finds, so check that every ABI you support is listed. Every library must exist for every one of them. For televisions and streaming sticks that normally means both `arm64-v8a` and `armeabi-v7a`. A library missing for one ABI crashes the app at start on those devices, with `UnsatisfiedLinkError` or `couldn't find "lib....so"` in the log.
 
 ### Step 5: Sign
 
@@ -81,6 +84,8 @@ apksigner verify --verbose --print-certs app-release.apk
 
 `apksigner` is in the Android SDK under `build-tools/<version>/`. Compare the SHA-256 certificate digest with the previous public release. If they differ, stop. Existing users would get `INSTALL_FAILED_UPDATE_INCOMPATIBLE` and could update only by uninstalling the app and losing its data.
 
+A debug build for testing stops after Step 4: it needs no release signing, update test or publication.
+
 ### Step 7: Test the update
 
 Install the previous public release on a device, then update it with `adb install -r`. Confirm that the app starts and keeps its data. A fresh install does not test this.
@@ -90,6 +95,8 @@ Install the previous public release on a device, then update it with `adb instal
 For a store, follow the store's process. For an app that updates from your own server, see [self-hosted updates](references/self-hosted-updates.md).
 
 Publishing reaches real users. Show the version, certificate digest, file hash and target, and get the user's approval first.
+
+**Publish as one transaction.** Upload the APK and its manifest under names that carry the version, check them through the public address (download, hash, certificate), and only then switch what devices read, such as the manifest or a `latest` alias. If any step fails, leave or restore the previous pointer, so that devices never see half a release. Each build variant has its own file, manifest entry and check.
 
 ## Common Rationalizations
 

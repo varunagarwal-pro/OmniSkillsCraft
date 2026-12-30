@@ -1,9 +1,45 @@
 ---
 name: test-driven-development
-description: "Test-driven development (red-green-refactor): write the failing test first, then the code. Use when implementing any feature, logic or behaviour change, fixing any bug, adding or writing unit or integration tests, covering a function with tests, or proving that code works, even when tests are not mentioned."
+description: "Use when implementing any feature, logic or behaviour change, fixing any bug, adding or writing unit or integration tests, covering a function with tests, or proving that code works, even when tests are not mentioned. Test-driven development: the failing test first (red-green-refactor)."
 ---
 
 # Test-Driven Development (TDD)
+
+## Start here
+
+- Order: find the test command (**Before the first test**), read the project's `GLOSSARY.md` and decision records for the area if it has them, settle the seams, then red → green → refactor.
+- Most tests are small and fast, some cross a boundary, few run the whole system. Check results, not which calls were made. Prefer the real implementation, then a fake, and a mock last. Repeat a little setup if that makes a test readable by itself.
+- **Seams need a yes only when there is a real choice.** The tests named in an approved plan or brief are agreed. An obvious public interface, such as the function, endpoint or command of a reported bug, is the seam: name it and go on.
+- **RED means the behaviour is missing**, shown by the failing assertion or the missing function. A typo, an import error or a broken fixture is not red.
+- A bug about saving, restarting or concurrency is reproduced across the real boundary (a real database or process), not against a fake.
+- **The repository's test policy decides** what runs when. Without one, run the full suite before you call the work done. A suite that the policy leaves to CI, to a later step or to a request is reported as deferred.
+- Tidying the code you just wrote belongs inside the loop. Larger restructuring is a change of its own and belongs in review.
+- "Delete code written before its test" applies to code you just wrote for this task, never to the user's existing code.
+
+**Full guides.** Open one when its line applies, and read it before you go on:
+
+| When | Open |
+|---|---|
+| You are unsure at which boundary to test. Its `tests.md` shows good and bad tests side by side, and `mocking.md` designs for testing | [tdd, from Matt Pocock](references/merged/matt-tdd/GUIDE.md) |
+| You choose between unit, integration and end-to-end tests, judge whether a test is well written, reproduce a reported bug with a test, or test in a browser | [test-driven-development, from Addy Osmani](references/merged/addy-test-driven-development/GUIDE.md) |
+
+## Before the first test
+
+*From Addy Osmani, `test-driven-development`, word for word.*
+
+### Discover the Stack First
+
+The TDD cycle is universal; the commands are not. Before writing the first test, discover how *this* repository tests, and use its commands for every RED, GREEN, and verification step:
+
+- **Language and build system** — `package.json`, `pom.xml`/`build.gradle`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `Gemfile`, a `Makefile`
+- **Checked-in wrappers** — prefer `./gradlew`, `./mvnw`, `make test`, or a repo script over globally installed tools
+- **Test framework and configuration** — and how it runs a single focused test vs the full suite
+- **Existing conventions** — where tests live, how files are named, what patterns neighboring tests follow
+- **Documented commands and test policy** — check repository instructions such as `AGENTS.md`, README, and CONTRIBUTING, along with CI workflows, for which checks run and when
+
+Run the repository's focused-test command during the loop. Follow the repository's test policy for when to run the full suite, using its own test command. Run the full suite before completion when the policy leaves timing unspecified. If the full suite is deferred to CI or awaits an explicit request, report which focused checks ran and why the full suite was deferred. Never assume a default like `npm test` — a Gradle, Cargo, or pytest project has its own equivalent.
+
+The examples in this skill use TypeScript for illustration; the workflow is identical in any language once you've discovered the project's own tooling.
 
 ## Overview
 
@@ -34,7 +70,7 @@ Thinking "skip TDD just this once"? Stop. That's rationalization.
 NO PRODUCTION CODE WITHOUT A FAILING TEST FIRST
 ```
 
-Write code before the test? Delete it. Start over.
+Wrote code for this task before its test? Delete it. Start over. (The user's existing code is never yours to delete.)
 
 **No exceptions:**
 - Don't keep it as "reference"
@@ -192,6 +228,10 @@ including one you didn't cause — goes in your report by name; a red
 test you watched scroll past and didn't mention is a report falsified
 by omission.
 
+Where the repository's test policy leaves the full suite to CI, to a later step
+or to a request, follow the policy: report the suite as **deferred** and name
+who runs it.
+
 ### REFACTOR - Clean Up
 
 After green only:
@@ -251,7 +291,7 @@ When writing or changing any test, read [writing-good-tests.md](writing-good-tes
 - "TDD is dogmatic, I'm being pragmatic"
 - "This is different because..."
 
-**All of these mean: Delete code. Start over with TDD.**
+**All of these mean: delete the code you wrote for this task. Start over with TDD.**
 
 ## Example: Bug Fix
 
@@ -294,7 +334,7 @@ Extract validation for multiple fields if needed.
 
 Before marking work complete:
 
-- [ ] Every new function/method has a test
+- [ ] Every new behaviour has a test; plain helpers, getters and forwarding are covered through the behaviour that uses them
 - [ ] Watched each test fail before implementing
 - [ ] Each test failed for expected reason (feature missing, not typo)
 - [ ] Wrote minimal code to pass each test
@@ -318,7 +358,7 @@ Can't check all boxes? You skipped TDD. Start over.
 
 Bug found? Write failing test reproducing it. Follow TDD cycle. Test proves fix and prevents regression.
 
-Never fix bugs without a test.
+Never fix a bug without a test that fails for it. Where no test can reach the real failure, say so and keep the reproducing command instead, as `diagnosing-bugs` describes.
 
 ## Final Rule
 
@@ -329,24 +369,6 @@ Otherwise → not TDD
 
 No exceptions without your human partner's permission.
 
-## Before the first test
-
-*From Addy Osmani, `test-driven-development`, word for word.*
-
-### Discover the Stack First
-
-The TDD cycle is universal; the commands are not. Before writing the first test, discover how *this* repository tests, and use its commands for every RED, GREEN, and verification step:
-
-- **Language and build system** — `package.json`, `pom.xml`/`build.gradle`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `Gemfile`, a `Makefile`
-- **Checked-in wrappers** — prefer `./gradlew`, `./mvnw`, `make test`, or a repo script over globally installed tools
-- **Test framework and configuration** — and how it runs a single focused test vs the full suite
-- **Existing conventions** — where tests live, how files are named, what patterns neighboring tests follow
-- **Documented commands and test policy** — check repository instructions such as `AGENTS.md`, README, and CONTRIBUTING, along with CI workflows, for which checks run and when
-
-Run the repository's focused-test command during the loop. Follow the repository's test policy for when to run the full suite, using its own test command. Run the full suite before completion when the policy leaves timing unspecified. If the full suite is deferred to CI or awaits an explicit request, report which focused checks ran and why the full suite was deferred. Never assume a default like `npm test` — a Gradle, Cargo, or pytest project has its own equivalent.
-
-The examples below use TypeScript for illustration; the workflow is identical in any language once you've discovered the project's own tooling.
-
 ## Where tests go and what makes a bad one
 
 *From Matt Pocock, `tdd`, word for word.*
@@ -355,7 +377,7 @@ The examples below use TypeScript for illustration; the workflow is identical in
 
 A **seam** is the public boundary you test at: the interface where you observe behavior without reaching inside. Tests live at seams, never against internals.
 
-**Test only at pre-agreed seams.** Before writing any test, write down the seams under test and confirm them with the user. No test is written at an unconfirmed seam. You can't test everything, so agreeing the seams up front is how testing effort lands on the critical paths and complex logic instead of every edge case.
+**Test only at agreed seams.** Before writing any test, write down the seams under test. Confirm them with the user when there is a real choice to make; seams named in an approved plan or brief, and an obvious public interface, need no further yes. You can't test everything, so agreeing the seams up front is how testing effort lands on the critical paths and complex logic instead of every edge case.
 
 Ask: "What's the public interface, and which seams should we test?" Give each proposed seam a one-line note on what it catches and what it misses.
 
@@ -367,118 +389,6 @@ When the shape of that interface is itself in question (how deep the module is, 
 - **Tautological**: the assertion recomputes the expected value the way the code does (`expect(add(a, b)).toBe(a + b)`, a snapshot derived by hand the same way, a constant asserted equal to itself), so it passes by construction and can never disagree with the code. Expected values must come from an independent source of truth: a known-good literal, a worked example, the spec.
 - **Mock drift**: a boundary mock returns, raises or writes something the real dependency never would, so the test passes against behaviour that doesn't exist. Take the mock's behaviour from an independent source of truth too: a recorded response, the dependency's docs or types, a contract test.
 - **Horizontal slicing**: writing all tests first, then all implementation. Bulk tests verify _imagined_ behavior: you test the _shape_ of things rather than user-facing behavior, the tests go insensitive to real changes, and you commit to test structure before understanding the implementation. Work in **vertical slices** instead: one test → one implementation → repeat, each test a **tracer bullet** that responds to what the last cycle taught you.
-
-## How many tests of which size
-
-*From Addy Osmani, `test-driven-development`, word for word.*
-
-### The Test Pyramid
-
-Invest testing effort according to the pyramid — most tests should be small and fast, with progressively fewer tests at higher levels:
-
-```
-          ╱╲
-         ╱  ╲         E2E Tests (~5%)
-        ╱    ╲        Full user flows, real browser
-       ╱──────╲
-      ╱        ╲      Integration Tests (~15%)
-     ╱          ╲     Component interactions, API boundaries
-    ╱────────────╲
-   ╱              ╲   Unit Tests (~80%)
-  ╱                ╲  Pure logic, isolated, milliseconds each
- ╱──────────────────╲
-```
-
-**The Beyonce Rule:** If you liked it, you should have put a test on it. Infrastructure changes, refactoring, and migrations are not responsible for catching your bugs — your tests are. If a change breaks your code and you didn't have a test for it, that's on you.
-
-#### Test Sizes (Resource Model)
-
-Beyond the pyramid levels, classify tests by what resources they consume:
-
-| Size | Constraints | Speed | Example |
-|------|------------|-------|---------|
-| **Small** | Single process, no I/O, no network, no database | Milliseconds | Pure function tests, data transforms |
-| **Medium** | Multi-process OK, localhost only, no external services | Seconds | API tests with test DB, component tests |
-| **Large** | Multi-machine OK, external services allowed | Minutes | E2E tests, performance benchmarks, staging integration |
-
-Small tests should make up the vast majority of your suite. They're fast, reliable, and easy to debug when they fail.
-
-#### Decision Guide
-
-```
-Is it pure logic with no side effects?
-  → Unit test (small)
-
-Does it cross a boundary (API, database, file system)?
-  → Integration test (medium)
-
-Is it a critical user flow that must work end-to-end?
-  → E2E test (large) — limit these to critical paths
-```
-
-## What a good test looks like
-
-*From Addy Osmani, `test-driven-development`, word for word.*
-
-### Test State, Not Interactions
-
-Assert on the *outcome* of an operation, not on which methods were called internally. Tests that verify method call sequences break when you refactor, even if the behavior is unchanged.
-
-```typescript
-// Good: Tests what the function does (state-based)
-it('returns tasks sorted by creation date, newest first', async () => {
-  const tasks = await listTasks({ sortBy: 'createdAt', sortOrder: 'desc' });
-  expect(tasks[0].createdAt.getTime())
-    .toBeGreaterThan(tasks[1].createdAt.getTime());
-});
-
-// Bad: Tests how the function works internally (interaction-based)
-it('calls db.query with ORDER BY created_at DESC', async () => {
-  await listTasks({ sortBy: 'createdAt', sortOrder: 'desc' });
-  expect(db.query).toHaveBeenCalledWith(
-    expect.stringContaining('ORDER BY created_at DESC')
-  );
-});
-```
-
-### DAMP Over DRY in Tests
-
-In production code, DRY (Don't Repeat Yourself) is usually right. In tests, **DAMP (Descriptive And Meaningful Phrases)** is better. A test should read like a specification — each test should tell a complete story without requiring the reader to trace through shared helpers.
-
-```typescript
-// DAMP: Each test is self-contained and readable
-it('rejects tasks with empty titles', () => {
-  const input = { title: '', assignee: 'user-1' };
-  expect(() => createTask(input)).toThrow('Title is required');
-});
-
-it('trims whitespace from titles', () => {
-  const input = { title: '  Buy groceries  ', assignee: 'user-1' };
-  const task = createTask(input);
-  expect(task.title).toBe('Buy groceries');
-});
-
-// Over-DRY: Shared setup obscures what each test actually verifies
-// (Don't do this just to avoid repeating the input shape)
-```
-
-Duplication in tests is acceptable when it makes each test independently understandable.
-
-### Prefer Real Implementations Over Mocks
-
-Use the simplest test double that gets the job done. The more your tests use real code, the more confidence they provide.
-
-```
-Preference order (most to least preferred):
-1. Real implementation  → Highest confidence, catches real bugs
-2. Fake                 → In-memory version of a dependency (e.g., fake DB)
-3. Stub                 → Returns canned data, no behavior
-4. Mock (interaction)   → Verifies method calls — use sparingly
-```
-
-**Use mocks only when:** the real implementation is too slow, non-deterministic, or has side effects you can't control (external APIs, email sending). Over-mocking creates tests that pass while production breaks.
-
-For crash or rollback behavior, exercise the real boundary: an injected exception is not process termination, and a mocked transaction call is not a database rollback.
 
 ## When a mock is justified
 
@@ -543,18 +453,3 @@ The SDK approach means:
 - No conditional logic in test setup
 - Easier to see which endpoints a test exercises
 - Type safety per endpoint
-
-## How the merged parts fit together
-
-- Order: find the test command, agree the seams, then red → green → refactor.
-- When you work from an approved plan, or as a subagent, the tests named in the plan or brief are the agreed seams. Do not stop to ask again.
-- Run the full suite before you call the work done, unless the repository leaves it to CI. Then say so.
-- Tidying the code you just wrote belongs inside the loop. Larger restructuring is a change of its own and belongs in review.
-- "Delete code written before its test" applies to code you just wrote for this task, never to the user's existing code.
-
-## Full source guides
-
-Read one when the text above points you to it or you need its detail.
-
-- [Matt Pocock: tdd](references/merged/matt-tdd/GUIDE.md)
-- [Addy Osmani: test-driven-development](references/merged/addy-test-driven-development/GUIDE.md)

@@ -1,6 +1,6 @@
 ---
 name: finishing-a-development-branch
-description: "Use when implementation is complete, all tests pass, and you need to decide how to integrate the work"
+description: "Finish a development branch: check it, then merge it, open a PR, keep it or drop it, and clean up. Use when the work on it is complete and the tests pass, and it is time to wrap up and integrate."
 ---
 
 # Finishing a Development Branch
@@ -8,6 +8,8 @@ description: "Use when implementation is complete, all tests pass, and you need 
 ## Overview
 
 **Core principle:** Verify tests → Detect environment → Present options → Execute choice → Clean up.
+
+If your app's worktree or agent tools differ from this text, read its note in `../using-agent-skills/references/merged/superpowers-using-superpowers/references/` first.
 
 **Announce at start:** "I'm using the finishing-a-development-branch skill to complete this work."
 
@@ -73,6 +75,10 @@ Each printed directory (an unfinished or sibling plan workspace, or a
 persisted `--project-dir` brainstorm session) counts alongside the
 `git status` listing above and stops cleanup until your human partner
 decides (see Step 6).
+
+Look too for what an earlier SuperPowers install left (`.superpowers/sdd`,
+`.superpowers/brainstorm`), and for ignored files: `git status --porcelain --ignored`.
+Build output can go. A local note, an environment file or data cannot: show it and ask.
 
 This determines which menu to show and how cleanup works:
 

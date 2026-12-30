@@ -5,6 +5,17 @@ description: "Set up what the agent reads and when. Use when starting a session 
 
 # Context Engineering
 
+## Start here
+
+- Read ordinary files in the normal way. Reading in parts is only for the cases named under **When to read in parts**.
+- **At the boundary between two phases** (continue, clear, hand off, delegate or compact?), decide with `../using-agent-skills/references/merged/matt-ask-matt/PHASE-BOUNDARIES.md`.
+
+**Full guides.** Open one when its line applies, and read it before you go on:
+
+| When | Open |
+|---|---|
+| A file is over about 1,000 lines, or you read a set of files whose findings must survive an interruption | [chunked-file-reading, from Varun Agarwal](references/merged/own-chunked-file-reading/GUIDE.md) |
+
 ## Overview
 
 Feed agents the right information at the right time. Context is the single biggest lever for agent output quality — too little and the agent hallucinates, too much and it loses focus. Context engineering is the practice of deliberately curating what the agent sees, when it sees it, and how it's structured.
@@ -356,11 +367,11 @@ After setting up context, confirm:
 
 ## Large files and long investigations
 
-*From Varun Agarwal, `chunked-file-reading`, word for word.*
+*From Varun Agarwal, `chunked-file-reading`.*
 
 ### When to read in parts
 
-Use this for a file of more than about 1,000 lines, a set of long documents, or reading shared between helper agents. Read anything smaller in the normal way, without notes.
+Use this for a file of more than about 1,000 lines, a set of long documents, a set of shorter files whose findings must survive an interruption, or reading shared between helper agents. Read anything smaller in the normal way, without notes.
 
 ### How to read in parts
 
@@ -394,13 +405,3 @@ Give the file and line for each finding, so that it can be checked later. Write 
 ### After an interruption
 
 Open the notes and continue from **Next**. Do not read finished parts again.
-
-## How the merged parts fit together
-
-- Read ordinary files in the normal way. Reading in parts is only for the cases named above.
-
-## Full source guides
-
-Read one when the text above points you to it or you need its detail.
-
-- [Varun Agarwal: chunked-file-reading](references/merged/own-chunked-file-reading/GUIDE.md)

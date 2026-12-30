@@ -1,9 +1,25 @@
 ---
 name: executing-plans
-description: "Use when executing an implementation plan in the current session as the implementer yourself — your human partner chose inline execution, or no subagent tool is available"
+description: "Carry out a written implementation plan yourself, task by task, in the current session. Use when asked to execute, continue or resume a plan without subagents, or when no subagent tool is available. Also implements one bounded ticket or spec that has no plan."
 ---
 
 # Executing Plans
+
+## Start here
+
+- **A ticket or spec and no plan,** small enough for one sitting: follow `references/merged/matt-implement/GUIDE.md` with the safety rules of this skill: branch first, commit only if the user or the project allows it (otherwise leave the work uncommitted and say so), and finish with the final review. Anything larger: write a plan first with `writing-plans`.
+- **One progress record:** the ledger under **Setup**. `/build`, this skill and `subagent-driven-development` all resume from it.
+- **After a compaction:** read the ledger under **Setup** and `git log` before anything else; do not rely on memory.
+- Within a task, work in thin slices (`incremental-implementation`).
+- Choose a reviewer model only among the options your app offers; where settings or policy fix the model, follow them.
+
+**Full guides.** Open one when its line applies, and read it before you go on:
+
+| When | Open |
+|---|---|
+| You were given a ticket or a spec, but no plan | [implement, from Matt Pocock](references/merged/matt-implement/GUIDE.md) |
+
+## The method
 
 Execute the plan yourself, task by task, in this session: no implementer
 subagent per task, no reviewer per task. One fresh-context review of the
@@ -150,6 +166,11 @@ and the new one resumes from the same ledger.
   them: after compaction, trust the ledger and `git log` over your own
   recollection. A ledger whose first line names a different plan file is
   another plan's progress: leave it and start your own, fresh.
+- A task with a `Task <N>: started (base <sha7>)` line and no `complete` line
+  is resumed, not restarted, whoever started it: `task-start` reuses that base,
+  so the review still covers all of its commits. Settle its open findings first.
+  A `Task <N>: done, uncommitted` line (the phase-cadence rule) means written and
+  waiting for the phase's verification: do not redo it.
 - Create the ledger with its identity as the first line:
   `# SDD ledger — plan: <plan file path>`.
 - `git clean -fdx` will destroy the workspace (it's git-ignored scratch);
@@ -344,14 +365,3 @@ Use finishing-a-development-branch.
 | "The reviewer said Minor, so it's Minor" | The label graded the spec's silence. Grade what the person gets. Re-grade, then gate. |
 | "The fix is obvious, no need for a failing test first" | The failing test is the only proof the finding was real and is now gone. Without it you have a diff and a hope. |
 | "I'll fix the minors too while I'm in there" | Every minor you fix is a test, a fix, and a suite run your partner did not ask for. Ledger them; your partner decides. |
-
-## How the merged parts fit together
-
-- Given a ticket or spec but no plan: follow `references/merged/matt-implement/GUIDE.md`, or write a plan first with `writing-plans`.
-- Within a task, work in thin slices (`incremental-implementation`).
-
-## Full source guides
-
-Read one when the text above points you to it or you need its detail.
-
-- [Matt Pocock: implement](references/merged/matt-implement/GUIDE.md)

@@ -144,6 +144,10 @@ say = "Audit our documentation site."
 [handoff]
 use = "You end a session and another one must continue"
 say = "Use handoff. The next session will build the alert screen."
+[diagnosing-sessions]
+use = "A session went wrong, was slow or cost too much, and you want to know why, from its record"
+say = "Find out why that session took so long, and show your numbers."
+
 [retro]
 use = "A session is over and you want the next one to go better"
 say = "Use retro on this session."
@@ -191,41 +195,6 @@ say = "Use software-factory to plan our agent setup."
 [ea]
 use = "You want an assistant that manages work for you and remembers what it learns"
 say = "Use ea. Keep an eye on the nightly builds."
-
-# --- dart-flutter
-[dart-testing]
-use = "You write Dart unit tests, mocks or coverage reports"
-say = "Write unit tests for the parser."
-[dart-code-quality]
-use = "Dart code has analyzer warnings or old-style syntax"
-say = "Fix the analyzer warnings."
-[dart-dependency-management]
-use = "`pub get` fails or packages need an update"
-say = "Resolve this version conflict."
-[dart-cli-development]
-use = "You build a command-line tool in Dart"
-say = "Build a Dart command-line tool that renames files."
-[flutter-architecture]
-use = "You structure a Flutter app into layers"
-say = "Set up the structure for the orders feature."
-[flutter-ui-development]
-use = "You build Flutter screens that fit every size"
-say = "Make this screen work on tablets."
-[flutter-navigation]
-use = "You set up routes, deep links or tabs in Flutter"
-say = "Add deep links to the product page."
-[flutter-networking]
-use = "A Flutter app calls an API or parses JSON"
-say = "Load the orders from the API."
-[flutter-localization]
-use = "A Flutter app needs more than one language"
-say = "Add Hindi and German translations."
-[flutter-testing]
-use = "You test Flutter widgets or whole user journeys"
-say = "Write widget tests for the cart screen."
-[flutter-debugging]
-use = "A Flutter app shows layout errors or crashes"
-say = "Fix this RenderFlex overflow."
 
 # --- android
 [android-release-engineering]

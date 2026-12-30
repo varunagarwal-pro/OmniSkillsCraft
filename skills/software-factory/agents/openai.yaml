@@ -1,0 +1,5 @@
+interface:
+  display_name: "Software factory"
+  short_description: "You design a system in which agents do development work"
+policy:
+  allow_implicit_invocation: false

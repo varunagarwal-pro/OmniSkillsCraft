@@ -1,7 +1,29 @@
 ---
 name: article-writing
 description: "Manual-only: use only when the user names this skill or clearly asks for exactly this job. Turn an idea, rough notes or a transcript into a finished article with the user, in stages: collect raw material, then shape it paragraph by paragraph or as a journey of beats."
+disable-model-invocation: true
+triggers: [user]
 ---
+
+# Article writing
+
+## Start here
+
+- **No raw material yet:** begin with stage 1. Interview the user, save fragments to one file and impose no structure. Follow `references/merged/matt-writing-fragments/GUIDE.md`.
+- **A stage the user names beats the files that exist:** asked for fragments only, collect fragments even when a file of raw material is there.
+- **Raw material exists:** shape it paragraph by paragraph, as described under **The method**. This is the default.
+- **The piece tells a story,** or the user wants to choose its path step by step: use beats. Follow `references/merged/matt-writing-beats/GUIDE.md`.
+- The grounding rule applies to both ways of shaping.
+- Finish one stage before starting the next. The raw material file stays unchanged while you shape.
+
+**Full guides.** Open one when its line applies, and read it before you go on:
+
+| When | Open |
+|---|---|
+| There is no raw material yet | [writing-fragments, from Matt Pocock](references/merged/matt-writing-fragments/GUIDE.md) |
+| The piece tells a story, or the user wants to choose the path step by step | [writing-beats, from Matt Pocock](references/merged/matt-writing-beats/GUIDE.md) |
+
+## The method
 
 <what-to-do>
 
@@ -148,18 +170,3 @@ If a "beat" needs five paragraphs and three subheadings, it's not a beat; it's t
 ### Ending the journey
 
 The article ends when the journey is complete, not when the pile is empty. Most piles will have leftover fragments that don't make it in. That is fine; that is the point of having more raw material than you need.
-
-## How the merged parts fit together
-
-- **No raw material yet:** begin with stage 1. Interview the user, save fragments to one file and impose no structure. Follow `references/merged/matt-writing-fragments/GUIDE.md`.
-- **Raw material exists:** shape it paragraph by paragraph, as described at the top. This is the default.
-- **The piece tells a story,** or the user wants to choose its path step by step: use beats. Follow `references/merged/matt-writing-beats/GUIDE.md`.
-- The grounding rule applies to both ways of shaping.
-- Finish one stage before starting the next. The raw material file stays unchanged while you shape.
-
-## Full source guides
-
-Read one when the text above points you to it or you need its detail.
-
-- [Matt Pocock: writing-fragments](references/merged/matt-writing-fragments/GUIDE.md)
-- [Matt Pocock: writing-beats](references/merged/matt-writing-beats/GUIDE.md)

@@ -1,6 +1,6 @@
 ---
 name: dispatching-parallel-agents
-description: "Use when facing 2+ independent tasks that can be worked on without shared state or sequential dependencies"
+description: "Send several agents to work at the same time on independent problems. Use when there are two or more unrelated failures, bugs, investigations or tasks that share no files or state and need no particular order."
 ---
 
 # Dispatching Parallel Agents
@@ -12,6 +12,8 @@ You delegate tasks to specialized agents with isolated context. By precisely cra
 When you have multiple unrelated failures (different test files, different subsystems, different bugs), investigating them sequentially wastes time. Each investigation is independent and can happen in parallel.
 
 **Core principle:** Dispatch one agent per independent problem domain. Let them work concurrently.
+
+If your app's agent tool differs from this text, read its note in `../using-agent-skills/references/merged/superpowers-using-superpowers/references/` first.
 
 ## When to Use
 
@@ -34,10 +36,11 @@ digraph when_to_use {
 ```
 
 **Use when:**
-- 3+ test files failing with different root causes
+- 2+ test files failing with different root causes
 - Multiple subsystems broken independently
 - Each problem can be understood without context from others
 - No shared state between investigations
+- Agents that only read may share the working tree; agents that write each get their own worktree
 
 **Don't use when:**
 - Failures are related (fix one might fix others)

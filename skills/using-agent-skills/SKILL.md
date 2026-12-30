@@ -5,6 +5,27 @@ description: "Decide which skill or workflow applies and route the request to it
 
 # Using Agent Skills
 
+## Start here
+
+- If you were dispatched as a subagent for one task, skip this skill and do the task.
+- **Skill first.** Before you answer or act, match the request against the names and descriptions you already have. If one fits, load it first and say "Using [skill] to [purpose]". Do not read every SKILL.md at the start of a session.
+- The user's own instructions (AGENTS.md, CLAUDE.md, direct requests) outrank any skill.
+- A skill marked **Manual-only** runs only when the user asks for it.
+- **New work:** `brainstorming` if the design is still open, `spec-driven-development` if the requirements are known. One of them, not both.
+- **Specific beats general.** If a skill for the platform or tool fits (Android, Fire TV, Cloudflare, a server), use it for the how, together with at most one process skill, such as `diagnosing-bugs` or `test-driven-development`.
+- **Something slow:** `diagnosing-bugs` if it became slow, `performance-optimization` if it was never fast enough.
+- **Big or tracked work:** too large and unclear for one session → `wayfinder`; write what it decided into a spec (`spec-driven-development`); split that with `to-tickets`; then build. A direct request for tickets goes to `to-tickets`. Both are manual-only: suggest them, and run them when the user asks.
+- The diagram below covers the main development flow. The list at the end covers every skill in the collection; a skill you do not find in your own skill list is not installed.
+- `references/merged/matt-ask-matt/GUIDE.md` explains the ticket-based flows. There, `/grilling` stands for several upstream skills: the plain interview, and the one that also writes `GLOSSARY.md` and decision records (`grilling` together with `domain-modeling`).
+- The app notes under `references/merged/superpowers-using-superpowers/references/` were written for SuperPowers: where they name its install folders or its skill list, use your own.
+
+**Full guides.** Open one when its line applies, and read it before you go on:
+
+| When | Open |
+|---|---|
+| Your app is Claude Code, Codex, Pi, Antigravity, Gemini CLI, Hermes or Muse and a skill names a tool that works differently or is missing: its `references/` folder has a note for each. Also when you keep skipping skills | [using-superpowers, from SuperPowers](references/merged/superpowers-using-superpowers/GUIDE.md) |
+| The work is tracked as tickets, or it is too large for one session | [ask-matt, from Matt Pocock](references/merged/matt-ask-matt/GUIDE.md) |
+
 ## Overview
 
 Agent Skills is a collection of engineering workflow skills organized by development phase. Each skill encodes a specific process that senior engineers follow. This meta-skill helps you discover and apply the right skill for your current task.
@@ -18,7 +39,8 @@ Task arrives
     │
     ├── Don't know what you want yet? ──────→ grilling
     ├── Have a rough concept, need variants? → brainstorming
-    ├── New project/feature/change? ──→ spec-driven-development
+    ├── New work, design still open? ──→ brainstorming
+    ├── New work, requirements known? ─→ spec-driven-development
     ├── No quality bar written down? ──→ constraint-driven-development
     ├── Have a spec, need tasks? ──────→ writing-plans
     ├── Implementing code? ────────────→ incremental-implementation
@@ -46,6 +68,8 @@ Task arrives
 ## Core Operating Behaviors
 
 These behaviors apply at all times, across all skills. They are non-negotiable.
+
+One exception: while an approved plan is being carried out, a reversible choice is made and recorded as a ruling instead of stopping, as `executing-plans` describes.
 
 ### 1. Surface Assumptions
 
@@ -135,18 +159,18 @@ These are the subtle errors that look like productivity but create problems:
 
 2. **Skills are workflows, not suggestions.** Follow the steps in order. Don't skip verification steps.
 
-3. **Multiple skills can apply.** A feature implementation might involve `brainstorming` → `spec-driven-development` → `writing-plans` → `incremental-implementation` → `test-driven-development` → `code-review-and-quality` → `code-simplification` → `shipping-and-launch` in sequence.
+3. **Multiple skills can apply.** A feature implementation might involve `brainstorming` or `spec-driven-development` → `writing-plans` → `incremental-implementation` → `test-driven-development` → `code-review-and-quality` → `code-simplification` → `shipping-and-launch` in sequence.
 
-4. **When in doubt, start with a spec.** If the task is non-trivial and there's no spec, begin with `spec-driven-development`.
+4. **When in doubt about new work, agree it before building it.** If the task is non-trivial and nothing is agreed, use `brainstorming` when the design is open and `spec-driven-development` when the requirements are known.
 
 ## Lifecycle Sequence
 
 For a complete feature, the typical skill sequence is:
 
 ```
-1.  grilling                → Extract what the user actually wants
-2.  brainstorming                 → Refine vague ideas
-3.  spec-driven-development     → Define what we're building
+1.  grilling                → Extract what the user actually wants (only when it is unclear)
+2.  brainstorming                 → Agree the design, when it is still open
+3.  spec-driven-development     → Or define what we're building, when the requirements are known
 4.  writing-plans → Break into verifiable chunks
 5.  context-engineering         → Load the right context
 6.  source-driven-development   → Verify against official docs
@@ -192,44 +216,6 @@ Not every task needs every skill. A bug fix might only need: `diagnosing-bugs` �
 | Ship | documentation-and-adrs | Document the why, not just the what |
 | Ship | observability-and-instrumentation | Structured logs, RED metrics, traces, symptom-based alerts |
 | Ship | shipping-and-launch | Pre-launch checklist, monitoring, rollback plan |
-
-## Actually using the skills
-
-*From SuperPowers, `using-superpowers`, word for word.*
-
-### The Rule
-
-**Invoke relevant or requested skills BEFORE any response or action** — including clarifying questions, exploring the codebase, or checking files. If it turns out wrong for the situation, you don't have to use it.
-
-**Before entering plan mode:** if you haven't already brainstormed, invoke the brainstorming skill first.
-
-Then announce "Using [skill] to [purpose]" and follow the skill exactly. If it has a checklist, create a todo per item.
-
-### Skill Priority
-
-When multiple skills apply, process skills come first — they set the approach, then implementation skills (frontend-design, etc.) carry it out. Brainstorming and diagnosing-bugs are Superpowers' most common process skills, but the rule holds for any of them.
-
-- "Let's build X" → brainstorming first, then implementation skills.
-- "Fix this bug" → diagnosing-bugs first, then domain skills.
-
-### Red Flags
-
-These thoughts mean STOP—you're rationalizing:
-
-| Thought | Reality |
-|---------|---------|
-| "This is just a simple question" | Questions are tasks. Check for skills. |
-| "I need more context first" | Skill check comes BEFORE clarifying questions. |
-| "Let me explore the codebase first" | Skills tell you HOW to explore. Check first. |
-| "I can check git/files quickly" | Files lack conversation context. Check for skills. |
-| "Let me gather information first" | Skills tell you HOW to gather information. |
-| "This doesn't need a formal skill" | If a skill exists, use it. |
-| "I remember this skill" | Skills evolve. Read current version. |
-| "This doesn't count as a task" | Action = task. Check for skills. |
-| "The skill is overkill" | Simple things become complex. Use it. |
-| "I'll just do this one thing first" | Check BEFORE doing anything. |
-| "This feels productive" | Undisciplined action wastes time. Skills prevent this. |
-| "I know what that means" | Knowing the concept ≠ using the skill. Invoke it. |
 
 ## Every skill in this collection
 
@@ -286,6 +272,7 @@ These thoughts mean STOP—you're rationalizing:
 **knowledge**
 
 - `context-engineering`: the agent needs the right files and rules, or must read something very large
+- `diagnosing-sessions`: a session went wrong, was slow or cost too much, and you want to know why, from its record
 - `documentation-and-adrs`: you write or update documentation, or record why a decision was made
 - `domain-modeling`: the project needs agreed terms and a glossary
 - `handoff`: you end a session and another one must continue (manual-only)
@@ -310,20 +297,6 @@ These thoughts mean STOP—you're rationalizing:
 - `wayfinder`: the project is too large and unclear for one session (manual-only)
 - `wizard`: a person must do steps that an agent cannot, such as creating accounts
 
-**dart-flutter**
-
-- `dart-cli-development`: you build a command-line tool in Dart
-- `dart-code-quality`: Dart code has analyzer warnings or old-style syntax
-- `dart-dependency-management`: `pub get` fails or packages need an update
-- `dart-testing`: you write Dart unit tests, mocks or coverage reports
-- `flutter-architecture`: you structure a Flutter app into layers
-- `flutter-debugging`: a Flutter app shows layout errors or crashes
-- `flutter-localization`: a Flutter app needs more than one language
-- `flutter-navigation`: you set up routes, deep links or tabs in Flutter
-- `flutter-networking`: a Flutter app calls an API or parses JSON
-- `flutter-testing`: you test Flutter widgets or whole user journeys
-- `flutter-ui-development`: you build Flutter screens that fit every size
-
 **android**
 
 - `android-release-engineering`: you version, sign, check and publish an Android app
@@ -342,22 +315,3 @@ These thoughts mean STOP—you're rationalizing:
 - `service-deployment`: you release a service to one or more servers
 - `task-tracking`: approved work needs a progress list that stays in the repository
 - `text-encoding-repair`: a file shows garbled characters
-
-## How the merged parts fit together
-
-- Load skills on demand. Match the task against names and descriptions already in context; do not read every SKILL.md at the start of a session.
-- The user's own instructions (AGENTS.md, CLAUDE.md, direct requests) outrank any skill.
-- A skill marked **Manual-only** runs only when the user asks for it, whatever the rule above says.
-- The diagram near the top covers the main development flow. The list above covers every skill in the collection; a skill you do not find in your own skill list is not installed.
-- **New work:** `brainstorming` if the design is still open, `spec-driven-development` if the requirements are known. One of them, not both. This overrides the diagram, rule 4, the example sequences and the priority list above.
-- **Specific beats general.** If a skill for the platform or tool fits (Flutter, Dart, Android, Fire TV, Cloudflare, a server), use it for the how, together with at most one process skill, such as `diagnosing-bugs` or `test-driven-development`.
-- **Something slow:** `diagnosing-bugs` if it became slow, `performance-optimization` if it was never fast enough.
-- `references/merged/matt-ask-matt/GUIDE.md` explains the ticket-based flows. There, `/grilling` stands for several upstream skills: the plain interview, and the one that also writes `GLOSSARY.md` and decision records (`grilling` with its `matt-grill-with-docs/GUIDE.md`).
-- Where the text above names `frontend-design`, use `frontend-ui-engineering`.
-
-## Full source guides
-
-Read one when the text above points you to it or you need its detail.
-
-- [SuperPowers: using-superpowers](references/merged/superpowers-using-superpowers/GUIDE.md)
-- [Matt Pocock: ask-matt](references/merged/matt-ask-matt/GUIDE.md)

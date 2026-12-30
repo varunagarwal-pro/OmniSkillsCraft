@@ -41,7 +41,7 @@ In `AndroidManifest.xml`:
 
 - Without `LEANBACK_LAUNCHER`, the app does not appear on the home screen.
 - The banner is 320 by 180 pixels at xhdpi and contains the app's name.
-- Some permissions imply hardware that televisions lack. Declare camera, telephony, microphone and GPS features as not required if the app uses those permissions.
+- Some permissions imply hardware that televisions lack. Declare `android.hardware.camera`, `android.hardware.telephony`, `android.hardware.microphone`, `android.hardware.location.gps` and `android.hardware.faketouch` as not required, or the app store hides the app from televisions.
 - For an app made only for TV, set `leanback` to required.
 
 ### Step 2: Leave the edges free
@@ -57,6 +57,7 @@ Some televisions cut off the edges of the picture. Keep text and controls **48 d
 ### Step 4: Design the focus
 
 - Every interactive element is focusable and has a clear focused state: a border, a change of scale or a strong change of colour. Colour alone is not enough.
+- In View-based layouts, one shared drawable with a focused state, set as `android:background` together with `android:focusable="true"` and `android:focusableInTouchMode="false"`, gives buttons, cards, switches and list rows the same look.
 - Set the initial focus on each screen to the most likely action.
 - When the user returns to a screen, restore focus to where it was.
 - The system usually finds the next element by position. Set `nextFocusUp`, `nextFocusDown`, `nextFocusLeft` and `nextFocusRight` only where that goes wrong.
@@ -79,7 +80,9 @@ adb shell input keyevent KEYCODE_DPAD_CENTER
 adb shell input keyevent KEYCODE_BACK
 ```
 
-With View-based layouts, `adb shell uiautomator dump` shows which element has `focused="true"`.
+With View-based layouts, run `adb shell uiautomator dump /sdcard/ui.xml`, then `adb shell cat /sdcard/ui.xml`: the element with `focused="true"` has the focus. `adb shell dumpsys window | grep mCurrentFocus` shows which window receives the keys, for example when a dialog has taken them. With several devices connected, add `-s <device>` to each command.
+
+Reach every element on every screen in all four directions. A place that you cannot leave, or a button that you cannot reach, is a bug.
 
 ## Common Rationalizations
 

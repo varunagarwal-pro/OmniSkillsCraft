@@ -29,9 +29,9 @@ This skill is primarily an interactive dialogue. Invoke it with an idea, and the
 
 ```bash
 # Optional. Run from the project root so this creates ./docs/ideas.
-# <skill-dir> is the directory that contains this SKILL.md
-# (for example .agents/skills/brainstorming or .cursor/skills/brainstorming).
-bash <skill-dir>/scripts/idea-refine.sh
+# <guide-dir> is the directory that contains this GUIDE.md
+# (for example .agents/skills/brainstorming/references/merged/addy-idea-refine).
+bash <guide-dir>/scripts/idea-refine.sh
 ```
 
 ## Output

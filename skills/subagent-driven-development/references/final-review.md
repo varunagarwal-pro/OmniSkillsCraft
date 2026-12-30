@@ -24,6 +24,10 @@ code-review-and-quality's
 the ledger's deferred-minor and parked lines so it can triage which must be
 fixed before merge.
 
+Give the reviewer the plan and spec paths and the plan's Review Focus section
+verbatim, if it has one. Every line of its "Declined to judge" list is a ruling
+you make and ledger, as `executing-plans` does.
+
 If the final whole-branch review returns findings, dispatch ONE fix subagent
 with the complete findings list — not one fixer per finding.
 Per-finding fixers each rebuild context and re-run suites; a real

@@ -1,6 +1,8 @@
 ---
 name: to-questionnaire
-description: "Manual-only: use only when the user names this skill or clearly asks for exactly this job. Turn a decision you can't fully answer into a questionnaire for someone else to fill in."
+description: "Manual-only: use only when the user names this skill or clearly asks for exactly this job. Turn a decision you can't fully answer into a questionnaire for someone else to fill in: questions for a stakeholder, client or colleague who knows what you do not."
+disable-model-invocation: true
+triggers: [user]
 ---
 
 Turn something the user can't answer alone into a **questionnaire**: a Markdown document they hand to one person to fill in async, or fill out together over a meeting. The recipient holds knowledge the user lacks; the questionnaire pulls it out of them.

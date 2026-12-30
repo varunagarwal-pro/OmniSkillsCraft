@@ -6,6 +6,7 @@
     python scan_text.py notes.md --fix --apply
 """
 import argparse
+import json
 import re
 import sys
 from pathlib import Path
@@ -25,6 +26,7 @@ for b in range(0x80, 0xA0):          # text that was read as Latin-1 keeps these
     TO_BYTE.setdefault(chr(b), b)
 RUN = re.compile("[" + re.escape("".join(TO_BYTE)) + "]{2,}")
 CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]")
+LOST = re.compile(r"(?<=[A-Za-z:/ ])\t(?=[a-z])")       # in prose: "\temp" written through a string
 
 
 # Correct text can look like damage. A word that ends in an accented letter before a closing quote or a dash,
@@ -130,6 +132,8 @@ def main():
     ap.add_argument("--fix", action="store_true", help="preview the repair of mojibake and byte-order marks")
     ap.add_argument("--uncertain", action="store_true", help="also treat uncertain sequences as damage; read the preview")
     ap.add_argument("--apply", action="store_true", help="with --fix, write the repair")
+    ap.add_argument("--backup", action="store_true", help="with --apply, keep the old file beside it, ending in .bak")
+    ap.add_argument("--json", action="store_true", help="print one JSON report instead of the lines")
     args = ap.parse_args()
     if args.apply and not args.fix:
         ap.error("--apply needs --fix")
@@ -137,40 +141,55 @@ def main():
         stream.reconfigure(encoding="utf-8")
 
     found = checked = left = doubt = 0
+    report, repaired = [], []
+    say = (lambda *_: None) if args.json else print
+
+    def finding(path, line, kind, text=""):
+        report.append({"file": str(path), "line": line, "kind": kind, "text": text})
+
     for path in files(args.paths):
         checked += 1
         try:
             text = path.read_bytes().decode("utf-8")
         except UnicodeDecodeError as e:
-            print(f"{path}: not-utf8 at byte {e.start}")
+            say(f"{path}: not-utf8 at byte {e.start}")
+            finding(path, None, "not-utf8", f"byte {e.start}")
             found += 1
             left += 1
             continue
         body = text.removeprefix("\ufeff")
         if body != text:
-            print(f"{path}:1: bom")
+            say(f"{path}:1: bom")
+            finding(path, 1, "bom")
             found += 1
         for n, line in enumerate(body.split("\n"), 1):
             line = line.rstrip("\r")
             fixed = repair(line, args.uncertain)
             if undo(fixed, False)[1]:
                 doubt += 1
-                print(f"{path}:{n}: uncertain: {fixed.strip()[:160]}")
-            for kind, hit in (("mojibake", fixed != line), ("replacement", "\ufffd" in line), ("control", CONTROL.search(line))):
+                say(f"{path}:{n}: uncertain: {fixed.strip()[:160]}")
+                finding(path, n, "uncertain", fixed.strip()[:160])
+            for kind, hit in (("mojibake", fixed != line), ("replacement", "\ufffd" in line), ("control", CONTROL.search(line)), ("tab", path.suffix.lower() in (".md", ".txt") and LOST.search(line))):
                 if hit:
                     found += 1
                     left += kind != "mojibake"
-                    print(f"{path}:{n}: {kind}: {line.strip()[:120]!a}")
+                    say(f"{path}:{n}: {kind}: {line.strip()[:120]!a}")
+                    finding(path, n, kind, line.strip()[:120])
             if args.fix and fixed != line:
-                print(f"    - {line.strip()[:160]}\n    + {fixed.strip()[:160]}")
+                say(f"    - {line.strip()[:160]}\n    + {fixed.strip()[:160]}")
         if args.apply and repair(body, args.uncertain) != text:
+            if args.backup:
+                path.with_name(path.name + ".bak").write_bytes(path.read_bytes())
             path.write_bytes(repair(body, args.uncertain).encode("utf-8"))
-            print(f"{path}: repaired")
-    print(f"{checked} files checked, {found} findings, {doubt} uncertain lines")
+            say(f"{path}: repaired")
+            repaired.append(str(path))
+    if args.json:
+        print(json.dumps({"files": checked, "findings": report, "uncertain": doubt, "repaired": repaired}, ensure_ascii=False, indent=2))
+    say(f"{checked} files checked, {found} findings, {doubt} uncertain lines")
     if args.fix and not args.apply:
-        print("Preview only: nothing was written.")
+        say("Preview only: nothing was written.")
     if args.apply and left:
-        print(f"{left} findings need a repair by hand.")
+        say(f"{left} findings need a repair by hand.")
     sys.exit(1 if (left if args.apply else found) else 0)
 
 

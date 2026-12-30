@@ -1,9 +1,24 @@
 ---
 name: git-workflow-and-versioning
-description: "Git workflow and versioning: commits, commit messages, branches, merge conflicts, pull requests, release tags, version numbers and changelogs. Use when committing, splitting changes into clean commits, resolving conflicts, pushing, cutting or versioning a release, or adding git safety hooks."
+description: "Git workflow and versioning: commits, commit messages, branches, merge conflicts, pull requests, release tags, version numbers and changelogs. Use when committing, splitting changes into clean commits, resolving conflicts, pushing, writing a changelog entry for a diff, cutting or versioning a release, or adding git safety hooks."
 ---
 
 # Git Workflow and Versioning
+
+## Start here
+
+- **Merge conflicts:** read both sides and the commits behind them (`git log --merge -p`). Keep the intent of both, and never take one side of a whole file unread. Search for leftover `<<<<<<<` markers and run the tests before committing. If the two intents contradict each other, ask the user. `git merge --abort` returns to the start.
+- **Before `git reset --hard`,** run `git status`. If it shows changes that you did not make, do not reset: restore only your own files with `git restore <file>`, or ask the user.
+- If the project keeps its version in a file, that file wins. Make the tag match it.
+- **To enforce rather than advise:** OmniSkillsCraft's optional guards (`install.py --guards`) ask before a commit, a push, a delete and other risky steps, in the apps that can run such a hook. The hook in `references/merged/matt-git-guardrails-claude-code/` is a harder block for Claude Code alone: it refuses every push, so adjust its list first.
+- Commit only when the user or the project allows it.
+- Parallel work: `using-git-worktrees` decides the folder, not the examples below. Before you remove a worktree, check it for files that were never committed: they are lost for good. Closing a branch: `finishing-a-development-branch`. Pull request text: `pr`.
+
+**Full guides.** Open one when its line applies, and read it before you go on:
+
+| When | Open |
+|---|---|
+| The user wants dangerous Git commands blocked, not only discouraged | [git-guardrails-claude-code, from Matt Pocock](references/merged/matt-git-guardrails-claude-code/GUIDE.md) |
 
 ## Overview
 
@@ -146,7 +161,7 @@ refactor/<short-description>  → refactor/auth-module
 
 ## Working with Worktrees
 
-For parallel AI agent work, use git worktrees to run multiple branches simultaneously:
+For parallel AI agent work, use git worktrees to run multiple branches simultaneously. `using-git-worktrees` decides where they go and how they are cleaned up; the paths below only show the commands:
 
 ```bash
 # Create worktrees on new feature branches
@@ -170,7 +185,7 @@ git worktree remove ../project-feature-a
 Benefits:
 - Multiple agents can work on different features simultaneously
 - No branch switching needed (each directory has its own branch)
-- If one experiment fails, delete the worktree — nothing is lost
+- If one experiment fails, remove the worktree, after looking for files that were never committed: they are lost with it
 - Changes are isolated until explicitly merged
 
 ## The Save Point Pattern
@@ -189,7 +204,7 @@ Agent starts work
     └── Feature complete → All commits form a clean history
 ```
 
-This pattern means you never lose more than one increment of work. If an agent goes off the rails, `git reset --hard HEAD` takes you back to the last successful state.
+This pattern means you never lose more than one increment of work. If an agent goes off the rails, run `git status` first: when every change it shows is yours, `git reset --hard HEAD` takes you back to the last successful state.
 
 ## Change Summaries
 
@@ -288,7 +303,7 @@ For anything with consumers, version `MAJOR.MINOR.PATCH` and let the number carr
 
 The number is a promise, so make the code match it. A "patch" that changes behavior consumers relied on is a major change wearing a disguise (Hyrum's Law — see the `api-and-interface-design` skill). When unsure whether a change is breaking, assume it is; a surprise major is far cheaper than a broken consumer.
 
-### Tag the release, and let the tag be the source of truth
+### Tag the release
 
 A release is an immutable point in history, not a moving branch. Tag it so it can always be reproduced:
 
@@ -297,7 +312,7 @@ git tag -a v1.4.0 -m "Release 1.4.0"
 git push origin v1.4.0
 ```
 
-Derive the version from the tag rather than hand-editing it in scattered files, so the artifact, the tag, and the changelog can never disagree.
+Where the project keeps its version in a file, that file is the source of truth: tag the commit with the same number. Where it has no version file, derive the version from the tag. Either way the artifact, the tag, and the changelog can never disagree.
 
 ### Keep a changelog written for humans
 
@@ -356,19 +371,5 @@ For every commit:
 For every release (anything with consumers):
 
 - [ ] The version bump matches the change: breaking → major, additive → minor, fix → patch
-- [ ] The release is tagged, and the version is derived from the tag, not hand-edited out of sync
+- [ ] The release is tagged, and the tag, the version file (if there is one) and the changelog agree
 - [ ] The changelog has a curated, human-readable entry grouped by impact for this version
-
-## How the merged parts fit together
-
-- **Merge conflicts:** read both sides and the commits behind them (`git log --merge -p`). Keep the intent of both, and never take one side of a whole file unread. Search for leftover `<<<<<<<` markers and run the tests before committing. If the two intents contradict each other, ask the user. `git merge --abort` returns to the start.
-- **Before `git reset --hard`,** run `git status`. If it shows changes that you did not make, do not reset: restore only your own files with `git restore <file>`, or ask the user.
-- If the project keeps its version in a file, that file wins. Make the tag match it.
-- To enforce rather than advise, install the hook in `references/merged/matt-git-guardrails-claude-code/` (Claude Code; it also blocks every push, so adjust the list first).
-- Parallel work: `using-git-worktrees` decides the folder, not the examples above. Before you remove a worktree, check it for files that were never committed: they are lost for good. Closing a branch: `finishing-a-development-branch`. Pull request text: `pr`.
-
-## Full source guides
-
-Read one when the text above points you to it or you need its detail.
-
-- [Matt Pocock: git-guardrails-claude-code](references/merged/matt-git-guardrails-claude-code/GUIDE.md)

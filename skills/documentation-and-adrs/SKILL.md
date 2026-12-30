@@ -1,9 +1,24 @@
 ---
 name: documentation-and-adrs
-description: "Write and maintain documentation and decision records. Use when recording why a choice was made (ADR, architecture decision), changing public APIs, shipping features, editing existing docs without rewriting whole files, or finding and preventing stale documentation."
+description: "Write and maintain documentation (docs) and decision records. Use when recording why a choice was made (ADR, architecture decision), changing public APIs, shipping features, editing existing docs without rewriting whole files, checking which docs are out of date, stale or no longer accurate, or stopping them from drifting away from the code."
 ---
 
 # Documentation and ADRs
+
+## Start here
+
+- Without an existing convention, name files `0001-slug.md` and use the short format in `references/merged/matt-domain-modeling/ADR-FORMAT.md`. Add sections of the long template only when they help. Never delete an old record: mark it as superseded.
+- The three-part test under **When a decision deserves a record** decides. The list under **When to Write an ADR** gives candidates.
+- If the repository has no folder for decision records yet, use `docs/adr/`, because the other skills look there.
+- The badge-and-emoji house style in `references/merged/own-markdown-house-style/` is optional: apply it only in repositories that already use it or ask for it.
+
+**Full guides.** Open one when its line applies, and read it before you go on:
+
+| When | Open |
+|---|---|
+| You change an existing document of more than a few sections | [surgical-doc-editing, from Varun Agarwal](references/merged/own-surgical-doc-editing/GUIDE.md) |
+| The repository uses this badge-and-emoji style, or the user asks for it | [markdown-house-style, from Varun Agarwal](references/merged/own-markdown-house-style/GUIDE.md) |
+| Terms are unclear or used with two meanings, or you write a short decision record | [domain-modeling, from Matt Pocock](references/merged/matt-domain-modeling/GUIDE.md) |
 
 ## Overview
 
@@ -45,7 +60,7 @@ If the available evidence conflicts, surface the conflict rather than silently i
 
 ### ADR Template
 
-Store ADRs in `docs/decisions/` with sequential numbering (unless the project already uses another location — see above):
+Store ADRs in `docs/adr/`, where the other skills look, with sequential numbering (unless the project already uses another location — see above):
 
 ```markdown
 # ADR-001: Use PostgreSQL for primary database
@@ -325,7 +340,7 @@ After documenting:
 
 ## Editing existing documents safely
 
-*From Varun Agarwal, `surgical-doc-editing`, word for word.*
+*From Varun Agarwal, `surgical-doc-editing`.*
 
 ### Edit, do not rewrite
 
@@ -370,18 +385,3 @@ If a decision is easy to reverse, skip it: you'll just reverse it. If it's not s
 - **Deliberate deviations from the obvious path.** "We're using manual SQL instead of an ORM because X." Anything where a reasonable reader would assume the opposite. These stop the next engineer from "fixing" something that was deliberate.
 - **Constraints not visible in the code.** "We can't use AWS because of compliance requirements." "Response times must be under 200ms because of the partner API contract."
 - **Rejected alternatives when the rejection is non-obvious.** If you considered GraphQL and picked REST for subtle reasons, record it; otherwise someone will suggest GraphQL again in six months.
-
-## How the merged parts fit together
-
-- Without an existing convention, name files `0001-slug.md` and use the short format in `references/merged/matt-domain-modeling/ADR-FORMAT.md`. Add sections of the long template only when they help. Never delete an old record: mark it as superseded.
-- The three-part test under **When a decision deserves a record** decides. The list near the top gives candidates.
-- If the repository has no folder for decision records yet, use `docs/adr/`, because the other skills look there.
-- The badge-and-emoji house style in `references/merged/own-markdown-house-style/` is optional: apply it only in repositories that already use it or ask for it.
-
-## Full source guides
-
-Read one when the text above points you to it or you need its detail.
-
-- [Varun Agarwal: surgical-doc-editing](references/merged/own-surgical-doc-editing/GUIDE.md)
-- [Varun Agarwal: markdown-house-style](references/merged/own-markdown-house-style/GUIDE.md)
-- [Matt Pocock: domain-modeling](references/merged/matt-domain-modeling/GUIDE.md)

@@ -27,6 +27,8 @@ The computer and the device must be on the same network. ADB gives full control 
 
 ### Step 2: Connect
 
+If `adb` is not found, it is in the `platform-tools` folder of the Android SDK, by default `%LOCALAPPDATA%\Android\Sdk\platform-tools` on Windows, `~/Library/Android/sdk/platform-tools` on macOS and `~/Android/Sdk/platform-tools` on Linux.
+
 Ask the user for the device's address. Do not assume one from an earlier session, because addresses change.
 
 ```bash
@@ -34,7 +36,7 @@ adb connect <device-ip>:5555
 adb devices -l
 ```
 
-Use `-s <device-ip>:5555` in every later command, so that it cannot reach another device by mistake.
+Several devices can be connected at the same time. Use `-s <device-ip>:5555` in every later command, so that it cannot reach another device by mistake.
 
 | Status | Action |
 |---|---|
@@ -59,8 +61,10 @@ Note the model, Android version, app version and the difference between the devi
 The bundled script clears the log, records for a fixed time and separates the errors:
 
 ```bash
-python scripts/capture_logs.py --device <device-ip>:5555 --seconds 120 --label playback-stops --tag MyApp
+python scripts/capture_logs.py --device <device-ip>:5555 --seconds 120 --label playback-stops --tag MyApp --tag ActivityManager --tag ConnectivityService
 ```
+
+`app.log` holds the lines with one of the tags, and is empty without any `--tag`. `ActivityManager` shows when the system stops or restarts the app, and `ConnectivityService` shows network changes. The script finds `adb` on the `PATH` or in the usual SDK folders.
 
 Clearing the log deletes the device's earlier entries. If the problem has just happened, first save them with `adb -s <device> logcat -d`.
 

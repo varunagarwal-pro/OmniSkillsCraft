@@ -1,12 +1,12 @@
 # 🧰 OmniSkillsCraft
 
-![Skills](https://img.shields.io/badge/skills-{{COUNT}}-blue) ![Merged](https://img.shields.io/badge/merged-{{MERGED}}-brightgreen) ![Licence](https://img.shields.io/badge/licence-MIT_and_BSD--3--Clause-lightgrey)
+![Skills](https://img.shields.io/badge/skills-{{COUNT}}-blue) ![Merged](https://img.shields.io/badge/merged-{{MERGED}}-brightgreen) ![Licence](https://img.shields.io/badge/licence-MIT-lightgrey)
 
 One set of {{COUNT}} skills for AI coding agents, with one skill for each job.
 
 A **skill** is a folder with a `SKILL.md` file that tells an agent how to do one kind of work well. Several good collections exist, and they overlap: three of them have their own skill for debugging, for example. OmniSkillsCraft compares them, keeps the strongest version as the baseline and adds the best parts of the others.
 
-It is built from [SuperPowers](https://github.com/obra/superpowers) by Jesse Vincent, [Agent Skills](https://github.com/addyosmani/agent-skills) by Addy Osmani, [Skills](https://github.com/mattpocock/skills) by Matt Pocock, and Varun Agarwal's own engineering skills. The Dart and Flutter skills are based on those of the [Dart and Flutter teams](https://github.com/flutter/agent-plugins).
+It is built from [SuperPowers](https://github.com/obra/superpowers) by Jesse Vincent, [Agent Skills](https://github.com/addyosmani/agent-skills) by Addy Osmani, [Skills](https://github.com/mattpocock/skills) by Matt Pocock, and Varun Agarwal's own engineering skills.
 
 | I want to | Go to |
 |---|---|
@@ -49,7 +49,11 @@ Your own `AGENTS.md` stays in charge: it outranks every skill, and the installer
 
 ## 📦 Packs
 
-Every installed skill takes a little room in each session, so install only the packs you use. The default is `core,quality,knowledge`. A skill that another one needs is added automatically.
+Every installed skill takes a little room in each session, so install only the packs you use. The default is `core,quality,knowledge`. A skill or command that needs another skill brings it along, also from another pack, and the installer names the ones that are only useful beside it.
+
+A **manual-only** skill starts only when you name it. A **guide** (under `references/merged/`) is not a skill of its own: it opens when its skill says so.
+
+Private and project-specific skills of the maintainer are not part of this repository.
 
 | Pack | Skills | What it covers |
 |---|---|---|
@@ -69,13 +73,17 @@ python scripts/install.py --tool claude --project /path/to/project --pack core,w
 | `--check` | Show what is installed and whether it is complete |
 | `--agents-md` | Create a starter `AGENTS.md` if it is missing. An existing file is never changed |
 | `--profile phase-cadence` | Run tests and commit once for each phase, not after each task |
+| `--protocols` | Also install [11 strict, binding rules](docs/setup/protocols.md) that win over the skills. An existing one is never replaced |
+| `--no-protocols` | Remove them, and the notes in the skills that lead to them |
 | `--no-profile` | Forget the profile and locks of that folder |
+| `--guards` | Ask you before commits, pushes, deletes, server commands, reading credentials and changes to your rules. See [guards](docs/setup/guards.md) |
+| `--start-note` | Add a short note to every session in Claude Code and Codex that reminds the agent to check its skills. Off unless you ask: see [the setup guide](docs/setup/README.md#the-start-up-note) |
 | `--lock-manual` | Stop manual skills from starting by themselves in Claude Code and Codex |
-| `--private DIR` | Also install your own skills from a folder |
+| `--private DIR` | Also install your own skills from a folder. One with the same name as a skill here replaces it |
 | `--prune` | Remove skills that are not in this selection |
-| `--link` | Link instead of copy, so that `git pull` updates the skills |
+| `--link` | Link instead of copy, so that `git pull` updates the skills. Manual skills then keep their lock |
 | `--force` | Replace a skill of the same name that was not installed by this script, after a backup |
-| `--uninstall` | Remove what this installer added. Narrow it with `--pack` or `--skill` |
+| `--uninstall` | Remove the skills, commands, reviewers and protocols that this installer added. Narrow it with `--pack` or `--skill`. The guards and the files created by `--agents-md` stay |
 
 ## The skills
 
@@ -94,22 +102,23 @@ The names in the last four columns are the original names. The choices come from
 
 ## 🔒 Network use
 
-This repository adds no telemetry. Some skills use tools that go online when you run them, for example a browser, an issue tracker or the `react-doctor` scanner, which has its own telemetry settings. The visual brainstorming screen from SuperPowers can load a logo from its author's website, which would reveal the version you use. That is **off** here; `SUPERPOWERS_ENABLE_LOGO=1` turns it on. The scripts in `hooks/` are not active by default.
+This repository adds no telemetry. Some skills use tools that go online when you run them, for example a browser, an issue tracker or the `react-doctor` scanner, which has its own telemetry settings. The visual brainstorming screen from SuperPowers can load a logo from its author's website, which would reveal the version you use. That is **off** here; `SUPERPOWERS_ENABLE_LOGO=1` turns it on. The scripts in `hooks/` and `guards/` are not active by default.
 
 ## 🗂️ Repository layout
 
 | Path | Contents | Edit it? |
 |---|---|---|
 | `sources/addy`, `sources/matt`, `sources/superpowers` | Upstream copies, not edited | No, `sync.py` does |
-| `sources/flutter` | Dart and Flutter skills, adapted from the teams' originals | Yes |
 | `sources/own` | Our own skills | Yes |
 | `recipes/skills.toml` | What is merged from where, and why | Yes |
 | `recipes/guide.toml` | One line and one example for each skill | Yes |
+| `guards/` | A check that runs before each tool call | Yes |
+| `evals/triggers.toml` | Requests that must lead to the right skill | Yes |
 | `profiles/`, `templates/`, `docs/setup/` | Options, starter files and setup guides | Yes |
 | `skills/`, `commands/`, `agents/`, `hooks/`, this file | **Generated** by `scripts/build.py` | No |
 
 ## 📄 Licence and credit
 
-The original work here is under the [MIT licence](LICENSE). The collections keep their own copyright and licences: MIT, and BSD-3-Clause for the Dart and Flutter material. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Every skill folder has a `NOTICE.md` with the licences that apply to it.
+The original work here is under the [MIT licence](LICENSE). The collections keep their own copyright and licences: all MIT. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Every skill folder has a `NOTICE.md` with the licences that apply to it.
 
 This project is not affiliated with or endorsed by the authors of the collections.

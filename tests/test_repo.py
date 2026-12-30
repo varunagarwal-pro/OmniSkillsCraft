@@ -69,6 +69,93 @@ class Install(unittest.TestCase):
         self.assertTrue((self.tmp / ".claude/skills/my-secret-skill/SKILL.md").exists())
 
 
+class Protocols(unittest.TestCase):
+    """Binding rules: only on request, never replaced, and always ahead of the skill."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        self.rules = self.tmp / ".agents/protocols"
+        self.names = {p.parent.name for p in (ROOT / "protocols").glob("*/PROTOCOL.md")}
+
+    def install(self, *args, tool="claude", ok=True):
+        return run("install.py", "--tool", tool, "--project", self.tmp, *args, ok=ok)
+
+    def text(self, skill, folder=".claude/skills"):
+        return (self.tmp / folder / skill / "SKILL.md").read_text(encoding="utf-8")
+
+    def test_only_on_request_and_kept_by_later_runs(self):
+        self.install("--pack", "all")
+        self.assertFalse(self.rules.exists())
+        self.assertNotIn("Binding protocol", self.text("task-tracking"))
+        self.assertIn("FILL IN", self.install("--skill", "pr", "--protocols"))
+        self.assertEqual({p.parent.name for p in self.rules.glob("*/PROTOCOL.md")}, self.names)
+        self.install("--skill", "task-tracking")
+        for skill in (self.tmp / ".claude/skills").iterdir():
+            if skill.is_dir() and "Binding protocol" in self.text(skill.name):
+                line = next(l for l in self.text(skill.name).splitlines() if "Binding protocol" in l)
+                for link in line.split("](")[1:]:
+                    self.assertTrue((skill / link.split(")")[0]).is_file(), link)
+        self.assertIn("Binding protocol", self.text("task-tracking"))
+        self.assertIn("11 protocols", self.install("--check"))
+
+    def test_an_existing_protocol_is_never_replaced(self):
+        mine = self.rules / "task-tracking/SKILL.md"
+        mine.parent.mkdir(parents=True)
+        mine.write_text("my rule", encoding="utf-8")
+        for extra in ([], ["--force"], ["--link"]):
+            self.assertIn("KEEP", self.install("--pack", "infra", "--protocols", *extra))
+            self.assertEqual([p.name for p in mine.parent.iterdir()], ["SKILL.md"])
+            self.assertEqual(mine.read_text(encoding="utf-8"), "my rule")
+        self.assertIn("protocols/task-tracking/SKILL.md", self.text("task-tracking"))
+        self.assertFalse([p for p in self.rules.iterdir() if p.is_symlink()])
+        self.install("--no-protocols")
+        self.assertEqual([p.name for p in self.rules.iterdir()], ["task-tracking"])
+        self.assertEqual(mine.read_text(encoding="utf-8"), "my rule")
+
+    def test_removal_keeps_what_the_user_changed_and_what_others_use(self):
+        self.install("--pack", "infra", "--protocols")
+        self.install("--pack", "infra", "--protocols", tool="cursor")
+        (self.rules / "task-tracking/PROTOCOL.md").write_text("changed", encoding="utf-8")
+        self.install("--no-protocols", "--pack", "infra")
+        self.assertNotIn("Binding protocol", self.text("task-tracking"))
+        self.assertIn("Binding protocol", self.text("task-tracking", ".cursor/skills"))
+        self.assertEqual(len(list(self.rules.glob("*/PROTOCOL.md"))), 11)
+        self.install("--uninstall", tool="cursor")
+        self.assertEqual(list(self.rules.glob("*/PROTOCOL.md")), [])
+        self.assertEqual(len(list((self.tmp / ".agents/omniskillscraft-backup").glob("task-tracking-*/PROTOCOL.md"))), 1)
+
+    def test_starter_rules(self):
+        self.install("--skill", "pr", "--protocols", "--agents-md")
+        self.assertIn("## Protocols", (self.tmp / "AGENTS.md").read_text(encoding="utf-8"))
+        (self.tmp / "AGENTS.md").write_text("mine", encoding="utf-8")
+        self.assertIn("protocol-rules.md", self.install("--skill", "pr", "--protocols", "--agents-md"))
+        self.assertEqual((self.tmp / "AGENTS.md").read_text(encoding="utf-8"), "mine")
+
+    def test_dry_run_and_profile(self):
+        self.install("--pack", "core,infra", "--protocols", "--dry-run")
+        self.assertEqual(list(self.tmp.iterdir()), [])
+        self.install("--pack", "infra", "--protocols", "--profile", "phase-cadence")
+        self.assertTrue(self.text("task-tracking").startswith("---\n"))
+
+    def test_named_rules_exist(self):
+        rules = (ROOT / "templates/protocol-rules.md").read_text(encoding="utf-8")
+        import re
+        for p in (ROOT / "protocols").glob("*/PROTOCOL.md"):
+            for name in re.findall(r'AGENTS\.md`?,? (?:and )?"([A-Z][^"]+)"', p.read_text(encoding="utf-8")):
+                self.assertIn(f"**{name}:**", rules, p.parent.name)
+
+    def test_check_rejects_private_data(self):
+        repo = clone(self)
+        good = (repo / "protocols/task-tracking/PROTOCOL.md").read_text(encoding="utf-8")
+        parts = ["my-real-server" + ".pro", "Z:" + "\\work\\x", "0123456789abcdef" * 2, "someone" + "@mail-host.com", "Confiden" + "tial/Keys", "198.51.100" + ".7 and 52.1.2" + ".3"]
+        (repo / "protocols/task-tracking/PROTOCOL.md").write_text(good + "\n".join(parts), encoding="utf-8", newline="\n")
+        code, out = tool(repo, "check.py")
+        self.assertEqual(code, 1)
+        for word in ("a real domain", "a path on", "an identifier", "of a person", "credential folder", "public IP address"):
+            self.assertIn(word, out)
+
+
 class Safety(unittest.TestCase):
     """The installer must never lose or expose anything that belongs to the user."""
 
@@ -126,6 +213,13 @@ class Safety(unittest.TestCase):
         self.install("--pack", "core", "--profile", "phase-cadence", "--lock-manual")
         self.install("--pack", "core")
         self.assertEqual(self.backups(), [])
+
+    def test_prune_keeps_private_skills(self):
+        self.private("secret")
+        self.install("--skill", "pr", "--private", str(self.top / "private"))
+        self.install("--skill", "fork-maintenance", "--prune")
+        self.assertTrue((self.skills / "secret/SKILL.md").is_file())
+        self.assertFalse((self.skills / "pr").exists())
 
     def test_force_backs_up(self):
         mine = self.skills / "fork-maintenance"
@@ -210,12 +304,26 @@ class Safety(unittest.TestCase):
     @unittest.skipUnless(sys.platform == "win32", "only Windows refuses to move open files")
     def test_open_file_leaves_the_skill_whole(self):
         self.install("--skill", "brainstorming", "--profile", "phase-cadence")
-        before = sorted(self.skills.rglob("*"))
+        before = sorted((self.skills / "brainstorming").rglob("*"))         # what it requires may go, this one stays whole
         with open(self.skills / "brainstorming/scripts/server.cjs", encoding="utf-8"):
             self.assertIn("ERROR", self.install("--uninstall", ok=False))
-        self.assertEqual(sorted(self.skills.rglob("*")), before)
+        self.assertEqual(sorted((self.skills / "brainstorming").rglob("*")), before)
         self.install("--uninstall")
         self.assertEqual((list(self.tmp.rglob("SKILL.md")), self.backups()), ([], []))
+
+    def test_a_blocked_rename_keeps_the_installed_skill(self):
+        self.install("--skill", "pr")
+        skill = self.skills / "pr/SKILL.md"
+        text = skill.read_bytes()
+        code = ("import os,sys,runpy;real=os.replace\n"
+                "def replace(a,b):\n"
+                "    if '-new-' in str(a): raise PermissionError(13,'in use',str(a))\n"
+                "    return real(a,b)\n"
+                f"os.replace=replace;sys.argv=['install.py','--tool','claude','--project',{str(self.tmp)!r},'--skill','pr','--profile','phase-cadence','--protocols'];runpy.run_path({str(ROOT / 'scripts/install.py')!r},run_name='__main__')")
+        r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+        self.assertIn("ERROR", r.stdout)
+        self.assertEqual(skill.read_bytes(), text)
+        self.assertEqual([p.name for p in self.skills.iterdir() if p.name.startswith(".omniskillscraft-")], [])
 
     def test_interrupted_run_is_repaired(self):
         self.install("--skill", "pr")
@@ -377,6 +485,12 @@ class Safety(unittest.TestCase):
 
 
 class Plugins(unittest.TestCase):
+    def test_manual_skills_are_locked_in_plugins_only(self):
+        manual = {p.parent.name for p in (ROOT / "skills").glob("*/.manual-only")}
+        for skill in (ROOT / "skills").glob("*/SKILL.md"):
+            locked = "\ndisable-model-invocation: true\n" in skill.read_text(encoding="utf-8").split("\n---\n")[0] + "\n"
+            self.assertEqual((locked, (skill.parent / "agents/openai.yaml").exists()), (skill.parent.name in manual,) * 2, skill.parent.name)
+
     """The plugin code runs against a stand-in for the agent."""
     COUNT = len(json.loads((ROOT / "skills/index.json").read_text(encoding="utf-8"))["skills"])
 
@@ -438,7 +552,8 @@ class Checks(unittest.TestCase):
         add(".local-leak-patterns.txt", "secret-project\n(\n")
         add("docs/name.md", "about secret-project\n")
         (repo / "docs/wide.md").write_text("x", encoding="utf-16")
-        swap("plugin.json", '"0.1.0",\n  "desc', '"9.9.9",\n  "desc')
+        version = json.loads((ROOT / "plugin.json").read_text(encoding="utf-8"))["version"]
+        swap("plugin.json", f'"{version}",\n  "desc', '"9.9.9",\n  "desc')
         swap(".claude-plugin/plugin.json", '"name"', '"version": "1.0.0",\n  "name"')
         swap("profiles/phase-cadence.toml", "test-driven-development", "no-such-thing")
         swap(".gitignore", "/private-skills/\n", "")
@@ -452,6 +567,23 @@ class Checks(unittest.TestCase):
                       "private file is tracked", "private-skills is missing from .gitignore", "possible access token", "possible private key", "possible local pattern 1", "not a valid regular expression",
                       "bad.json", "UTF-16", "stops Claude Code users", "unknown skill no-such-thing", "old-skill has no SKILL.md", "names the skill no-such-skill"):
             self.assertIn(fault, out)
+
+    def test_nothing_gets_lost_unnoticed(self):
+        repo = clone(self)
+        (repo / "skills/test-driven-development/references/merged/matt-tdd/tests.md").write_text("short\n", encoding="utf-8")
+        f = repo / "skills/android-service-reliability/SKILL.md"
+        f.write_text(f.read_text(encoding="utf-8").replace("oom_score_adj", "x"), encoding="utf-8", newline="\n")
+        code, out = tool(repo, "check.py")
+        self.assertEqual(code, 1)
+        self.assertIn("in no built skill", out)
+        self.assertIn("no longer mentions 'oom_score_adj'", out)
+
+    def test_a_guide_needs_a_reason_to_be_opened(self):
+        repo = clone(self)
+        f = repo / "recipes/skills.toml"
+        text = f.read_text(encoding="utf-8")
+        f.write_text(text.replace('when = { "own/evidence-rules"', 'when = { "own/other"', 1), encoding="utf-8", newline="\n")
+        self.assertIn("when to open its guide", tool(repo, "build.py")[1])
 
     def test_licence_follows_the_origin(self):
         repo = clone(self)
@@ -733,6 +865,52 @@ class SkillScripts(unittest.TestCase):
                            capture_output=True, text=True, env=os.environ | {"PATH": f"{self.tmp}{os.pathsep}{os.environ['PATH']}"})
         self.assertIn("end", r.stdout)
         self.assertIn("FAIL  h  (7)", r.stdout)
+
+    @unittest.skipIf(not shutil.which("bash") or "System32" in (shutil.which("bash") or ""), "needs a POSIX bash")
+    def test_run_remote_cleans_up_in_a_folder_with_a_space(self):
+        sys.path.insert(0, str(ROOT / "skills/remote-server-administration/scripts"))
+        import run_remote
+        folder = self.tmp / "with space"
+        folder.mkdir()
+        script = b"echo done\n"
+        r = subprocess.run(["bash", "-c", run_remote.REMOTE % len(script)], input=script, capture_output=True, env=os.environ | {"TMPDIR": folder.as_posix()})
+        self.assertEqual(r.stdout.strip(), b"done", r.stderr)
+        self.assertEqual(list(folder.iterdir()), [])
+
+    def test_a_lost_backslash_is_found_and_a_backup_kept(self):
+        f = self.tmp / "a.md"
+        f.write_text("see D:" + "\temp/x\n\tindented code\na\tb = 1\n".replace("a\tb", "| a |\tB"), encoding="utf-8")
+        code, out = self.script("text-encoding-repair/scripts/scan_text.py", f)
+        self.assertEqual((code, out.count(": tab:")), (1, 1), out)
+        f.write_text("caf\u00c3\u00a9\n", encoding="utf-8")
+        self.script("text-encoding-repair/scripts/scan_text.py", f, "--fix", "--apply", "--backup")
+        self.assertEqual((f.read_text(encoding="utf-8"), (self.tmp / "a.md.bak").read_text(encoding="utf-8")), ("caf\u00e9\n", "caf\u00c3\u00a9\n"))
+
+    def test_capture_recognises_player_errors(self):
+        sys.path.insert(0, str(ROOT / "skills/fire-tv-diagnostics/scripts"))
+        import capture_logs
+        for line in ("W MediaPlayer: Error (1,-1001)", "I Player: playback error: 1001", "E/AndroidRuntime: FATAL EXCEPTION"):
+            self.assertTrue(capture_logs.ERRORS.search(line), line)
+        self.assertFalse(capture_logs.ERRORS.search("I Player: errorless start"))
+
+    def test_capture_stops_a_hanging_adb(self):
+        sys.path.insert(0, str(ROOT / "skills/fire-tv-diagnostics/scripts"))
+        import capture_logs
+
+        class Hanging:
+            calls = []
+
+            def terminate(self):
+                self.calls.append("terminate")
+
+            def kill(self):
+                self.calls.append("kill")
+
+            def wait(self, timeout=None):
+                if "kill" not in self.calls:
+                    raise subprocess.TimeoutExpired("adb", timeout) if timeout else AssertionError("waits for ever")
+        capture_logs.stop(Hanging())
+        self.assertEqual(Hanging.calls, ["terminate", "kill"])
 
     def test_run_remote_reports_a_failed_host(self):
         script = self.tmp / "s.sh"

@@ -24,6 +24,8 @@ EXTRAS = {  # tool: [(kind, project folder, user folder, suffix in this reposito
     "copilot": [("commands", ".github/prompts", None, ".md", ".prompt.md"), ("agents", ".github/agents", None, ".md", ".agent.md")],
 }
 LOCKABLE = {"claude", "codex", "agents"}
+LOCK = ["disable-model-invocation: true", "triggers: [user]"]      # as written by build.py
+POLICY = "policy:\n  allow_implicit_invocation: false\n"
 failed = False
 
 
@@ -53,17 +55,41 @@ def check_names(packs, skills, also=()):
 
 def select(packs, extra):
     data = index()
-    known = {s["name"] for s in data["skills"]}
-    chosen = {s["name"] for s in data["skills"] if s["pack"] in packs or "all" in packs} | set(extra)
-    todo = list(chosen)
-    while todo:  # pull in sibling skills that a chosen skill links to
-        for md in (ROOT / "skills" / todo.pop()).rglob("*"):
+    return complete({s["name"] for s in data["skills"] if s["pack"] in packs or "all" in packs} | set(extra))
+
+
+def complete(names):
+    """The chosen skills, and everything they cannot work without: what they require or link to, and what their commands require."""
+    data = index()
+    requires = {s["name"]: s.get("requires", []) for s in data["skills"]}
+    chosen, todo = set(names), list(names)
+
+    def add(name):
+        if name in requires and name not in chosen:
+            chosen.add(name)
+            todo.append(name)
+
+    while todo:
+        skill = todo.pop()
+        for name in requires.get(skill, []):
+            add(name)
+        for command in data["commands"].values():
+            if command["skill"] == skill:
+                for name in command.get("requires", []):
+                    add(name)
+        for md in (ROOT / "skills" / skill).rglob("*"):     # sibling skills that it links to
             if md.suffix in (".md", ".sh") or (md.is_file() and not md.suffix):
                 for name in re.findall(r"\.\./([a-z0-9-]+)/", md.read_text(encoding="utf-8", errors="ignore")):
-                    if name in known and name not in chosen:
-                        chosen.add(name)
-                        todo.append(name)
+                    add(name)
     return sorted(chosen)
+
+
+def suggested(names, present):
+    """Skills that the named ones point to and that are not installed here."""
+    data = index()
+    mine = {n for s in data["skills"] if s["name"] in names for n in s.get("suggests", [])}
+    mine |= {n for c in data["commands"].values() if c["skill"] in names for n in c.get("suggests", [])}
+    return sorted(mine - set(present))
 
 
 def load_profile(name):
@@ -112,6 +138,17 @@ def digest(path):
     return h.hexdigest()
 
 
+def rename(old, new):
+    """On Windows a virus scanner or indexer may hold a new file for a moment."""
+    for wait in (0.1, 0.3, 0.6, 1, 0):
+        try:
+            return os.replace(old, new)
+        except PermissionError:
+            if not wait:
+                raise
+            time.sleep(wait)
+
+
 def backup(target):
     place = target.parent.parent / "omniskillscraft-backup" / f"{target.name}-{time.time_ns()}"
     print(f"  backup {target} -> {place}")
@@ -126,7 +163,7 @@ def retire(target, known_digest):
     if known_digest and digest(target) == known_digest:
         old = target.with_name(OLD + target.name)
         remove(old)
-        target.rename(old)      # fails as a whole when a file is open in another program, so nothing is half deleted
+        rename(target, old)     # fails as a whole when a file is open in another program, so nothing is half deleted
         try:
             remove(old)
         except OSError as e:
@@ -139,18 +176,18 @@ def retire(target, known_digest):
 # --- what this installer put in a folder
 
 def read_state(dest):
-    """{"items": {name: [tools]}, "digests": {name: text}, "profiles": [], "lock": bool, "private": [names]}
+    """{"items": {name: [tools]}, "digests": {name: text}, "profiles": [], "lock": bool, "private": [names], "protocols": bool}
 
     The file lies in the user's project and may come from someone else, so no name in it may lead outside the folder.
     """
-    empty = {"items": {}, "digests": {}, "profiles": [], "lock": False, "private": []}
+    empty = {"items": {}, "digests": {}, "profiles": [], "lock": False, "private": [], "protocols": False}
     marker = dest / MARKER
     if not marker.exists():
         return empty
     try:
         raw = json.loads(marker.read_text(encoding="utf-8"))
         items = {n: [t for t in tools if t in TOOLS] for n, tools in raw.get("items", {}).items()}
-        state = empty | {"digests": dict(raw.get("digests", {})), "lock": raw.get("lock") is True,
+        state = empty | {"digests": dict(raw.get("digests", {})), "lock": raw.get("lock") is True, "protocols": raw.get("protocols") is True,
                          "profiles": [p for p in raw.get("profiles", []) if isinstance(p, str)],
                          "private": [p for p in raw.get("private", []) if isinstance(p, str) and p in items]}
     except (ValueError, AttributeError, TypeError):
@@ -169,7 +206,7 @@ def write_state(dest, state):
         dest.mkdir(parents=True, exist_ok=True)
         fresh = marker.with_name(MARKER + ".new")
         fresh.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8", newline="\n")
-        os.replace(fresh, marker)           # never a half-written file
+        rename(fresh, marker)               # never a half-written file
     else:
         marker.unlink(missing_ok=True)
 
@@ -231,10 +268,23 @@ def put(name, src, dest, state, tools, args, edit=None, private=False):
         if exists(target):
             if digest(target) == fresh:       # up to date, or left over from an interrupted run
                 remove(new)
+            elif owned and state["digests"].get(name) == digest(target):
+                old = dest / (OLD + name)
+                remove(old)
+                rename(target, old)
+                try:
+                    rename(new, target)
+                except OSError:
+                    rename(old, target)       # the installed one comes back
+                    raise
+                try:
+                    remove(old)
+                except OSError as e:
+                    print(f"  could not delete {old}: {e}. The next run tries again")
             else:
                 retire(target, state["digests"].get(name)) if owned else backup(target)
         if exists(new):
-            new.rename(target)
+            rename(new, target)
         state["items"][name] = sorted(set(state["items"].get(name, [])) | set(tools))
         state["digests"][name] = fresh
         state["private"] = sorted(set(state["private"]) - {name} | ({name} if private else set()))
@@ -252,6 +302,9 @@ def tidy(dest, dry_run):
     """Remove what an interrupted run left behind."""
     for p in [*dest.glob(NEW + "*"), *dest.glob(OLD + "*")] if dest.is_dir() and not dry_run else []:
         try:
+            if p.name.startswith(OLD) and not exists(dest / p.name.removeprefix(OLD)):
+                rename(p, dest / p.name.removeprefix(OLD))         # stopped between the two renames
+                continue
             remove(p)
         except OSError as e:
             print(f"  could not delete {p}: {e}")
@@ -263,9 +316,9 @@ def edit_text(path, change):
     path.write_text(change(path.read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
 
 
-def skill_editor(name, profiles, locked):
+def skill_editor(name, profiles, locked, note="", unlock=False):
     applies = [p for p in profiles if name in p["skills"]]
-    if not applies and not locked:
+    if not applies and not note and not unlock:
         return None
 
     def edit(folder):
@@ -279,10 +332,13 @@ def skill_editor(name, profiles, locked):
                     shutil.copy2(ROOT / "profiles" / "files" / skill / rel, folder / rel)
             block = "\n".join(x for x in (p["override"].strip(), p.get("extra", {}).get(name, "").strip()) if x)
             edit_text(folder / "SKILL.md", lambda t: after_frontmatter(t, block + "\n"))
-        if locked:
-            edit_text(folder / "SKILL.md", lambda t: t.replace("---\n", "---\ndisable-model-invocation: true\n", 1))
-            (folder / "agents").mkdir(exist_ok=True)
-            (folder / "agents" / "openai.yaml").write_text("policy:\n  allow_implicit_invocation: false\n", encoding="utf-8", newline="\n")
+        if note:
+            edit_text(folder / "SKILL.md", lambda t: after_frontmatter(t, note + "\n"))
+        if unlock:              # manual skills come with a lock; their name and short description stay
+            for line in LOCK:
+                edit_text(folder / "SKILL.md", lambda t: t.replace(f"\n{line}\n", "\n", 1))
+            if (folder / "agents" / "openai.yaml").exists():
+                edit_text(folder / "agents" / "openai.yaml", lambda t: t.replace(POLICY, ""))
     return edit
 
 
@@ -301,9 +357,65 @@ def command_editor(name, profiles):
     return edit
 
 
+# --- protocols: binding rules, installed only with --protocols
+
+def protocol_folder(base):
+    return base / ".agents" / "protocols"
+
+
+def protocol_file(base, name):
+    """The file of an installed protocol. One that the user wrote may be called SKILL.md."""
+    return next((f for f in (protocol_folder(base) / name / n for n in ("PROTOCOL.md", "SKILL.md")) if f.is_file()), None)
+
+
+def protocol_note(base, dest, skill, dry_run):
+    links = []
+    for name in tomllib.loads((ROOT / "protocols" / "protocols.toml").read_text(encoding="utf-8"))["skills"].get(skill, []):
+        file = protocol_file(base, name) or (protocol_folder(base) / name / "PROTOCOL.md" if dry_run else None)
+        if file:
+            links.append(f"[{name}]({Path(os.path.relpath(file, dest / skill)).as_posix()})")
+    return f"> **Binding protocol:** read {' and '.join(links)} in full first and follow it. Where it differs from the text below, the protocol wins." if links else ""
+
+
+def install_protocols(base, tools, args):
+    """Copy the protocols that are missing. One that exists is a rule of the user and is never replaced, not even with --force."""
+    dest = protocol_folder(base)
+    print(f"protocols: {dest}")
+    tidy(dest, args.dry_run)
+    state, once = read_state(dest), argparse.Namespace(dry_run=args.dry_run, force=False, link=False)       # never a link: the user edits them
+    for src in sorted(p.parent for p in (ROOT / "protocols").glob("*/PROTOCOL.md")):
+        name = src.name
+        if exists(dest / name):
+            if digest(dest / name) != digest(src):
+                print(f"  KEEP   {dest / name} is yours and was not changed. Ours: {src}")
+            if name in state["items"]:
+                state["items"][name] = sorted(set(state["items"][name]) | set(tools))
+        else:
+            put(name, src, dest, state, tools, once)
+    if not args.dry_run:
+        write_state(dest, state) if state["items"] else None
+        blank = [p.name for p in sorted(dest.iterdir()) if (f := protocol_file(base, p.name)) and "<vault>" in f.read_text(encoding="utf-8", errors="ignore")]
+        if blank:
+            print(f"  FILL IN the placeholders of: {', '.join(blank)}. Do not publish them afterwards")
+
+
 def install_extras(tool, base, column, skills, profiles, args):
     """Commands whose skill is installed, and the reviewer agents that those commands start. An uninstall only removes."""
-    wanted_commands = {c: v for c, v in index()["commands"].items() if v["skill"] in skills}
+    commands = {c: v for c, v in index()["commands"].items() if v["skill"] in skills}
+    folder = base / TOOLS[tool][column]
+    present = skills | ({d.name for d in folder.iterdir() if (d / "SKILL.md").is_file()} if folder.is_dir() else set())     # your own count too
+    have = set()                                    # commands that are installed already: a new requirement never takes one away
+    for kind, *folders, _, new_suffix in EXTRAS.get(tool, []):
+        if kind == "commands" and folders[column]:
+            have = {n.removesuffix(new_suffix) for n in read_state(base / folders[column])["items"]}
+    wanted_commands = {}
+    for c, v in commands.items():
+        lacking = sorted(set(v.get("requires", [])) - present)
+        file = v["gemini"] if tool == "gemini" else c
+        if not lacking or file in have:
+            wanted_commands[c] = v
+        if lacking and not args.uninstall and EXTRAS.get(tool):
+            print(f"  NOTE   /{file} needs {', '.join(lacking)}, not installed here: {'it may not finish without them' if file in have else 'it was not installed'} (add with --skill)")
     for kind, *folders, suffix, new_suffix in EXTRAS.get(tool, []):
         if not folders[column]:
             continue
@@ -323,15 +435,157 @@ def install_extras(tool, base, column, skills, profiles, args):
             print(f"  {done} {kind} in {dest}")
 
 
-def agents_md(project, tools, dry_run):
+# --- guards: a check that runs before every tool call, installed only with --guards
+
+PYTHON = "python" if os.name == "nt" else "python3"
+GUARD = ".agents/guards/guard.py"
+CODEX_WINDOWS = ("python -c \"import runpy,subprocess,sys;r=subprocess.run(['git','rev-parse','--show-toplevel'],capture_output=True,text=True).stdout.strip();"
+                 f"sys.argv=['guard.py','codex'];import os;p=r+'/{GUARD}';os.path.exists(p) or sys.exit(2);runpy.run_path(p,run_name='__main__')\"")       # it may start in a subfolder. Exit code 2 blocks
+
+
+def guard_settings(tool):
+    """(settings file, what must be in it, why it is limited) for each app whose documentation describes such a hook."""
+    if tool == "claude":
+        run = {"type": "command", "command": PYTHON, "args": ["${CLAUDE_PROJECT_DIR}/" + GUARD, "claude"], "timeout": 30}
+        return ".claude/settings.json", {"hooks": {
+            "PreToolUse": [{"matcher": "Bash|PowerShell|Read|Grep|Edit|MultiEdit|Write|NotebookEdit", "hooks": [run | {"onFailure": "block"}]}],
+            "PostToolUse": [{"matcher": "Bash|PowerShell", "hooks": [run]}], "PostToolUseFailure": [{"matcher": "Bash|PowerShell", "hooks": [run]}]}}, ""
+    if tool == "copilot":
+        run = {"type": "command", "command": f"{PYTHON} {GUARD} copilot", "cwd": ".", "timeoutSec": 30}
+        return ".github/hooks/guards.json", {"version": 1, "hooks": {"preToolUse": [run]}}, "Copilot in Visual Studio does not document hooks, so nothing is guarded there"
+    if tool == "antigravity":
+        return ".agents/hooks.json", {"guards": {
+            "PreToolUse": [{"matcher": "run_command|read_file|write_file|edit_file", "hooks": [{"type": "command", "command": f"{PYTHON} guards/guard.py antigravity", "timeout": 30}]}]}}, "Antigravity continues if the guard cannot start"
+    if tool == "codex":
+        return ".codex/hooks.json", {"hooks": {"PreToolUse": [{"matcher": "Bash|apply_patch|Edit|Write", "hooks": [
+            {"type": "command", "command": f'{PYTHON} "$(git rev-parse --show-toplevel)/{GUARD}" codex', "commandWindows": CODEX_WINDOWS, "timeout": 30}]}]}}, "Codex cannot ask, so the guard refuses. Codex runs it only after you have trusted it"
+    return None
+
+
+def merge(have, add, script="guards/guard.py"):
+    """Add what is missing. Nothing of the user's is changed or removed, and an entry that runs `script` already stays as it is."""
+    for key, value in add.items():
+        if isinstance(value, (dict, list)) and have.get(key) is None:
+            have[key] = type(value)()
+        if isinstance(value, (dict, list)) and not isinstance(have[key], type(value)):
+            raise ValueError(f"{key} has an unexpected form")
+        if isinstance(value, dict):
+            merge(have[key], value, script)
+        elif isinstance(value, list):
+            for v in value:
+                mine = next((h for h in have[key] if script in json.dumps(h)), None)
+                if mine is None:
+                    have[key].append(v)
+                elif isinstance(mine, dict) and mine.get("matcher") != v.get("matcher"):
+                    guard = script == "guards/guard.py"
+                    print(f"  NOTE   {key} runs {'the guard' if guard else script} already, but for {mine.get('matcher')!r}. "
+                          + (f"For full protection change it to {v['matcher']!r}" if guard else f"Ours would use {v.get('matcher')!r}"))
+        else:
+            have.setdefault(key, value)
+    return have
+
+
+def change_settings(project, rel, wanted, script, what, dry_run, copy=".before-guards"):
+    """Merge `wanted` into a settings file of the project; a copy of the old file is kept the first time."""
+    file = project / rel
+    try:
+        old = json.loads(file.read_text(encoding="utf-8-sig")) if file.exists() else {}
+        if not isinstance(old, dict):
+            raise ValueError("it is not a JSON object")
+        new = merge(json.loads(json.dumps(old)), wanted, script)
+    except ValueError as e:
+        return problem(f"{rel} was not changed ({e}). Add this yourself:\n{json.dumps(wanted, indent=2)}")
+    if old.get("disableAllHooks"):
+        problem(f"{rel} contains disableAllHooks, so no hook can run. Remove it if you want {what}")
+    if new == old:
+        print(f"  OK     {rel} runs it already")
+        return
+    print(f"  {'WOULD CHANGE' if dry_run else 'CHANGE'} {rel}: {what}")
+    if not dry_run:
+        file.parent.mkdir(parents=True, exist_ok=True)
+        if file.exists() and not file.with_name(file.name + copy).exists():
+            shutil.copyfile(file, file.with_name(file.name + copy))
+        file.write_text(json.dumps(new, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+
+
+NOTE_SCRIPT = ".agents/start_note.py"
+
+
+def note_settings(tool):
+    """(settings file, what must be in it) for the apps whose documentation says that a session-start hook can add text."""
+    if tool == "claude":
+        run = {"type": "command", "command": PYTHON, "args": ["${CLAUDE_PROJECT_DIR}/" + NOTE_SCRIPT], "timeout": 10}
+        return ".claude/settings.json", {"hooks": {"SessionStart": [{"matcher": "startup|clear|compact", "hooks": [run]}]}}
+    if tool == "codex":
+        windows = f"python -c \"import runpy,subprocess;r=subprocess.run(['git','rev-parse','--show-toplevel'],capture_output=True,text=True).stdout.strip();runpy.run_path(r+'/{NOTE_SCRIPT}',run_name='__main__')\""
+        run = {"type": "command", "command": f'{PYTHON} "$(git rev-parse --show-toplevel)/{NOTE_SCRIPT}"', "commandWindows": windows, "timeout": 10}
+        return ".codex/hooks.json", {"hooks": {"SessionStart": [{"hooks": [run]}]}}
+    return None
+
+
+def install_note(project, tools, dry_run):
+    src, file = ROOT / "templates" / "start_note.py", project / NOTE_SCRIPT
+    print(f"start-up note: {file}")
+    supported = [t for t in tools if note_settings(t)]
+    for tool in (t for t in tools if t not in supported):
+        print(f"  NONE   {tool}: no documented session-start hook is set up for it, so it gets no note")
+    if not supported:
+        return
+    if file.exists() and file.read_bytes().replace(b"\r\n", b"\n") != src.read_bytes().replace(b"\r\n", b"\n"):
+        print(f"  KEEP   {file.name} is yours and was not changed, and it was not set to run. Ours: {src}")
+        return
+    if not file.exists():
+        print(f"  {'WOULD ADD' if dry_run else 'ADD'}  {file.name}")
+        if not dry_run:
+            file.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, file)
+    for tool in supported:
+        rel, wanted = note_settings(tool)
+        change_settings(project, rel, wanted, NOTE_SCRIPT, "add the note when a session starts", dry_run, ".before-start-note")
+        if tool == "codex":
+            print("         Codex runs it only after you have trusted it")
+
+
+def install_guards(project, tools, dry_run):
+    dest = project / ".agents" / "guards"
+    print(f"guards: {dest}")
+    for name in ("guard.py", "shell.py", "guards.toml", "pre-commit"):
+        src, file = ROOT / "guards" / name, dest / name
+        if file.exists() and file.read_bytes().replace(b"\r\n", b"\n") != src.read_bytes().replace(b"\r\n", b"\n"):
+            print(f"  KEEP   {name} exists and differs. Compare it with {src}")
+        elif not file.exists():
+            print(f"  {'WOULD ADD' if dry_run else 'ADD'}  {name}")
+            if not dry_run:
+                dest.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(src, file)
+                if name in ("guard.py", "pre-commit"):
+                    file.chmod(0o755)
+    for tool in tools:
+        found = guard_settings(tool)
+        if not found:
+            print(f"  NONE   {tool}: no confirmed way to run a guard, so nothing is guarded there")
+            continue
+        rel, wanted, limit = found
+        change_settings(project, rel, wanted, "guards/guard.py", "run the guard before a tool", dry_run)
+        if limit:
+            print(f"         {limit}")
+    print(f"  For Git, too:  git config core.hooksPath .agents/guards     (only if this project has no other Git hooks)\n  Restart the agent, then try: ask it to run \"git commit --allow-empty -m test\". It must ask you first.")
+
+
+def agents_md(project, tools, dry_run, protocols=False):
     """Create a starter AGENTS.md. An existing file belongs to the user and is never changed."""
     files = {"AGENTS.md": (ROOT / "templates" / "AGENTS.md").read_text(encoding="utf-8")}
+    rules = ROOT / "templates" / "protocol-rules.md"
+    if protocols:
+        files["AGENTS.md"] += "\n" + rules.read_text(encoding="utf-8")
     if {"claude", "all"} & set(tools):
         files["CLAUDE.md"] = "@AGENTS.md\n"
     for name, text in files.items():
         path = project / name
         if exists(path):
             print(f"  KEEP   {path} is yours and was not changed")
+            if name == "AGENTS.md" and protocols:
+                print(f"         The protocols refer to rules in it. Copy what you need from {rules}")
             if name == "CLAUDE.md" and path.is_file() and "@AGENTS.md" not in path.read_text(encoding="utf-8", errors="ignore"):
                 print("         It does not load AGENTS.md. Add the line @AGENTS.md to it if you want that.")
         else:
@@ -362,34 +616,46 @@ def check_installed(args):
             for n in changed:
                 print(f"  CHANGED {n}: edited after it was installed")
             problems += len(missing)
+        rules = read_state(protocol_folder(base))["items"]
+        lost = [n for n in rules if not protocol_file(base, n)]
+        if rules:
+            print(f"{scope}: {protocol_folder(base)}\n  {len(rules)} protocols" + (f"\n  MISSING {', '.join(lost)}: run the installer again" if lost else ""))
+        problems += len(lost)
     if not found:
         print(f"Nothing installed by this script was found in {args.project.resolve()} or your user folders. Name your project with --project.")
     return 1 if problems or not found else 0
 
 
-def install_skills(dest, tools, names, private, args):
+def install_skills(dest, tools, names, private, args, base):
     """Install into one skills folder. Returns (skills now there for these tools, profiles)."""
     tidy(dest, args.dry_run)
     state = read_state(dest)
     wanted = sorted(set(([] if args.no_profile else state["profiles"]) + args.profile))
     lock = args.lock_manual or (state["lock"] and not args.no_profile)
-    refresh = wanted != state["profiles"] or lock != state["lock"]
+    rules = not args.no_protocols and (args.protocols or state["protocols"])
+    refresh = wanted != state["profiles"] or lock != state["lock"] or rules != state["protocols"]
     profiles = [load_profile(p) for p in wanted]
     if args.lock_manual and not LOCKABLE & set(tools):
         print("  NOTE   --lock-manual has no effect here. Only Claude Code and Codex have such a lock")
+    if args.link and not args.lock_manual:
+        print("  NOTE   linked manual skills keep their lock: they start only when you name them")
     chosen = set(names)
     for p in profiles:
         for n in list(chosen):
             chosen.update(p.get("requires", {}).get(n, []))
+    chosen = set(complete(chosen))
     requested = {n: ROOT / "skills" / n for n in sorted(chosen)} | private
     if args.prune:
-        release(dest, state, tools, [n for n in state["items"] if n not in requested], args.dry_run)
+        kept = [n for n in state["private"] if n not in requested]
+        for name in kept:
+            print(f"  KEEP   {name} is private. Remove it with --uninstall --skill {name}")
+        release(dest, state, tools, [n for n in state["items"] if n not in requested and n not in kept], args.dry_run)
     todo = dict(requested)
     if refresh:                 # options apply to the whole folder, so refresh what is already there
         for name in state["items"]:
             if (ROOT / "skills" / name).is_dir() and name not in state["private"]:
                 todo.setdefault(name, ROOT / "skills" / name)
-    state["profiles"], state["lock"] = wanted, lock
+    state["profiles"], state["lock"], state["protocols"] = wanted, lock, rules
     count = 0
     for name, src in todo.items():
         claims = tools if name in requested else state["items"][name]
@@ -397,8 +663,9 @@ def install_skills(dest, tools, names, private, args):
             print(f"  KEEP   {name} is your private version. Pass --private to update it")
             continue
         everyone = set(claims) | set(state["items"].get(name, []))
-        locked = lock and bool(LOCKABLE & everyone) and name not in private and (src / ".manual-only").exists()
-        if put(name, src, dest, state, claims, args, None if name in private else skill_editor(name, profiles, locked), name in private):
+        manual = name not in private and (src / ".manual-only").exists()
+        locked = manual and (args.link or lock and bool(LOCKABLE & everyone))
+        if put(name, src, dest, state, claims, args, None if name in private else skill_editor(name, profiles, locked, protocol_note(base, dest, name, args.dry_run) if rules else "", manual and not locked), name in private):
             count += 1
     for name in sorted(state["items"]):
         if name not in state["private"] and not (ROOT / "skills" / name).is_dir():
@@ -406,6 +673,8 @@ def install_skills(dest, tools, names, private, args):
     if not args.dry_run and dest.exists():
         write_state(dest, state)
     print(f"  {count} {'would be ' if args.dry_run else ''}installed or updated, {len(state['items'])} managed in total" + (f", profile: {', '.join(wanted)}" if wanted else ""))
+    if also := suggested(set(requested), set(state["items"]) | set(requested)):
+        print(f"  Also useful and not installed: {', '.join(also)} (add with --skill)")
     return state, profiles
 
 
@@ -420,7 +689,7 @@ def main():
     ap.add_argument("--skill", action="append", default=[])
     ap.add_argument("--profile", action="append", default=[])
     ap.add_argument("--private", type=Path, help="folder of your own skill folders")
-    for flag in ("--lock-manual", "--link", "--force", "--dry-run", "--uninstall", "--list", "--prune", "--no-profile", "--agents-md", "--check"):
+    for flag in ("--lock-manual", "--link", "--force", "--dry-run", "--uninstall", "--list", "--prune", "--no-profile", "--agents-md", "--check", "--protocols", "--no-protocols", "--guards", "--start-note"):
         ap.add_argument(flag, action="store_true")
     args = ap.parse_args()
 
@@ -443,8 +712,14 @@ def main():
     if args.agents_md and args.scope == "user":
         ap.error("--agents-md works with --project, not with --scope user")
 
+    if args.guards and (args.scope == "user" or args.uninstall):
+        ap.error("--guards works with --project. To remove the guards, delete .agents/guards and their entries in the settings files")
+    if args.start_note and (args.scope == "user" or args.uninstall):
+        ap.error("--start-note works with --project. To remove it, delete .agents/start_note.py and its entry in the settings file")
     if args.uninstall and (args.private or args.profile):
         ap.error("--uninstall takes --skill or --pack. To remove a private skill, name it with --skill")
+    if args.protocols and (args.no_protocols or args.uninstall):
+        ap.error("--protocols installs them. To remove them, use --no-protocols")
     packs = [p for p in (args.pack or "").split(",") if p]
     private = {}
     if args.private:
@@ -471,7 +746,13 @@ def main():
     else:
         names = select(packs or ([] if args.skill else DEFAULT_PACKS.split(",")), args.skill)
         if args.agents_md:
-            agents_md(args.project, args.tool, args.dry_run)
+            agents_md(args.project, args.tool, args.dry_run, args.protocols)
+        if args.protocols or not args.no_protocols and any(read_state(dest)["protocols"] for dest in folders):
+            install_protocols(base, chosen_tools, args)
+        if args.guards:
+            install_guards(args.project, chosen_tools, args.dry_run)
+        if args.start_note:
+            install_note(args.project, chosen_tools, args.dry_run)
     for dest, tools in folders.items():
         print(f"{'+'.join(tools)}: {dest}")
         if args.uninstall:      # exactly what was named: never pull linked skills into a removal
@@ -480,11 +761,17 @@ def main():
             mine = [n for n, claims in state["items"].items() if set(claims) & set(tools) and (only is None or n in only)]
             release(dest, state, tools, mine, args.dry_run)
         else:
-            state, profiles = install_skills(dest, tools, names, private, args)
+            state, profiles = install_skills(dest, tools, names, private, args, base)
         sharing = [t for t in TOOLS if t not in tools and any(t in claims for claims in state["items"].values())
                    and any(f[1 + column] and (base / f[1 + column] / MARKER).exists() for f in EXTRAS.get(t, []))]
         for tool in tools + sharing:         # an option changed here also changes the commands of the tools that share the folder
             install_extras(tool, base, column, {n for n, claims in state["items"].items() if tool in claims}, profiles, args)
+    if args.no_protocols or args.uninstall and only is None:
+        if args.uninstall and (base / ".agents" / "guards").exists():
+            print("NOTE  The guards stay active. docs/setup/guards.md says how to remove them")
+        rules = protocol_folder(base)
+        state = read_state(rules)
+        release(rules, state, chosen_tools, [n for n, claims in state["items"].items() if set(claims) & set(chosen_tools)], args.dry_run)
     if failed:
         sys.exit("Some items could not be processed. See the ERROR lines above.")
 

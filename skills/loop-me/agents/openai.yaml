@@ -1,0 +1,5 @@
+interface:
+  display_name: "Loop me"
+  short_description: "You want to automate a repeated job and need its workflow written down"
+policy:
+  allow_implicit_invocation: false

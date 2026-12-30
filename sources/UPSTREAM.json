@@ -16,12 +16,5 @@
     "version": "7.1.0",
     "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
     "synced": "2026-12-28"
-  },
-  "watched": {
-    "flutter": {
-      "repo": "flutter/agent-plugins",
-      "commit": "4525385100af3536abbe04230bcf2fea265ae56d",
-      "synced": "2026-12-28"
-    }
   }
 }

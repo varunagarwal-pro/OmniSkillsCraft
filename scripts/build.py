@@ -10,12 +10,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "sources"
-LABEL = {"matt": "Matt Pocock", "addy": "Addy Osmani", "own": "Varun Agarwal", "superpowers": "SuperPowers",
-         "flutter": "the Dart and Flutter teams"}
+LABEL = {"matt": "Matt Pocock", "addy": "Addy Osmani", "own": "Varun Agarwal", "superpowers": "SuperPowers"}
 COLS = ["matt", "addy", "own", "superpowers"]
-REPO = {"matt": "mattpocock/skills", "addy": "addyosmani/agent-skills", "superpowers": "obra/superpowers",
-        "flutter": "flutter/agent-plugins"}
-LICENCE = {"matt": ["matt"], "addy": ["addy"], "superpowers": ["superpowers"], "own": ["../LICENSE"], "flutter": ["flutter", "dart"]}   # files in licenses/
+REPO = {"matt": "mattpocock/skills", "addy": "addyosmani/agent-skills", "superpowers": "obra/superpowers"}
+LICENCE = {"matt": ["matt"], "addy": ["addy"], "superpowers": ["superpowers"], "own": ["../LICENSE"]}   # files in licenses/
 SKIP = shutil.ignore_patterns("openai.yaml", "__pycache__", "*.pyc")
 TEXT = {".md", ".sh", ".py", ".js", ".cjs", ".mjs", ".toml", ".yaml", ".yml", ".json", ".txt", ".ts", ".html", ".dot"}
 OUTPUT = ["skills", "commands", "agents", "hooks", ".github/prompts", "README.md", "SKILLS_GUIDE.md", "docs/PROVENANCE.md", "docs/UPSTREAM_MAP.md",
@@ -25,6 +23,8 @@ STARTS = {"spec": "spec-driven-development", "plan": "writing-plans", "build": "
           "constraints": "constraint-driven-development", "code-simplify": "code-simplification"}
 GEMINI = {"plan": "planning"}   # Gemini CLI has its own /plan
 MANUAL = "Manual-only: use only when the user names this skill or clearly asks for exactly this job. "
+LOCK = ["disable-model-invocation: true", "triggers: [user]"]      # Claude Code, Kimi and Antigravity read the first, Devin the second
+POLICY = "policy:\n  allow_implicit_invocation: false\n"             # the same lock for Codex, in agents/openai.yaml
 CHECKLISTS = {"accessibility-checklist.md": "accessibility-engineering", "performance-checklist.md": "performance-optimization",
               "orchestration-patterns.md": "doubt-driven-development"}   # shared file: the skill that carries it
 
@@ -43,6 +43,8 @@ def read(p):
 def write(p, text):
     Path(p).parent.mkdir(parents=True, exist_ok=True)
     Path(p).write_text(text, encoding="utf-8", newline="\n")
+    if text.startswith("#!"):
+        Path(p).chmod(0o755)        # Windows has no such mark: check.py tells which files need it in Git
 
 
 def split_front(text):
@@ -184,6 +186,11 @@ def load_config():
             if name in listed:
                 raise BuildError(f"{name} is both a merged recipe and a single")
             cfg["skill"].append({"name": name, "pack": pack, "base": key})
+    for name, text in cfg["descriptions"].items():
+        mine = next((s for s in cfg["skill"] if s["name"] == name), None)
+        if not mine or "description" in mine:
+            raise BuildError(f"[descriptions] {name}: {'has a description in its recipe already' if mine else 'there is no such skill'}")
+        mine["description"] = text
     for s in cfg["skill"]:
         missing = [k for k in ("name", "pack", "base", *(["why"] if s.get("donors") else [])) if not s.get(k)]
         if missing:
@@ -193,6 +200,9 @@ def load_config():
         strangers = [a["from"] for a in s.get("add", []) if a["from"] not in s.get("donors", [])]
         if strangers:
             raise BuildError(f"recipe {s['name']} copies sections from {strangers[0]}, which is not in its donors")
+        silent = set(s.get("donors", [])) ^ {k for k, v in s.get("when", {}).items() if v.strip() and "|" not in v}
+        if silent:
+            raise BuildError(f"recipe {s['name']}: `when` must say for each donor, without a | sign, when to open its guide: {', '.join(sorted(silent))}")
     for key, o in cfg["origin"].items():
         if not isinstance(o, dict) or o.get("source") not in LICENCE or not o.get("text"):
             raise BuildError(f"[origin] {key} needs a source ({', '.join(LICENCE)}) and a text")
@@ -200,8 +210,22 @@ def load_config():
     if unknown:
         raise BuildError(f"command {unknown[0]} needs an entry in STARTS in scripts/build.py that names an existing skill")
     names = {s["name"] for s in cfg["skill"]}
+    for p in cfg.get("patch", []):
+        kind, known = ("command", set(cfg["commands"])) if "command" in p else ("skill", names)
+        missing = [k for k in (kind, *(["file"] if kind == "skill" else []), "old", "new") if not isinstance(p.get(k), str)]
+        if missing or p[kind] not in known:
+            raise BuildError(f"a [[patch]] {'has no ' + chr(34) + missing[0] + chr(34) if missing else 'names the ' + kind + ' ' + p[kind] + ', which does not exist'}")
+        if "only" in p and (p["only"] != "gemini" or kind != "command"):
+            raise BuildError(f"a [[patch]] of {p[kind]}: \"only\" can be \"gemini\", and only for a command")
     if names != set(cfg["guide"]):
         raise BuildError(f"recipes/guide.toml does not match the skills: {sorted(names ^ set(cfg['guide']))}")
+    needs = tomllib.loads(read(ROOT / "recipes" / "needs.toml"))
+    cfg["needs"], cfg["command_needs"] = needs.get("skills", {}), needs.get("commands", {})
+    for label, table, owners in (("skills", cfg["needs"], names), ("commands", cfg["command_needs"], set(cfg["commands"]))):
+        for owner, entry in table.items():
+            strangers = [n for k in ("requires", "suggests") for n in entry.get(k, []) if n not in names]
+            if owner not in owners or strangers or set(entry) - {"requires", "suggests"} or set(entry.get("requires", [])) & set(entry.get("suggests", [])):
+                raise BuildError(f"recipes/needs.toml [{label}] {owner}: unknown name, unknown key, or a skill in both lists{': ' + ', '.join(strangers) if strangers else ''}")
     order = list(cfg["packs"])
     cfg["skill"].sort(key=lambda s: (order.index(s["pack"]), s["name"]))
     return cfg
@@ -220,10 +244,6 @@ def credit(key, cfg):
     return f"{LABEL[o['source']]}, {o['text']}" if o else ""
 
 
-def adapted_from(name, cfg):
-    return sorted(k for k, v in cfg["watched"]["flutter"].items() if v == name)
-
-
 def notice(s, cfg):
     """Licences travel with each skill, because an installer may copy only one folder."""
     keys = [s["base"], *s.get("donors", []), *(x[0] for x in s.get("lift", []))]
@@ -231,10 +251,7 @@ def notice(s, cfg):
     for key in dict.fromkeys(keys):
         src, name = key.split("/")
         origin = credit(key, cfg)
-        if src == "flutter":
-            lines.append(f"- {LABEL[src]}: adapted and combined from {', '.join(f'`{x}`' for x in adapted_from(name, cfg))}")
-        else:
-            lines.append(f"- {LABEL[src]}: `{name}`" + (f", based on work by {origin}" if origin else ""))
+        lines.append(f"- {LABEL[src]}: `{name}`" + (f", based on work by {origin}" if origin else ""))
         files += LICENCE[src]
         if origin:
             files += LICENCE[cfg["origin"][key]["source"]]
@@ -252,7 +269,7 @@ def by_pack(cfg):
 
 
 def lower_first(text):
-    return text if text.split()[0] in ("TypeScript", "Dart", "Flutter", "Android") else text[0].lower() + text[1:]
+    return text if text.split()[0] in ("TypeScript", "Android") else text[0].lower() + text[1:]
 
 
 def catalogue(cfg):
@@ -260,6 +277,81 @@ def catalogue(cfg):
     for pack, _, skills in by_pack(cfg):
         out.append(f"**{pack}**\n\n" + "\n".join(f"- `{s['name']}`: {lower_first(cfg['guide'][s['name']]['use'])}{' (manual-only)' if is_manual(s) else ''}" for s in skills))
     return "\n\n".join(out)
+
+
+def start_with(body, s):
+    """Which part applies, and when to open which guide, comes first: an agent decides from the top of the file."""
+    if not s.get("rules") and not s.get("donors"):
+        return body
+    top = ["## Start here"]
+    if s.get("rules"):
+        top.append(s["rules"].strip())
+    if s.get("donors"):
+        rows = ["**Full guides.** Open one when its line applies, and read it before you go on:", "", "| When | Open |", "|---|---|"]
+        for donor in s["donors"]:
+            src, name = donor.split("/")
+            rows.append(f"| {s['when'][donor]} | [{name}, from {LABEL[src]}](references/merged/{donor.replace('/', '-')}/GUIDE.md) |")
+        top.append("\n".join(rows))
+    title = re.match(r"# .+\n+", body)
+    head, rest = (title[0].rstrip() + "\n\n", body[title.end():]) if title else ("", body)
+    return head + "\n\n".join(top) + ("\n\n" if rest.startswith("#") else "\n\n## The method\n\n") + rest
+
+
+def outside_fences(lines):
+    """(number, line) of every line that is not inside a code block."""
+    fence = None
+    for i, line in enumerate(lines):
+        m = re.match(r"^\s*(`{3,}|~{3,})", line)
+        if m:
+            if fence is None:
+                fence = m[1]
+            elif line.strip().startswith(fence):
+                fence = None
+        elif fence is None:
+            yield i, line
+
+
+def insert_before(text, heading, section, where):
+    lines = text.split("\n")
+    hits = [i for i, line in outside_fences(lines) if line.rstrip() == heading]
+    if len(hits) != 1:
+        raise BuildError(f"DRIFT: {where}: expected the heading '{heading}' once, found it {len(hits)} times")
+    lines[hits[0]:hits[0]] = [section, ""]
+    return "\n".join(lines)
+
+
+def titled(text, name):
+    """Every skill starts with a title; several upstream ones have none."""
+    if any(line.startswith("# ") for _, line in outside_fences(text.split("\n"))):
+        return text
+    return f"# {name.replace('-', ' ').capitalize()}\n\n{text}"
+
+
+def patched(text, p, where):
+    """A small edit of built text. It must match exactly once: otherwise it would change the wrong place, or only one of several."""
+    found = text.count(p["old"])
+    if found != 1:
+        raise BuildError(f"DRIFT: patch text in {where} was found {found} times, not once: {p['old'][:60]!r}")
+    return text.replace(p["old"], p["new"])
+
+
+def mentioned(text, names):
+    """The skills that a text sends the reader to. A hyphenated name counts wherever it stands; an ordinary word such as
+    `research` only in quotes or as a /command. Credit lines ("*From ...") name the source, not a skill to run."""
+    text = "\n".join(line for line in text.split("\n") if not line.startswith("*From "))
+    found = set()
+    for name in names:
+        word = re.escape(name)
+        quoted = rf"[`\"]/?{word}[`\"]|(?<![\w./}}<-])/{word}(?![\w/-]|\.\w)|\.\./{word}/"
+        plain = rf"|(?<![\w./-]){word}(?![\w-]|\.\w)" if "-" in name else ""
+        if re.search(quoted + plain, text):
+            found.add(name)
+    return found
+
+
+def skill_text(folder):
+    """What an agent reads as the skill itself: SKILL.md and the files beside it, not the guides it opens on demand."""
+    return "\n".join(read(p) for p in sorted(folder.rglob("*.md")) if "references" not in p.relative_to(folder).parts and p.name != "NOTICE.md")
 
 
 def build_skill(s, cfg, out):
@@ -272,7 +364,7 @@ def build_skill(s, cfg, out):
     desc = s.get("description", desc)
     if manual and not desc.startswith("Manual-only"):
         desc = MANUAL + desc
-    parts = [body.strip("\n")]
+    parts = [titled(start_with(body.strip("\n"), s), name)]
     for donor in s.get("donors", []):
         folder = f"references/merged/{donor.replace('/', '-')}"
         copy_tree(SRC / donor, dst / folder, cfg)
@@ -289,19 +381,20 @@ def build_skill(s, cfg, out):
         folder = f"references/merged/{donor.replace('/', '-')}"
         src_text = rename(read(SRC / donor / file), cfg)
         block = sections(src_text, heads, f"{donor}/{file}")
-        block = relink(block, folder, SRC / donor)
+        near = folder.removeprefix("references/") if "to" in add else folder       # a file under references/ is one level closer
+        block = re.sub(r"(?m)^(### )(?:Step \d+: |\d+\. )", r"\1", relink(block, near, SRC / donor))     # numbers of another guide's steps mislead here
         src, donor_name = donor.split("/")
-        parts.append(f"## {add['title']}\n\n*From {LABEL[src]}, `{donor_name}`, word for word.*\n\n{block}")
+        section = f"## {add['title']}\n\n*From {LABEL[src]}, `{donor_name}`{'' if src == 'own' else ', word for word'}.*\n\n{block}"
+        if "to" in add:               # the detail of one mode: read when that mode is used, not loaded with the skill
+            if not re.fullmatch(r"references/[a-z0-9-]+\.md", add["to"]):
+                raise BuildError(f"{name}: `to` must be a file under references/, not {add['to']}")
+            write(dst / add["to"], f"#{section}\n")
+        elif "before" in add:           # an order of reading matters: some things come before the first step, not after the last
+            parts[0] = insert_before(parts[0], add["before"], section, f"{name} (recipe `before`)")
+        else:
+            parts.append(section)
     if s.get("catalog"):
         parts.append(catalogue(cfg))
-    if s.get("rules"):
-        parts.append(f"## {'How the merged parts fit together' if s.get('donors') else 'Rules in this collection'}\n\n" + s["rules"].strip())
-    if s.get("donors"):
-        rows = []
-        for donor in s["donors"]:
-            src, dn = donor.split("/")
-            rows.append(f"- [{LABEL[src]}: {dn}](references/merged/{donor.replace('/', '-')}/GUIDE.md)")
-        parts.append("## Full source guides\n\nRead one when the text above points you to it or you need its detail.\n\n" + "\n".join(rows))
     for donor, file in s.get("lift", []):
         write(dst / Path(file).name, rename(read(SRC / donor / file), cfg))
         copy = dst / "references" / "merged" / donor.replace("/", "-") / file
@@ -316,15 +409,19 @@ def build_skill(s, cfg, out):
         if k not in ("name", "description", "disable-model-invocation"):
             head.append(f"{k}: {v[0]}".rstrip())
             head += v[1:]
+    if manual:         # a real lock for everyone who uses skills/ directly, such as plug-ins. install.py removes it, unless asked for it
+        head += LOCK
+        title = name.replace("-", " ").capitalize()
+        write(dst / "agents" / "openai.yaml", f"interface:\n  display_name: {json.dumps(title)}\n  short_description: {json.dumps(cfg['guide'][name]['use'])}\n" + POLICY)
     write(dst / "SKILL.md", "---\n" + "\n".join(head) + "\n---\n\n" + "\n\n".join(parts) + "\n")
     lift_shared(dst, cfg)
+    # A script written as an ES module needs to say so, or an older Node refuses it once the skill is installed on its own.
+    if any(re.search(r"(?m)^import .+ from ", read(p)) for p in dst.glob("*.js")) and not (dst / "package.json").exists():
+        write(dst / "package.json", '{\n  "type": "module"\n}\n')
     for p in cfg.get("patch", []):
-        if p["skill"] == name:
-            text = read(dst / p["file"])
-            if p["old"] not in text:
-                raise BuildError(f"DRIFT: patch text no longer exists in {p['file']}")
-            write(dst / p["file"], text.replace(p["old"], p["new"], 1))
-    if manual:   # recorded so the installer can apply a hard lock on request
+        if p.get("skill") == name:
+            write(dst / p["file"], patched(read(dst / p["file"]), p, p["file"]))
+    if manual:   # recorded for the installer, which applies the lock only on request
         write(dst / ".manual-only", "")
     write(dst / "NOTICE.md", notice(s, cfg))
     return desc
@@ -355,17 +452,10 @@ def table_row(n, s, cfg):
 def master_table(cfg):
     out, n = [], 0
     for pack, about, skills in by_pack(cfg):
-        flutter = all(s["base"].startswith("flutter/") for s in skills)
-        if flutter:
-            out += [f"### {pack}: {about}", "", "| No. | Skill | Use it when | Adapted from the Dart and Flutter teams' skills |", "|---|---|---|---|"]
-        else:
-            out += [f"### {pack}: {about}", "", "| No. | Skill | Use it when | Matt Pocock | Addy Osmani | Varun Agarwal | SuperPowers |", "|---|---|---|---|---|---|---|"]
+        out += [f"### {pack}: {about}", "", "| No. | Skill | Use it when | Matt Pocock | Addy Osmani | Varun Agarwal | SuperPowers |", "|---|---|---|---|---|---|---|"]
         for s in skills:
             n += 1
-            if flutter:
-                out.append(f"| {n} | [`{s['name']}`](skills/{s['name']}/SKILL.md) | {cfg['guide'][s['name']]['use']} | {', '.join(f'`{x}`' for x in adapted_from(s['name'], cfg))} |")
-            else:
-                out.append(table_row(n, s, cfg))
+            out.append(table_row(n, s, cfg))
         out.append("")
     return "\n".join(out).rstrip()
 
@@ -391,9 +481,10 @@ def write_guide(cfg, out_root):
             src, name = key.split("/")
             if name not in numbers and src != "own":
                 old.setdefault(name, []).append((LABEL[src], s["name"]))
-    for name, ours in cfg["watched"]["flutter"].items():
-        if ours:
-            old.setdefault(name, []).append((LABEL["flutter"], ours))
+    for key in cfg["excluded"]:
+        src, name = key.split("/")
+        if name in cfg["rename"]:
+            old.setdefault(name, []).append((LABEL[src], cfg["rename"][name]))
     names = ["| If you know it as | From | It is now part of |", "|---|---|---|"]
     names += [f"| `{k}` | {a} | `{b}` |" for k in sorted(old) for a, b in old[k]]
     text = read(ROOT / "docs" / "SKILLS_GUIDE.template.md")
@@ -418,7 +509,7 @@ def write_map(cfg, out_root):
                 roles.setdefault(donor, []).append((n, "📎 Guide", "Full text kept beside the skill", f"Copied again. Move a part into {n} only if it beats the baseline"))
         for donor, file in s.get("lift", []):
             roles.setdefault(donor, []).append((n, "📄 File", f"`{file}`", "Copied again. Check that the skill still refers to it correctly"))
-    for p in cfg.get("patch", []):
+    for p in (p for p in cfg.get("patch", []) if "skill" in p):
         base = next(s["base"] for s in cfg["skill"] if s["name"] == p["skill"])
         roles[base].append((f"`{p['skill']}`", "🩹 Edit", f"One small edit in `{p['file']}`", "If the build reports drift, see whether the edit is still needed"))
     out = ["# Upstream map", "", "<!-- generated by scripts/build.py from recipes/skills.toml: do not edit -->", "",
@@ -429,9 +520,8 @@ def write_map(cfg, out_root):
            "| 📎 Guide | The full skill is kept in `references/merged/` and our text points to it |",
            "| 📄 File | A single file is copied next to our `SKILL.md` |",
            "| 🩹 Edit | We change a line of the upstream text |",
-           "| ✋ By hand | Our skill was rewritten. Changes are read and ported by a person or agent |",
            "| ⛔ Not used | Left out on purpose |", ""]
-    for src in ("addy", "matt", "superpowers"):
+    for src in REPO:
         r = record[src]
         names = sorted(p.parent.name for p in (SRC / src).glob("*/SKILL.md"))
         out += [f"## {LABEL[src]}: {REPO[src]}", "",
@@ -447,22 +537,27 @@ def write_map(cfg, out_root):
     out += ["### Shared files from Addy Osmani", "", "| Upstream folder | Goes into |", "|---|---|",
             "| `references/*.md` | The `references/` folder of every skill that mentions the file |",
             "| `agents/*.md` | `agents/`, and `references/persona-*.md` in every skill that mentions the file |",
-            f"| `.claude/commands/*.md` | `commands/` and `.github/prompts/`: {', '.join('`/' + c + '`' for c in cfg['commands'])} |",
-            "| `hooks/*` | `hooks/`, except `session-start*.sh`: it would load the whole router skill into every session |", ""]
-    for src, items in cfg["watched"].items():
-        r = record["watched"][src]
-        out += [f"## Ported by hand: {REPO[src]}", "", f"Last compared with commit `{r['commit']}` on {r['synced']}." + (f" {r['note']}" if r.get("note") else ""), "",
-                "| Upstream skill | Goes into | Part it plays | When it changes |", "|---|---|---|---|"]
-        for name, ours in sorted(items.items()):
-            if ours:
-                out.append(f"| `{name}` | `{ours}` | ✋ By hand | Compare the change with `sources/{src}/{ours}` and port what is better |")
-            else:
-                out.append(f"| `{name}` | — | ⛔ Not used | Consider it if a Dart skill here needs the topic |")
-        out.append("")
+            f"| `.claude/commands/*.md` | `commands/` and `.github/prompts/`: {', '.join('`/' + c + '`' for c in cfg['commands'])}. Edited by a `[[patch]]`: "
+            + (", ".join("`/" + c + "`" for c in sorted({p["command"] for p in cfg.get("patch", []) if "command" in p})) or "none") + " |",
+            "| `hooks/*` | `hooks/`, except `session-start*.sh`: it would load the whole router skill into every session |",
+            "| `evals/cases/*` and `evals/fixtures/*` | Not installed. `scripts/evals.py` runs the negative routing requests; the behaviour cases are kept for runs with a model |", ""]
     out += ["## The same map, by our skill", "", "| Our skill | Baseline | Also merged in |", "|---|---|---|"]
     for s in sorted(cfg["skill"], key=lambda s: s["name"]):
         out.append(f"| `{s['name']}` | `{s['base']}` | {', '.join([f'`{d}`' for d in s.get('donors', [])] + [f'`{d}` (`{f}`)' for d, f in s.get('lift', []) if d not in s.get('donors', [])]) or '—'} |")
     write(out_root / "docs" / "UPSTREAM_MAP.md", "\n".join(out) + "\n")
+
+
+def persona_fallback(command, body, root, cfg):
+    """Not every app installs reviewer personas. The command's own skill carries them, so that the command still works."""
+    source = SRC / "addy" / "_agents"
+    used = [f.stem for f in sorted(source.glob("*.md")) if f.name != "README.md" and f"`{f.stem}`" in body]
+    if not used:
+        return ""
+    skill = STARTS[command]
+    for p in used:
+        write(root / "skills" / skill / "references" / f"persona-{p}.md", name_skill(rename(read(source / f"{p}.md"), cfg)))
+    return (f"\n\n**No reviewer of that name in this app?** Read {', '.join(f'`persona-{p}.md`' for p in used)} in the `references` folder of the "
+            f"`{skill}` skill, do each review yourself in that role, one after the other, and say in your report that these reviews were not independent.")
 
 
 def write_commands(cfg, root):
@@ -473,9 +568,16 @@ def write_commands(cfg, root):
         keys, body = split_front(read(source))
         desc = scalar(keys.get("description", [name]))
         body = name_skill(rename(body, cfg)).strip()
+        mine = [p for p in cfg.get("patch", []) if p.get("command") == name]
+        for p in (p for p in mine if "only" not in p):
+            body = patched(body, p, f"command {name}")
+        body += persona_fallback(name, body, root, cfg)
+        gemini = body
+        for p in (p for p in mine if p.get("only") == "gemini"):
+            gemini = patched(gemini, p, f"command {name} for Gemini")
         md = f"---\ndescription: {json.dumps(desc)}\n---\n\n{body}\n"
         write(root / "commands" / f"{name}.md", md.replace("\n---\n", "\ndisable-model-invocation: true\n---\n", 1))   # Claude Code: only the user starts it
-        write(root / "commands" / f"{GEMINI.get(name, name)}.toml", f"description = {json.dumps(desc)}\nprompt = {json.dumps(body)}\n")  # Gemini CLI
+        write(root / "commands" / f"{GEMINI.get(name, name)}.toml", f"description = {json.dumps(desc)}\nprompt = {json.dumps(gemini)}\n")  # Gemini CLI
         write(root / ".github" / "prompts" / f"{name}.prompt.md", md)     # GitHub Copilot
     copy_tree(SRC / "addy" / "_hooks", root / "hooks", cfg)
     for name in ("session-start.sh", "session-start-test.sh"):      # puts the whole router into every session; agents route by themselves
@@ -521,18 +623,20 @@ def swap_in(pairs):
             print(f"note: delete {beside(place, '.swap-old')} by hand: {e}")
 
 
-def write_plugins(root, names):
+def write_plugins(root, names, commands=()):
     """Plugin files for more agents, all from plugin.json, so that name, text and version always agree."""
     p = json.loads(read(ROOT / "plugin.json"))
     save = lambda rel, data: write(root / rel, json.dumps(data, indent=2, ensure_ascii=False) + "\n")
     base = {k: p[k] for k in ("name", "version", "description", "author", "homepage", "repository", "license", "keywords")}
     save(".antigravity-plugin/plugin.json", base | {"displayName": "OmniSkillsCraft", "category": "Developer Tools"})
     save(".devin-plugin/plugin.json", base)
-    save(".kimi-plugin/plugin.json", {k: v for k, v in base.items() if k != "repository"} | {"skills": "./skills/", "interface": {
+    save(".kimi-plugin/plugin.json", {k: v for k, v in base.items() if k != "repository"} | {"skills": "./skills/", "commands": "./commands/", "interface": {
         "displayName": "OmniSkillsCraft", "shortDescription": "One skill for each engineering job", "developerName": p["author"]["name"], "websiteURL": p["homepage"]}})
     save(".muse-plugin/plugin.json", {"schemaVersion": 1, "name": p["name"], "displayName": "OmniSkillsCraft", "version": p["version"], "description": p["description"],
          "compat": {"source": "native", "manifestDir": ".muse-plugin"},
-         "capabilities": {"skills": [{"id": n, "path": f"skills/{n}/SKILL.md"} for n in sorted(names)], "commands": [], "hooks": [], "mcpServers": [], "reminders": []}})
+         "capabilities": {"skills": [{"id": n, "path": f"skills/{n}/SKILL.md"} for n in sorted(names)],
+                          "commands": [{"id": GEMINI.get(c, c), "path": f"commands/{c}.md"} for c in commands],      # Muse Code, like Gemini CLI, has a /plan of its own
+                          "hooks": [], "mcpServers": [], "reminders": []}})
     save(".muse-plugin/marketplace.json", {"name": p["name"], "description": p["description"], "owner": p["author"], "plugins": [
         {"name": p["name"], "description": p["description"], "version": p["version"], "source": "./", "author": p["author"]}]})
     write(root / ".hermes-plugin/plugin.yaml", f"# generated by scripts/build.py from plugin.json\nname: {p['name']}\nversion: {p['version']}\ndescription: {json.dumps(p['description'])}\nauthor: {p['author']['name']}\n")
@@ -560,14 +664,18 @@ def generate(out_root):
             build_skill(s, cfg, out_root / "skills")
         except (BuildError, FileNotFoundError) as e:
             raise BuildError(f"{s['name']}: {e}") from e
-        index.append({"name": s["name"], "pack": s["pack"], "base": s["base"], "donors": s.get("donors", [])})
+        needs = cfg["needs"].get(s["name"], {})
+        index.append({"name": s["name"], "pack": s["pack"], "base": s["base"], "donors": s.get("donors", []),
+                      "requires": needs.get("requires", []), "suggests": needs.get("suggests", [])})
     write_commands(cfg, out_root)
-    write_plugins(out_root, [s["name"] for s in cfg["skill"]])
     personas = sorted(p.stem for p in (out_root / "agents").glob("*.md"))
     commands = {}
     for c in cfg["commands"]:
         text = read(out_root / "commands" / f"{c}.md")
-        commands[c] = {"skill": STARTS[c], "gemini": GEMINI.get(c, c), "agents": [p for p in personas if f"`{p}`" in text]}
+        needs = cfg["command_needs"].get(c, {})
+        commands[c] = {"skill": STARTS[c], "gemini": GEMINI.get(c, c), "agents": [p for p in personas if f"`{p}`" in text],
+                       "requires": sorted({STARTS[c], *needs.get("requires", [])}), "suggests": needs.get("suggests", [])}
+    write_plugins(out_root, [s["name"] for s in cfg["skill"]], cfg["commands"])
     write(out_root / "skills" / "index.json", json.dumps({"packs": cfg["packs"], "commands": commands, "skills": index}, indent=2) + "\n")
 
     merged = [(n, s) for n, s in enumerate(cfg["skill"], 1) if s.get("donors")]
@@ -593,8 +701,7 @@ def generate(out_root):
           "every upstream skill is listed in [UPSTREAM_MAP.md](UPSTREAM_MAP.md).\n\n"
           "## Why each merged skill has its baseline\n\nThese choices come from reading the skills. They were not benchmarked against each other.\n\n"
           + "\n".join(why) + "\n## Varun Agarwal's skills that build on other work\n\n"
-          "The other skills in `sources/own` are original. These credit someone else as well:\n\n" + origins
-          + "\n\n## Dart and Flutter skills\n\nThe skills in `sources/flutter` were adapted from those of the Dart and Flutter teams, which are credited for them. [UPSTREAM_MAP.md](UPSTREAM_MAP.md) lists the originals.\n"
+          "The other skills in `sources/own` are original. These credit someone else as well:\n\n" + origins + "\n"
           + f"\n## Source skills left out\n\n{dropped}\n")
     write_guide(cfg, out_root)
     write_map(cfg, out_root)

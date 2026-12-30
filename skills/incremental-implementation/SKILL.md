@@ -5,6 +5,11 @@ description: "Delivers changes incrementally in thin, verifiable slices. Use whe
 
 # Incremental Implementation
 
+## Start here
+
+- Inside each slice, `test-driven-development` sets the order: failing test, code, full check. The cycle below describes the slice. It is not permission to write the test afterwards.
+- Commit only if the user or the project allows it.
+
 ## Overview
 
 Build in thin vertical slices — implement one piece, test it, verify it, then expand. Avoid implementing an entire feature in one pass. Each increment should leave the system in a working, testable state. This is the execution discipline that makes large features manageable.
@@ -247,8 +252,3 @@ After completing all increments for a task:
 ## See Also
 
 Per-increment verification is the local check. Before declaring a task done, apply the project-wide Definition of Done as the final gate, the standing bar every increment clears regardless of the task. See `references/shared/definition-of-done.md`.
-
-## Rules in this collection
-
-- Inside each slice, `test-driven-development` sets the order: failing test, code, full check. The cycle above describes the slice. It is not permission to write the test afterwards.
-- Commit only if the user or the project allows it.

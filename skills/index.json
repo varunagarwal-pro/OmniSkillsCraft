@@ -6,7 +6,6 @@
     "ops": "CI/CD, shipping, observability, migration",
     "knowledge": "Docs, context, research, handoff, skill writing",
     "extras": "Planning on issue trackers, prototypes, learning and writing helpers",
-    "dart-flutter": "Dart and Flutter engineering",
     "android": "Android, Android TV and Fire TV",
     "infra": "Servers, deployment, DNS, edge, repository governance"
   },
@@ -14,27 +13,60 @@
     "spec": {
       "skill": "spec-driven-development",
       "gemini": "spec",
-      "agents": []
+      "agents": [],
+      "requires": [
+        "spec-driven-development"
+      ],
+      "suggests": []
     },
     "plan": {
       "skill": "writing-plans",
       "gemini": "planning",
-      "agents": []
+      "agents": [],
+      "requires": [
+        "writing-plans"
+      ],
+      "suggests": []
     },
     "build": {
       "skill": "incremental-implementation",
       "gemini": "build",
-      "agents": []
+      "agents": [],
+      "requires": [
+        "diagnosing-bugs",
+        "executing-plans",
+        "incremental-implementation",
+        "test-driven-development",
+        "writing-plans"
+      ],
+      "suggests": [
+        "doubt-driven-development",
+        "spec-driven-development",
+        "subagent-driven-development"
+      ]
     },
     "test": {
       "skill": "test-driven-development",
       "gemini": "test",
-      "agents": []
+      "agents": [],
+      "requires": [
+        "test-driven-development"
+      ],
+      "suggests": [
+        "browser-testing-with-devtools"
+      ]
     },
     "review": {
       "skill": "code-review-and-quality",
       "gemini": "review",
-      "agents": []
+      "agents": [],
+      "requires": [
+        "code-review-and-quality"
+      ],
+      "suggests": [
+        "performance-optimization",
+        "security-and-hardening"
+      ]
     },
     "ship": {
       "skill": "shipping-and-launch",
@@ -43,6 +75,12 @@
         "code-reviewer",
         "security-auditor",
         "test-engineer"
+      ],
+      "requires": [
+        "shipping-and-launch"
+      ],
+      "suggests": [
+        "doubt-driven-development"
       ]
     },
     "a11y": {
@@ -50,24 +88,41 @@
       "gemini": "a11y",
       "agents": [
         "accessibility-auditor"
-      ]
+      ],
+      "requires": [
+        "accessibility-engineering"
+      ],
+      "suggests": []
     },
     "webperf": {
       "skill": "performance-optimization",
       "gemini": "webperf",
       "agents": [
         "web-performance-auditor"
-      ]
+      ],
+      "requires": [
+        "performance-optimization"
+      ],
+      "suggests": []
     },
     "constraints": {
       "skill": "constraint-driven-development",
       "gemini": "constraints",
-      "agents": []
+      "agents": [],
+      "requires": [
+        "constraint-driven-development"
+      ],
+      "suggests": []
     },
     "code-simplify": {
       "skill": "code-simplification",
       "gemini": "code-simplify",
-      "agents": []
+      "agents": [],
+      "requires": [
+        "code-review-and-quality",
+        "code-simplification"
+      ],
+      "suggests": []
     }
   },
   "skills": [
@@ -77,6 +132,13 @@
       "base": "superpowers/brainstorming",
       "donors": [
         "addy/idea-refine"
+      ],
+      "requires": [
+        "writing-plans"
+      ],
+      "suggests": [
+        "grilling",
+        "spec-driven-development"
       ]
     },
     {
@@ -87,6 +149,16 @@
         "matt/code-review",
         "superpowers/requesting-code-review",
         "own/review-governance"
+      ],
+      "requires": [
+        "receiving-code-review"
+      ],
+      "suggests": [
+        "constraint-driven-development",
+        "executing-plans",
+        "performance-optimization",
+        "security-and-hardening",
+        "subagent-driven-development"
       ]
     },
     {
@@ -96,19 +168,35 @@
       "donors": [
         "superpowers/systematic-debugging",
         "addy/debugging-and-error-recovery"
+      ],
+      "requires": [],
+      "suggests": [
+        "performance-optimization",
+        "test-driven-development"
       ]
     },
     {
       "name": "dispatching-parallel-agents",
       "pack": "core",
       "base": "superpowers/dispatching-parallel-agents",
-      "donors": []
+      "donors": [],
+      "requires": [
+        "using-agent-skills"
+      ],
+      "suggests": []
     },
     {
       "name": "doubt-driven-development",
       "pack": "core",
       "base": "addy/doubt-driven-development",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": [
+        "code-review-and-quality",
+        "diagnosing-bugs",
+        "source-driven-development",
+        "test-driven-development"
+      ]
     },
     {
       "name": "executing-plans",
@@ -116,13 +204,31 @@
       "base": "superpowers/executing-plans",
       "donors": [
         "matt/implement"
+      ],
+      "requires": [
+        "code-review-and-quality",
+        "finishing-a-development-branch",
+        "incremental-implementation",
+        "subagent-driven-development",
+        "test-driven-development",
+        "using-agent-skills",
+        "using-git-worktrees",
+        "verification-before-completion",
+        "writing-plans"
+      ],
+      "suggests": [
+        "diagnosing-bugs"
       ]
     },
     {
       "name": "finishing-a-development-branch",
       "pack": "core",
       "base": "superpowers/finishing-a-development-branch",
-      "donors": []
+      "donors": [],
+      "requires": [
+        "using-agent-skills"
+      ],
+      "suggests": []
     },
     {
       "name": "git-workflow-and-versioning",
@@ -130,6 +236,16 @@
       "base": "addy/git-workflow-and-versioning",
       "donors": [
         "matt/git-guardrails-claude-code"
+      ],
+      "requires": [],
+      "suggests": [
+        "api-and-interface-design",
+        "code-review-and-quality",
+        "deprecation-and-migration",
+        "finishing-a-development-branch",
+        "pr",
+        "shipping-and-launch",
+        "using-git-worktrees"
       ]
     },
     {
@@ -137,34 +253,52 @@
       "pack": "core",
       "base": "matt/grilling",
       "donors": [
-        "addy/interview-me",
-        "matt/grill-me",
-        "matt/grill-with-docs"
+        "addy/interview-me"
+      ],
+      "requires": [
+        "domain-modeling"
+      ],
+      "suggests": [
+        "spec-driven-development"
       ]
     },
     {
       "name": "incremental-implementation",
       "pack": "core",
       "base": "addy/incremental-implementation",
-      "donors": []
+      "donors": [],
+      "requires": [
+        "test-driven-development"
+      ],
+      "suggests": [
+        "git-workflow-and-versioning"
+      ]
     },
     {
       "name": "pr",
       "pack": "core",
       "base": "matt/pr",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": []
     },
     {
       "name": "receiving-code-review",
       "pack": "core",
       "base": "superpowers/receiving-code-review",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": []
     },
     {
       "name": "source-driven-development",
       "pack": "core",
       "base": "addy/source-driven-development",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": [
+        "security-and-hardening"
+      ]
     },
     {
       "name": "spec-driven-development",
@@ -172,6 +306,15 @@
       "base": "addy/spec-driven-development",
       "donors": [
         "matt/to-spec"
+      ],
+      "requires": [
+        "incremental-implementation",
+        "test-driven-development",
+        "writing-plans"
+      ],
+      "suggests": [
+        "api-and-interface-design",
+        "context-engineering"
       ]
     },
     {
@@ -180,6 +323,17 @@
       "base": "superpowers/subagent-driven-development",
       "donors": [
         "matt/implement-spec"
+      ],
+      "requires": [
+        "code-review-and-quality",
+        "finishing-a-development-branch",
+        "test-driven-development",
+        "using-agent-skills",
+        "using-git-worktrees"
+      ],
+      "suggests": [
+        "doubt-driven-development",
+        "executing-plans"
       ]
     },
     {
@@ -189,6 +343,12 @@
       "donors": [
         "matt/tdd",
         "addy/test-driven-development"
+      ],
+      "requires": [],
+      "suggests": [
+        "codebase-design",
+        "diagnosing-bugs",
+        "writing-skills"
       ]
     },
     {
@@ -198,13 +358,17 @@
       "donors": [
         "superpowers/using-superpowers",
         "matt/ask-matt"
-      ]
+      ],
+      "requires": [],
+      "suggests": []
     },
     {
       "name": "using-git-worktrees",
       "pack": "core",
       "base": "superpowers/using-git-worktrees",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": []
     },
     {
       "name": "verification-before-completion",
@@ -212,6 +376,10 @@
       "base": "superpowers/verification-before-completion",
       "donors": [
         "own/evidence-rules"
+      ],
+      "requires": [],
+      "suggests": [
+        "constraint-driven-development"
       ]
     },
     {
@@ -221,25 +389,42 @@
       "donors": [
         "addy/planning-and-task-breakdown",
         "matt/to-tickets"
+      ],
+      "requires": [
+        "executing-plans",
+        "subagent-driven-development"
+      ],
+      "suggests": [
+        "spec-driven-development",
+        "to-tickets",
+        "using-git-worktrees"
       ]
     },
     {
       "name": "accessibility-engineering",
       "pack": "quality",
       "base": "addy/accessibility-engineering",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": [
+        "frontend-ui-engineering"
+      ]
     },
     {
       "name": "code-simplification",
       "pack": "quality",
       "base": "addy/code-simplification",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": []
     },
     {
       "name": "codebase-design",
       "pack": "quality",
       "base": "matt/codebase-design",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": []
     },
     {
       "name": "constraint-driven-development",
@@ -247,19 +432,39 @@
       "base": "addy/constraint-driven-development",
       "donors": [
         "own/setup-pre-commit"
+      ],
+      "requires": [
+        "grilling"
+      ],
+      "suggests": [
+        "ci-cd-and-automation",
+        "code-review-and-quality",
+        "performance-optimization",
+        "security-and-hardening",
+        "test-driven-development"
       ]
     },
     {
       "name": "improve-codebase-architecture",
       "pack": "quality",
       "base": "matt/improve-codebase-architecture",
-      "donors": []
+      "donors": [],
+      "requires": [
+        "codebase-design",
+        "domain-modeling",
+        "grilling"
+      ],
+      "suggests": []
     },
     {
       "name": "performance-optimization",
       "pack": "quality",
       "base": "addy/performance-optimization",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": [
+        "diagnosing-bugs"
+      ]
     },
     {
       "name": "security-and-hardening",
@@ -267,73 +472,117 @@
       "base": "addy/security-and-hardening",
       "donors": [
         "own/credential-and-edge-guardrails"
+      ],
+      "requires": [],
+      "suggests": [
+        "diagnosing-bugs",
+        "observability-and-instrumentation"
       ]
     },
     {
       "name": "api-and-interface-design",
       "pack": "web",
       "base": "addy/api-and-interface-design",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": [
+        "deprecation-and-migration"
+      ]
     },
     {
       "name": "browser-testing-with-devtools",
       "pack": "web",
       "base": "addy/browser-testing-with-devtools",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": []
     },
     {
       "name": "frontend-ui-engineering",
       "pack": "web",
       "base": "addy/frontend-ui-engineering",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": []
     },
     {
       "name": "migrate-to-shoehorn",
       "pack": "web",
       "base": "matt/migrate-to-shoehorn",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": []
     },
     {
       "name": "react-doctor",
       "pack": "web",
       "base": "own/react-doctor",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": []
     },
     {
       "name": "setup-ts-deep-modules",
       "pack": "web",
       "base": "matt/setup-ts-deep-modules",
-      "donors": []
+      "donors": [],
+      "requires": [
+        "codebase-design"
+      ],
+      "suggests": []
     },
     {
       "name": "ci-cd-and-automation",
       "pack": "ops",
       "base": "addy/ci-cd-and-automation",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": [
+        "diagnosing-bugs"
+      ]
     },
     {
       "name": "deprecation-and-migration",
       "pack": "ops",
       "base": "addy/deprecation-and-migration",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": [
+        "incremental-implementation"
+      ]
     },
     {
       "name": "fork-maintenance",
       "pack": "ops",
       "base": "own/fork-maintenance",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": []
     },
     {
       "name": "observability-and-instrumentation",
       "pack": "ops",
       "base": "addy/observability-and-instrumentation",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": [
+        "diagnosing-bugs",
+        "performance-optimization",
+        "security-and-hardening",
+        "shipping-and-launch"
+      ]
     },
     {
       "name": "shipping-and-launch",
       "pack": "ops",
       "base": "addy/shipping-and-launch",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": [
+        "android-release-engineering",
+        "observability-and-instrumentation",
+        "service-deployment"
+      ]
     },
     {
       "name": "context-engineering",
@@ -341,6 +590,20 @@
       "base": "addy/context-engineering",
       "donors": [
         "own/chunked-file-reading"
+      ],
+      "requires": [
+        "using-agent-skills"
+      ],
+      "suggests": []
+    },
+    {
+      "name": "diagnosing-sessions",
+      "pack": "knowledge",
+      "base": "superpowers/diagnosing-superpowers",
+      "donors": [],
+      "requires": [],
+      "suggests": [
+        "retro"
       ]
     },
     {
@@ -351,13 +614,21 @@
         "own/surgical-doc-editing",
         "own/markdown-house-style",
         "matt/domain-modeling"
+      ],
+      "requires": [],
+      "suggests": [
+        "domain-modeling"
       ]
     },
     {
       "name": "domain-modeling",
       "pack": "knowledge",
       "base": "matt/domain-modeling",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": [
+        "documentation-and-adrs"
+      ]
     },
     {
       "name": "handoff",
@@ -365,27 +636,38 @@
       "base": "matt/handoff",
       "donors": [
         "matt/claude-handoff"
-      ]
+      ],
+      "requires": [
+        "using-agent-skills"
+      ],
+      "suggests": []
     },
     {
       "name": "perfect-docs",
       "pack": "knowledge",
       "base": "matt/perfect-docs",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": []
     },
     {
       "name": "research",
       "pack": "knowledge",
       "base": "matt/research",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": []
     },
     {
       "name": "retro",
       "pack": "knowledge",
       "base": "matt/retro",
-      "donors": [
-        "superpowers/diagnosing-superpowers"
-      ]
+      "donors": [],
+      "requires": [
+        "diagnosing-sessions",
+        "writing-skills"
+      ],
+      "suggests": []
     },
     {
       "name": "writing-skills",
@@ -393,6 +675,13 @@
       "base": "superpowers/writing-skills",
       "donors": [
         "matt/writing-for-agents"
+      ],
+      "requires": [
+        "test-driven-development"
+      ],
+      "suggests": [
+        "using-agent-skills",
+        "verification-before-completion"
       ]
     },
     {
@@ -402,7 +691,9 @@
       "donors": [
         "matt/writing-fragments",
         "matt/writing-beats"
-      ]
+      ],
+      "requires": [],
+      "suggests": []
     },
     {
       "name": "ea",
@@ -410,217 +701,264 @@
       "base": "matt/ea",
       "donors": [
         "own/chief-of-staff"
-      ]
+      ],
+      "requires": [
+        "retro",
+        "spec-driven-development",
+        "subagent-driven-development",
+        "to-tickets",
+        "writing-skills"
+      ],
+      "suggests": []
     },
     {
       "name": "loop-me",
       "pack": "extras",
       "base": "matt/loop-me",
-      "donors": []
+      "donors": [],
+      "requires": [
+        "grilling"
+      ],
+      "suggests": []
     },
     {
       "name": "prototype",
       "pack": "extras",
       "base": "matt/prototype",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": []
     },
     {
       "name": "setup-matt-pocock-skills",
       "pack": "extras",
       "base": "matt/setup-matt-pocock-skills",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": [
+        "domain-modeling",
+        "grilling",
+        "improve-codebase-architecture",
+        "pr",
+        "prototype",
+        "research",
+        "spec-driven-development",
+        "to-tickets",
+        "triage",
+        "wayfinder"
+      ]
     },
     {
       "name": "software-factory",
       "pack": "extras",
       "base": "matt/software-factory",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": []
     },
     {
       "name": "teach",
       "pack": "extras",
       "base": "matt/teach",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": []
     },
     {
       "name": "to-questionnaire",
       "pack": "extras",
       "base": "matt/to-questionnaire",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": []
     },
     {
       "name": "to-tickets",
       "pack": "extras",
       "base": "matt/to-tickets",
-      "donors": []
+      "donors": [],
+      "requires": [
+        "setup-matt-pocock-skills"
+      ],
+      "suggests": []
     },
     {
       "name": "triage",
       "pack": "extras",
       "base": "matt/triage",
-      "donors": []
+      "donors": [],
+      "requires": [
+        "domain-modeling",
+        "grilling",
+        "setup-matt-pocock-skills"
+      ],
+      "suggests": []
     },
     {
       "name": "wait-what",
       "pack": "extras",
       "base": "matt/wait-what",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": []
     },
     {
       "name": "wayfinder",
       "pack": "extras",
       "base": "matt/wayfinder",
-      "donors": []
+      "donors": [],
+      "requires": [
+        "domain-modeling",
+        "grilling",
+        "prototype",
+        "research",
+        "setup-matt-pocock-skills"
+      ],
+      "suggests": []
     },
     {
       "name": "wizard",
       "pack": "extras",
       "base": "matt/wizard",
-      "donors": []
-    },
-    {
-      "name": "dart-cli-development",
-      "pack": "dart-flutter",
-      "base": "flutter/dart-cli-development",
-      "donors": []
-    },
-    {
-      "name": "dart-code-quality",
-      "pack": "dart-flutter",
-      "base": "flutter/dart-code-quality",
-      "donors": []
-    },
-    {
-      "name": "dart-dependency-management",
-      "pack": "dart-flutter",
-      "base": "flutter/dart-dependency-management",
-      "donors": []
-    },
-    {
-      "name": "dart-testing",
-      "pack": "dart-flutter",
-      "base": "flutter/dart-testing",
-      "donors": []
-    },
-    {
-      "name": "flutter-architecture",
-      "pack": "dart-flutter",
-      "base": "flutter/flutter-architecture",
-      "donors": []
-    },
-    {
-      "name": "flutter-debugging",
-      "pack": "dart-flutter",
-      "base": "flutter/flutter-debugging",
-      "donors": []
-    },
-    {
-      "name": "flutter-localization",
-      "pack": "dart-flutter",
-      "base": "flutter/flutter-localization",
-      "donors": []
-    },
-    {
-      "name": "flutter-navigation",
-      "pack": "dart-flutter",
-      "base": "flutter/flutter-navigation",
-      "donors": []
-    },
-    {
-      "name": "flutter-networking",
-      "pack": "dart-flutter",
-      "base": "flutter/flutter-networking",
-      "donors": []
-    },
-    {
-      "name": "flutter-testing",
-      "pack": "dart-flutter",
-      "base": "flutter/flutter-testing",
-      "donors": []
-    },
-    {
-      "name": "flutter-ui-development",
-      "pack": "dart-flutter",
-      "base": "flutter/flutter-ui-development",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": []
     },
     {
       "name": "android-release-engineering",
       "pack": "android",
       "base": "own/android-release-engineering",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": [
+        "shipping-and-launch",
+        "text-encoding-repair"
+      ]
     },
     {
       "name": "android-service-reliability",
       "pack": "android",
       "base": "own/android-service-reliability",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": []
     },
     {
       "name": "android-tv-development",
       "pack": "android",
       "base": "own/android-tv-development",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": [
+        "android-service-reliability",
+        "fire-tv-diagnostics"
+      ]
     },
     {
       "name": "fire-tv-diagnostics",
       "pack": "android",
       "base": "own/fire-tv-diagnostics",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": [
+        "diagnosing-bugs"
+      ]
     },
     {
       "name": "chatops-bot-operations",
       "pack": "infra",
       "base": "own/chatops-bot-operations",
-      "donors": []
+      "donors": [],
+      "requires": [
+        "service-deployment"
+      ],
+      "suggests": []
     },
     {
       "name": "cloudflare-administration",
       "pack": "infra",
       "base": "own/cloudflare-administration",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": [
+        "remote-server-administration"
+      ]
     },
     {
       "name": "dns-filter-management",
       "pack": "infra",
       "base": "own/dns-filter-management",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": [
+        "dns-resolver-configuration"
+      ]
     },
     {
       "name": "dns-resolver-configuration",
       "pack": "infra",
       "base": "own/dns-resolver-configuration",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": [
+        "dns-filter-management"
+      ]
     },
     {
       "name": "reliable-scripting",
       "pack": "infra",
       "base": "own/reliable-scripting",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": [
+        "text-encoding-repair"
+      ]
     },
     {
       "name": "remote-server-administration",
       "pack": "infra",
       "base": "own/remote-server-administration",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": [
+        "cloudflare-administration",
+        "service-deployment"
+      ]
     },
     {
       "name": "service-deployment",
       "pack": "infra",
       "base": "own/service-deployment",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": [
+        "chatops-bot-operations",
+        "remote-server-administration",
+        "shipping-and-launch"
+      ]
     },
     {
       "name": "task-tracking",
       "pack": "infra",
       "base": "own/task-tracking",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": [
+        "executing-plans",
+        "subagent-driven-development",
+        "to-tickets",
+        "writing-plans"
+      ]
     },
     {
       "name": "text-encoding-repair",
       "pack": "infra",
       "base": "own/text-encoding-repair",
-      "donors": []
+      "donors": [],
+      "requires": [],
+      "suggests": [
+        "reliable-scripting"
+      ]
     }
   ]
 }

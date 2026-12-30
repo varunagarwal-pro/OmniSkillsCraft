@@ -101,6 +101,8 @@ Give every commit exactly one:
 
 A second review by another person or a fresh agent, using a sample of the rows, is worth the time on a large batch.
 
+**Where the repository has installed the `fork-maintenance` protocol,** a row is done only when its checker (in that protocol's `scripts` folder) says so. A ledger that is only written by hand is weaker evidence.
+
 ## Honest Records
 
 - Copy proof from real command output. Never write it from memory.

@@ -6,6 +6,7 @@
 Clears the device's log buffer first. Pass --keep-buffer to leave it alone.
 """
 import argparse
+import os
 import re
 import shutil
 import subprocess
@@ -13,7 +14,22 @@ import sys
 import time
 from pathlib import Path
 
-ERRORS = re.compile(r"\s[EF]\s|FATAL|Exception|ANR in|Fatal signal|lowmemorykiller|lmkd|UnsatisfiedLinkError")
+ERRORS = re.compile(r"\s[EF]\s|FATAL|Exception|ANR in|Fatal signal|lowmemorykiller|lmkd|UnsatisfiedLinkError|\bError\b|\berror:")
+
+
+SDK = [Path(folder) / "platform-tools" / name for folder in filter(None, (       # where the Android SDK usually is
+    os.environ.get("ANDROID_HOME"), os.environ.get("ANDROID_SDK_ROOT"), os.path.expandvars(r"%LOCALAPPDATA%\Android\Sdk"),
+    Path.home() / "Library/Android/sdk", Path.home() / "Android/Sdk")) for name in ("adb", "adb.exe")]
+
+
+def stop(process):
+    """adb can hang when the device has left the network, so do not wait for it for ever."""
+    process.terminate()
+    try:
+        process.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.wait()
 
 
 def main():
@@ -26,7 +42,7 @@ def main():
     ap.add_argument("--keep-buffer", action="store_true", help="do not clear the log buffer first")
     args = ap.parse_args()
 
-    adb = shutil.which("adb")
+    adb = shutil.which("adb") or next((str(p) for p in SDK if p.is_file()), None)
     if not adb:
         sys.exit("adb was not found. Install the Android SDK platform tools or add them to PATH.")
     base = [adb, "-s", args.device]
@@ -52,8 +68,7 @@ def main():
         except KeyboardInterrupt:
             print("Stopped by the user.")
         finally:
-            process.terminate()
-            process.wait()
+            stop(process)
 
     lines = raw.read_text(encoding="utf-8", errors="replace").splitlines()
     app = [x for x in lines if any(tag in x for tag in args.tag)]

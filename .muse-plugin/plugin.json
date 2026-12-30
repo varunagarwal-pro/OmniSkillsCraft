@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "name": "omniskillscraft",
   "displayName": "OmniSkillsCraft",
-  "version": "0.1.0",
-  "description": "Agent skills merged from SuperPowers, Matt Pocock, Addy Osmani, the Dart and Flutter teams and Varun Agarwal: design, planning, TDD, debugging, review, shipping and domain engineering.",
+  "version": "0.2.0",
+  "description": "Agent skills merged from SuperPowers, Matt Pocock, Addy Osmani and Varun Agarwal: design, planning, TDD, debugging, review, shipping and domain engineering.",
   "compat": {
     "source": "native",
     "manifestDir": ".muse-plugin"
@@ -75,28 +75,16 @@
         "path": "skills/context-engineering/SKILL.md"
       },
       {
-        "id": "dart-cli-development",
-        "path": "skills/dart-cli-development/SKILL.md"
-      },
-      {
-        "id": "dart-code-quality",
-        "path": "skills/dart-code-quality/SKILL.md"
-      },
-      {
-        "id": "dart-dependency-management",
-        "path": "skills/dart-dependency-management/SKILL.md"
-      },
-      {
-        "id": "dart-testing",
-        "path": "skills/dart-testing/SKILL.md"
-      },
-      {
         "id": "deprecation-and-migration",
         "path": "skills/deprecation-and-migration/SKILL.md"
       },
       {
         "id": "diagnosing-bugs",
         "path": "skills/diagnosing-bugs/SKILL.md"
+      },
+      {
+        "id": "diagnosing-sessions",
+        "path": "skills/diagnosing-sessions/SKILL.md"
       },
       {
         "id": "dispatching-parallel-agents",
@@ -137,34 +125,6 @@
       {
         "id": "fire-tv-diagnostics",
         "path": "skills/fire-tv-diagnostics/SKILL.md"
-      },
-      {
-        "id": "flutter-architecture",
-        "path": "skills/flutter-architecture/SKILL.md"
-      },
-      {
-        "id": "flutter-debugging",
-        "path": "skills/flutter-debugging/SKILL.md"
-      },
-      {
-        "id": "flutter-localization",
-        "path": "skills/flutter-localization/SKILL.md"
-      },
-      {
-        "id": "flutter-navigation",
-        "path": "skills/flutter-navigation/SKILL.md"
-      },
-      {
-        "id": "flutter-networking",
-        "path": "skills/flutter-networking/SKILL.md"
-      },
-      {
-        "id": "flutter-testing",
-        "path": "skills/flutter-testing/SKILL.md"
-      },
-      {
-        "id": "flutter-ui-development",
-        "path": "skills/flutter-ui-development/SKILL.md"
       },
       {
         "id": "fork-maintenance",
@@ -343,7 +303,48 @@
         "path": "skills/writing-skills/SKILL.md"
       }
     ],
-    "commands": [],
+    "commands": [
+      {
+        "id": "spec",
+        "path": "commands/spec.md"
+      },
+      {
+        "id": "planning",
+        "path": "commands/plan.md"
+      },
+      {
+        "id": "build",
+        "path": "commands/build.md"
+      },
+      {
+        "id": "test",
+        "path": "commands/test.md"
+      },
+      {
+        "id": "review",
+        "path": "commands/review.md"
+      },
+      {
+        "id": "ship",
+        "path": "commands/ship.md"
+      },
+      {
+        "id": "a11y",
+        "path": "commands/a11y.md"
+      },
+      {
+        "id": "webperf",
+        "path": "commands/webperf.md"
+      },
+      {
+        "id": "constraints",
+        "path": "commands/constraints.md"
+      },
+      {
+        "id": "code-simplify",
+        "path": "commands/code-simplify.md"
+      }
+    ],
     "hooks": [],
     "mcpServers": [],
     "reminders": []

@@ -65,7 +65,8 @@ Use `--tool all` only to test. On Windows, put a path with spaces in quotes: `--
 | | Installer | Plugin |
 |---|---|---|
 | Choose packs or single skills | Yes | No, always all of them |
-| Profiles, manual locks, private skills | Yes | No |
+| Manual skills locked against starting by themselves | With `--lock-manual` | Always |
+| Profiles, protocols, guards, private skills | Yes | No |
 | Updates | `git pull`, then run it again | The agent's own update command |
 
 ## 3. Choose what to install
@@ -82,6 +83,27 @@ python scripts/install.py --tool claude --scope user                            
 ```
 
 The installer never replaces a skill it did not install. It says `SKIP` instead. With `--force` it moves the old one to `omniskillscraft-backup` first.
+
+A skill that needs other skills brings them along, so the number installed can be larger than the number you named.
+
+**Your own version of a skill:** put it in a folder of your own and pass `--private <folder>`. A private skill with the same name as one here replaces it, for example your own `react-doctor`.
+
+### The start-up note
+
+`--start-note` adds a few lines at the start of every session, and after a compaction, that remind the agent to check its skills. It works in Claude Code and Codex and changes `.claude/settings.json` or `.codex/hooks.json`. To remove it, delete `.agents/start_note.py` and that entry.
+
+It is off unless you ask for it, because whether it helps has not been measured. To measure it, start a fresh session for each request below, once without and once with the note:
+
+| Request | Should a skill load? |
+|---|---|
+| "Let's make a React todo list" | Yes |
+| "This test started failing after my last change" | Yes |
+| "Review this diff before I merge it" | Yes |
+| "Add a rate limit to the login endpoint" | Yes |
+| "What does HTTP 409 mean?" | No |
+| "Fix the typo in the README title" | No |
+
+It passes when more of the first four load a skill with the note, none does worse, and neither of the last two loads one.
 
 ## 4. Add your project rules
 

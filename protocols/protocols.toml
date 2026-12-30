@@ -1,0 +1,13 @@
+# Which skills send the agent to which protocols, once the protocols are installed (install.py --protocols).
+[skills]
+task-tracking = ["task-tracking"]
+reliable-scripting = ["reliable-scripting", "text-encoding-repair"]
+text-encoding-repair = ["text-encoding-repair"]
+fork-maintenance = ["fork-maintenance"]
+documentation-and-adrs = ["surgical-doc-editing", "markdown-house-style"]
+context-engineering = ["chunked-file-reading"]
+security-and-hardening = ["credential-and-edge-guardrails", "server-connection-registry"]
+cloudflare-administration = ["cloudflare-administration", "credential-and-edge-guardrails"]
+remote-server-administration = ["remote-server-administration", "server-connection-registry"]
+service-deployment = ["remote-server-administration"]
+chatops-bot-operations = ["remote-server-administration"]

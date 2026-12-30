@@ -1,6 +1,6 @@
 ---
 name: shipping-and-launch
-description: "Prepares production launches. Use when deciding whether something is ready for real users, when you need a pre-launch checklist, when setting up monitoring for a launch, when planning a staged rollout, or when you need a rollback strategy. For copying a release to your own servers, use service-deployment. For an Android app, use android-release-engineering."
+description: "Prepares a production launch. Use when deciding whether something is ready to ship to real users, what must be in place before going to production, or when you need a pre-launch checklist, a staged rollout, launch monitoring or a rollback strategy. For copying a release to your own servers, use service-deployment. For an Android app, use android-release-engineering."
 ---
 
 # Shipping and Launch

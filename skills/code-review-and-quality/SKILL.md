@@ -5,6 +5,23 @@ description: "Review code before it merges: a diff, branch, pull request or work
 
 # Code Review and Quality
 
+## Start here
+
+- With a written spec or ticket, run the two-reviewer process in `references/two-reviewers.md`: read it first, and again after a compaction. Also paste into the standards reviewer's prompt the readability, architecture, security and performance parts of **The Five-Axis Review** and its correctness questions except the one about matching the spec: the spec reviewer alone judges that. The guide's own prompt does not cover security or performance.
+- Without one, review the five angles yourself. For your **own** work, send `code-reviewer.md` with the exact range and the requirements to a fresh subagent: after a major feature and before a merge. While a plan runs under `subagent-driven-development` or `executing-plans`, follow their review steps and add none of your own. Fix critical findings at once and important ones before you go on. If a finding is wrong, answer with the reason.
+- **No helper agents:** do the passes yourself, one after the other, and say that the review was not independent.
+- **Uncommitted work** is reviewed too: the range is `git diff --merge-base <base>` plus the untracked files. Run tests and experiments in a temporary worktree that has the diff and the new files, never in the tree under review.
+- **One severity scale.** **Critical** and **Important** (an unprefixed, required comment is Important) block the merge. **Minor** (Nit, Optional, FYI) does not. End every review with one verdict: merge, merge after the fixes, or do not merge.
+- When feedback arrives, switch to `receiving-code-review`.
+
+**Full guides.** Open one when its line applies, and read it before you go on:
+
+| When | Open |
+|---|---|
+| A spec, ticket or issue describes what the change should do. It contains the exact instructions for the two reviewers | [code-review, from Matt Pocock](references/merged/matt-code-review/GUIDE.md) |
+| You send your own work to a fresh subagent: when to ask, what to send, and how to act on the answer | [requesting-code-review, from SuperPowers](references/merged/superpowers-requesting-code-review/GUIDE.md) |
+| The change is risky, spends money, deletes data or reaches live systems | [review-governance, from Varun Agarwal](references/merged/own-review-governance/GUIDE.md) |
+
 ## Overview
 
 Multi-dimensional code review with quality gates. Every change gets reviewed before merge — no exceptions. Review covers five axes: correctness, readability, architecture, security, and performance.
@@ -208,6 +225,8 @@ Check the author's verification story:
 
 Before you run tests or probes yourself, confirm the checkout is clean and on the reviewed ref (`git status --short` is empty and `git rev-parse HEAD` matches the PR head), and name that ref in the review. A working copy can hold uncommitted edits from another session, so evidence from it may describe code that is not in the change.
 
+Uncommitted work has no reviewed ref. Apply its diff and new files to a temporary worktree, run there, and say so.
+
 ## Multi-Model Review Pattern
 
 Use different models for different review perspectives:
@@ -402,130 +421,9 @@ After review is complete:
 
 **Presumptive blockers:** surface and propose the simpler design for each of these; escalate to Required only when the change actively makes structure worse: a refactor that relocates complexity instead of reducing it; a change that pushes a file past the size boundary with no decomposition; feature logic added to a shared module; a near-duplicate of an existing canonical helper; a silent fallback that hides an unclear invariant.
 
-## Two separate reviewers: standards and spec
-
-*From Matt Pocock, `code-review`, word for word.*
-
-### Process
-
-#### 1. Pin the fixed point
-
-Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.). If they didn't specify one, ask for it.
-
-The diff is `git diff --merge-base <fixed-point>` plus the untracked files (`git ls-files --others --exclude-standard`). List the commits with `git log <fixed-point>..HEAD --oneline`.
-
-Before going further, confirm the fixed point resolves (`git rev-parse <fixed-point>`) and the diff is non-empty. A bad ref or empty diff should fail here, not inside two parallel sub-agents.
-
-#### 2. Identify the spec source
-
-Look for the originating spec, in this order:
-
-1. Issue references in the commit messages (`#123`, `Closes #45`, GitLab `!67`, etc.), fetched via the workflow in the tracker doc.
-2. A path the user passed as an argument.
-3. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch name or feature.
-4. If nothing is found, ask the user where the spec is. If they say there isn't one, the **Spec** sub-agent will skip and report "no spec available".
-
-#### 3. Identify the standards sources
-
-Search the repo for every file that documents how code should be written. When `CODING_STANDARDS.md` or `CONTRIBUTING.md` exists, it must be on the list.
-
-On top of whatever the repo documents, the Standards axis always carries the **smell baseline** below: a fixed set of Fowler code smells (_Refactoring_, ch.3) that applies even when a repo documents nothing. Two rules bind it:
-
-- **The repo overrides.** A documented repo standard always wins; where it endorses something the baseline would flag, suppress the smell.
-- **Always a judgement call.** Each smell is a labelled heuristic ("possible Feature Envy"), never a hard violation. Like any standard here, skip anything tooling already enforces.
-
-Each smell reads *what it is* → *how to fix*; match it against the diff:
-
-- **Mysterious Name**: a function, variable, or type whose name doesn't reveal what it does or holds. → rename it; if no honest name comes, the design's murky.
-- **Duplicated Code**: the same logic shape appears in more than one hunk or file in the change. → extract the shared shape, call it from both.
-- **Feature Envy**: a method that reaches into another object's data more than its own. → move the method onto the data it envies.
-- **Data Clumps**: the same few fields or params keep travelling together (a type wanting to be born). → bundle them into one type, pass that.
-- **Primitive Obsession**: a primitive or string standing in for a domain concept that deserves its own type. → give the concept its own small type.
-- **Repeated Switches**: the same `switch`/`if`-cascade on the same type recurs across the change. → replace with polymorphism, or one map both sites share.
-- **Shotgun Surgery**: one logical change forces scattered edits across many files in the diff. → gather what changes together into one module.
-- **Divergent Change**: one file or module is edited for several unrelated reasons. → split so each module changes for one reason.
-- **Speculative Generality**: abstraction, parameters, or hooks added for needs the spec doesn't have. → delete it; inline back until a real need shows.
-- **Message Chains**: long `a.b().c().d()` navigation the caller shouldn't depend on. → hide the walk behind one method on the first object.
-- **Middle Man**: a class or function that mostly just delegates onward. → cut it, call the real target direct.
-- **Refused Bequest**: a subclass or implementer that ignores or overrides most of what it inherits. → drop the inheritance, use composition.
-
-#### 4. Spawn both sub-agents in parallel
-
-Issue both sub-agent calls together, in the foreground, and aggregate the reports they return.
-
-**Standards sub-agent prompt** should include:
-
-- Both diff commands and the commit list.
-- The list of standards-source files you found in step 3, **plus the smell baseline from step 3** pasted in full (the sub-agent has no other access to it).
-- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces."
-
-**Spec sub-agent prompt** should include:
-
-- Both diff commands and the commit list.
-- The path or fetched contents of the spec.
-- The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding."
-
-If the spec is missing, skip the Spec sub-agent and note this in the final report.
-
-#### 5. Aggregate
-
-Present the two reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_).
-
-End with a one-line summary: total findings per axis, and the worst issue _within each axis_ (if any). Don't pick a single winner across axes: that's the reranking the separation exists to prevent.
-
-### Why two axes
-
-A change can pass one axis and fail the other:
-
-- Code that follows every standard but implements the wrong thing → **Standards pass, Spec fail.**
-- Code that does exactly what the issue asked but breaks the project's conventions → **Spec pass, Standards fail.**
-
-Reporting them separately stops one axis from masking the other.
-
-## Sending the review to a fresh subagent
-
-*From SuperPowers, `requesting-code-review`, word for word.*
-
-### When to Request Review
-
-**Mandatory:**
-- After completing major feature
-- Before merge to main
-
-**Optional but valuable:**
-- When stuck (fresh perspective)
-- Before refactoring (baseline check)
-- After fixing complex bug
-
-**Executing a plan?** subagent-driven-development reviews each task with its own task reviewer, and both it and executing-plans end with one whole-branch review using [code-reviewer.md](code-reviewer.md). Follow their review steps; don't add a review of your own after each task.
-
-### How to Request
-
-**1. Get git SHAs:**
-```bash
-BASE_SHA=$(git rev-parse HEAD~1)  # or: git merge-base origin/main HEAD
-HEAD_SHA=$(git rev-parse HEAD)
-```
-
-**2. Dispatch code reviewer subagent:**
-
-Dispatch a `general-purpose` subagent, filling the template at [code-reviewer.md](code-reviewer.md)
-
-**Placeholders:**
-- `[DESCRIPTION]` - Brief summary of what you built
-- `[PLAN_OR_REQUIREMENTS]` - What it should do
-- `[BASE_SHA]` - Starting commit
-- `[HEAD_SHA]` - Ending commit
-
-**3. Act on feedback:**
-- Fix Critical issues immediately
-- Fix Important issues before proceeding
-- Note Minor issues for later
-- Push back if reviewer is wrong (with reasoning)
-
 ## Rules for who reviews and what may not ship
 
-*From Varun Agarwal, `review-governance`, word for word.*
+*From Varun Agarwal, `review-governance`.*
 
 ### Independent review
 
@@ -542,17 +440,3 @@ Any path that spends money, sends messages, deletes data or changes live systems
 ### Long reports go to a file
 
 Write a large review matrix or multi-file finding list to `temp/<task>_review.md` in the project and summarise it in the chat.
-
-## How the merged parts fit together
-
-- With a written spec or ticket, run the two-reviewer process; the five-angle standard above is what the standards reviewer applies.
-- Without one, review the five angles yourself or send `code-reviewer.md` to a fresh subagent.
-- When feedback arrives, switch to `receiving-code-review`.
-
-## Full source guides
-
-Read one when the text above points you to it or you need its detail.
-
-- [Matt Pocock: code-review](references/merged/matt-code-review/GUIDE.md)
-- [SuperPowers: requesting-code-review](references/merged/superpowers-requesting-code-review/GUIDE.md)
-- [Varun Agarwal: review-governance](references/merged/own-review-governance/GUIDE.md)

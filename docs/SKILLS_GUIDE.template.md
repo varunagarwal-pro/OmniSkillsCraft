@@ -103,7 +103,6 @@ Small jobs skip most of this. A bug needs `diagnosing-bugs` and a test, not a sp
 | Follow the official documentation | `source-driven-development` |
 | Build a web page | `frontend-ui-engineering` |
 | Design an API | `api-and-interface-design` |
-| Build a Flutter app | `flutter-architecture`, then `flutter-ui-development` |
 | Build a TV app | `android-tv-development` |
 | **Fix and improve** | |
 | Find the cause of a bug | `diagnosing-bugs` |
@@ -135,6 +134,7 @@ Small jobs skip most of this. A bug needs `diagnosing-bugs` and a test, not a sp
 | Write an article | `article-writing` |
 | Write a skill | `writing-skills` |
 | Continue in a new session | `handoff` |
+| Find out why a session went wrong or cost so much | `diagnosing-sessions` |
 | Learn from a session | `retro` |
 | Learn a topic | `teach` |
 
@@ -160,8 +160,9 @@ Small jobs skip most of this. A bug needs `diagnosing-bugs` and a test, not a sp
 
 1. `setup-matt-pocock-skills`: once for each repository
 2. `triage`: sort incoming reports
-3. `wayfinder` for something large and unclear, or `to-tickets` for a finished specification
-4. `executing-plans`: one ticket at a time
+3. For something too large and unclear for one session: `wayfinder`, then `spec-driven-development` to write down what it decided
+4. `to-tickets`: split the specification into tickets
+5. `executing-plans`: one ticket at a time
 
 ### Improve old code
 
@@ -182,15 +183,6 @@ Small jobs skip most of this. A bug needs `diagnosing-bugs` and a test, not a sp
 2. `service-deployment`: preview, approve, deploy and verify
 3. `remote-server-administration`: look at logs and health
 4. `cloudflare-administration`: DNS and protection
-
-### A Flutter app
-
-1. `flutter-architecture`: the layers
-2. `flutter-navigation` and `flutter-ui-development`: the screens
-3. `flutter-networking`: the data
-4. `dart-testing` and `flutter-testing`: the tests
-5. `flutter-debugging` when something breaks
-6. `android-release-engineering`: the Android release
 
 ### An app for Android TV or Fire TV
 
@@ -227,7 +219,6 @@ Skills that did the same job have been merged. These remain separate because the
 | `domain-modeling`, `documentation-and-adrs` | Terms, or documents and decisions | |
 | `shipping-and-launch`, `service-deployment` | Is it ready? Or: put it on the servers | One decides, the other acts |
 | `git-workflow-and-versioning`, `android-release-engineering` | The second for Android | It adds signing and version codes |
-| `flutter-debugging`, `dart-code-quality` | A running app, or warnings in the editor | |
 | `handoff`, `retro` | Continue the work, or improve the way of working | |
 | `loop-me`, `software-factory` | One repeated job, or a whole system of agents | |
 

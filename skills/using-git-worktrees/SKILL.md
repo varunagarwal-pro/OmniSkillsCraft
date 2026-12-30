@@ -1,6 +1,6 @@
 ---
 name: using-git-worktrees
-description: "Use when starting feature work that needs isolation from current workspace or before executing implementation plans - ensures an isolated workspace exists via native tools or git worktree fallback"
+description: "Create or find an isolated workspace for a branch with git worktree. Use when starting a feature or hotfix separately from the current folder, working on two branches at once, avoiding stash, or before carrying out an implementation plan."
 ---
 
 # Using Git Worktrees
@@ -74,6 +74,8 @@ fi
 
 If it prints `DIVERGED:` (or `git merge --ff-only` fails), stop and ask your human partner which commit to build on before resetting anything. Otherwise continue to Step 2.
 
+The check above lets a worktree that is **ahead** of `<START_HEAD>` pass. When the user asked to start exactly at one commit and `git rev-parse HEAD` shows another, confirm which they want.
+
 Only proceed to Step 1b if you have no native worktree tool available.
 
 ### 1b. Git Worktree Fallback
@@ -105,7 +107,7 @@ Skip this check if the selected directory is outside the repository (for example
 git check-ignore -q "<project-local-worktree-dir>/"
 ```
 
-**If NOT ignored (exit 1):** Add to `.gitignore`, commit the change, then proceed.
+**If NOT ignored (exit 1):** do not commit to `main` or `master` for this. Add the folder to `.git/info/exclude` (local, never committed) or pick a folder outside the repository; put it in `.gitignore` only on the new branch.
 
 **Why critical:** Prevents accidentally committing worktree contents to repository.
 

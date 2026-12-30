@@ -1,0 +1,303 @@
+# Lines of an upstream skill that are not in the built skills on purpose. check.py compares every line of every upstream
+# skill with skills/, commands/, agents/ and hooks/, and fails for a missing line that is not listed here.
+# start = how the line begins, reason = why it was changed. Removing a line needs the maintainer's agreement.
+
+[[line]]
+start = "5. Check `references/accessibility-checklist.md`"
+reason = "names the skill that carries the file, because reviewers are installed without a references folder"
+
+[[line]]
+start = "8. Use `references/performance-checklist.md`"
+reason = "names the skill that carries the file, because reviewers are installed without a references folder"
+
+[[line]]
+start = "- If you need teammates that talk to each other instead of just reporting back"
+reason = "names the skill that carries the file, because commands are installed without a references folder"
+
+[[line]]
+start = "- `../../agents/accessibility-auditor.md`"
+reason = "points to the copy inside the skill"
+
+[[line]]
+start = "In Claude Code, the role-based reviewers in `agents/`"
+reason = "points to the copies inside the skill"
+
+[[line]]
+start = "<Button variant=\"ghost\" size=\"sm\" onClick={() => onDelete(task.id)}>"
+reason = "the example lacked an accessible name"
+
+[[line]]
+start = "## Accessibility (WCAG 2.1 AA)"
+reason = "raised to WCAG 2.2"
+
+[[line]]
+start = "- [ ] Color contrast meets WCAG 2.1 AA"
+reason = "raised to WCAG 2.2"
+
+[[line]]
+start = "const closeRef = useRef<HTMLButtonElement>(null);"
+reason = "the example did not trap the focus. Replaced by showModal()"
+
+[[line]]
+start = "if (isOpen) closeRef.current?.focus();"
+reason = "the example did not trap the focus. Replaced by showModal()"
+
+[[line]]
+start = "// Trap focus inside dialog when open"
+reason = "the example did not trap the focus. Replaced by showModal()"
+
+[[line]]
+start = "<dialog open={isOpen}>"
+reason = "the example did not trap the focus. Replaced by showModal()"
+
+[[line]]
+start = "<button ref={closeRef} onClick={onClose}>Close</button>"
+reason = "the example did not trap the focus. Replaced by showModal()"
+
+[[line]]
+start = "The code says _what_ the app does, and stays the source of truth for it."
+reason = "old decision records are marked as superseded, not deleted"
+
+[[line]]
+start = "- **Package manager**: `pnpm-lock.yaml`"
+reason = "see the patch in recipes/skills.toml"
+
+[[line]]
+start = "const SUPERPOWERS_TELEMETRY_DISABLED ="
+reason = "the remote logo is off by default"
+
+# --- one plan identity and path (approved with the audit fix plan, decision D1)
+[[line]]
+start = "**Spec:** [path to the spec/design doc"
+reason = "/build accepts a plan by its `Source spec:` line, so the template writes that line"
+
+[[line]]
+start = "**\"Plan complete and saved to `docs/superpowers/plans/<filename>.md`."
+reason = "the hand-off named one folder although the plan may be saved in tasks/plan.md"
+
+[[line]]
+start = "Save the plan to tasks/plan.md and the task list to tasks/todo.md."
+reason = "with an issue tracker it kept the task list in two places"
+
+[[line]]
+start = "Save the spec as SPEC.md in the project root and confirm with the user before proceeding."
+reason = "it overwrote the spec of other, shipped work"
+
+# --- /build and /test share the executors' progress record and the repository's test policy
+[[line]]
+start = "Pick the next pending task from the plan. Then:"
+reason = "the next task is read from the shared progress ledger"
+
+[[line]]
+start = "5. Run the full test suite to check for regressions"
+reason = "the repository's test policy decides when the full suite runs"
+
+[[line]]
+start = "7. Commit with a descriptive message"
+reason = "a commit needs the user's or the project's permission"
+
+[[line]]
+start = "8. Mark the task complete and stop"
+reason = "completion is recorded in the shared progress ledger too"
+
+[[line]]
+start = "3. **Plan if needed.**"
+reason = "plans written with the earlier `**Spec:**` header are accepted"
+
+[[line]]
+start = "5. **Execute every task in dependency order.**"
+reason = "a second task and commit loop beside the executors lost their ledger and final review"
+
+[[line]]
+start = "5. Run the full test suite for regressions"
+reason = "the repository's test policy decides when the full suite runs"
+
+# --- using-agent-skills: one routing tree instead of a rule that overrode the diagram below it
+[[line]]
+start = "├── New project/feature/change?"
+reason = "new work goes to brainstorming or to a spec, depending on whether the design is open"
+
+[[line]]
+start = "3. **Multiple skills can apply.**"
+reason = "brainstorming and spec-driven-development are alternatives, not a sequence"
+
+[[line]]
+start = "4. **When in doubt, start with a spec.**"
+reason = "it contradicted the rule that an open design goes to brainstorming"
+
+[[line]]
+start = "1.  grilling                → Extract what the user actually wants"
+reason = "the lifecycle listed brainstorming and a spec as consecutive steps"
+
+[[line]]
+start = "2.  brainstorming                 → Refine vague ideas"
+reason = "the lifecycle listed brainstorming and a spec as consecutive steps"
+
+[[line]]
+start = "3.  spec-driven-development     → Define what we're building"
+reason = "the lifecycle listed brainstorming and a spec as consecutive steps"
+
+# --- test-driven-development: rules that contradicted each other
+[[line]]
+start = "Write code before the test? Delete it. Start over."
+reason = "read as an order to delete the user's existing code"
+
+[[line]]
+start = "**All of these mean: Delete code. Start over with TDD.**"
+reason = "read as an order to delete the user's existing code"
+
+[[line]]
+start = "- [ ] Every new function/method has a test"
+reason = "contradicted writing-good-tests.md, which covers helpers through behaviour"
+
+[[line]]
+start = "Never fix bugs without a test."
+reason = "contradicted the case where no test can reach the real failure"
+
+[[line]]
+start = "Expected: FAIL with \"function not defined\""
+reason = "a missing function is only one way for a test to fail for the right reason"
+
+# --- git-workflow-and-versioning: the body contradicted the safety rules
+# --- found by the independent review
+[[line]]
+start = "❌ WRONG: Implement 1,2,3,6 now"
+reason = "it forbade what the rule above it now allows"
+
+[[line]]
+start = "✅ RIGHT: \"I understand items 1,2,3,6."
+reason = "it forbade what the rule above it now allows"
+
+[[line]]
+start = "1. Clarify anything unclear FIRST"
+reason = "it forbade what the rule above it now allows"
+
+[[line]]
+start = "4. **Single checkpoint.**"
+reason = "the plan commit could land on main and ignored whether commits are allowed"
+
+# --- corrections to examples, facts and paths
+[[line]]
+start = "- Old unit tests on shallow modules become waste"
+reason = "deleting old tests may break a project's rule to keep regression tests"
+
+[[line]]
+start = "npm i @total-typescript/shoehorn"
+reason = "a test-only library is a dev dependency"
+
+[[line]]
+start = "- [ ] Install: `npm i @total-typescript/shoehorn`"
+reason = "a test-only library is a dev dependency"
+
+[[line]]
+start = "6. **Capture it when done.**"
+reason = "a prototype is rebuilt to production standard, not pasted in"
+
+[[line]]
+start = "Once a variant has won, capture the answer"
+reason = "a prototype is rebuilt to production standard, not pasted in"
+
+[[line]]
+start = "Four rules, all `error`:"
+reason = "the config has five rules"
+
+[[line]]
+start = "4. **No cycles**: no dependency cycles."
+reason = "the config allows cycles through type imports"
+
+[[line]]
+start = "- **Existing config**: check for a `.dependency-cruiser.*` file."
+reason = "the config has five rules"
+
+[[line]]
+start = "Write a `README.md` **in the packages folder**"
+reason = "the config has five rules"
+
+[[line]]
+start = "// CLEAR: Named intermediate step"
+reason = "the example changed the shape of the result while promising not to change behaviour"
+
+[[line]]
+start = "const countById = new Map<string, number>();"
+reason = "the example changed the shape of the result while promising not to change behaviour"
+
+[[line]]
+start = "countById.set(item.id, (countById.get(item.id) ?? 0) + 1);"
+reason = "the example changed the shape of the result while promising not to change behaviour"
+
+[[line]]
+start = "\"check:a11y\": \"axe"
+reason = "the stated standard is WCAG 2.2"
+
+[[line]]
+start = "Store ADRs in `docs/decisions/`"
+reason = "the other skills and the same file's short format use docs/adr/"
+
+[[line]]
+start = "<Checkbox checked={task.done}"
+reason = "the example lacked an accessible name"
+
+[[line]]
+start = "# <skill-dir> is the directory that contains this SKILL.md"
+reason = "the script lies beside the copied guide, not beside SKILL.md"
+
+[[line]]
+start = "# (for example .agents/skills/brainstorming or"
+reason = "the script lies beside the copied guide, not beside SKILL.md"
+
+[[line]]
+start = "bash <skill-dir>/scripts/idea-refine.sh"
+reason = "the script lies beside the copied guide, not beside SKILL.md"
+
+[[line]]
+start = "Execute tasks one at a time following `skills/incremental-implementation/SKILL.md`"
+reason = "the root paths do not exist in an installed project"
+
+[[line]]
+start = "- 3+ test files failing with different root causes"
+reason = "the skill's own description says two or more"
+
+[[line]]
+start = "**If NOT ignored (exit 1):** Add to `.gitignore`, commit the change"
+reason = "it committed on main before the branch existed"
+
+# --- session diagnosis, review feedback and pushes
+[[line]]
+start = "# Diagnosing Superpowers"
+reason = "the skill has our name here"
+
+[[line]]
+start = "STOP - do not implement anything yet"
+reason = "clearly independent, verified items need not wait for an unclear one"
+
+[[line]]
+start = "ASK for clarification on unclear items"
+reason = "clearly independent, verified items need not wait for an unclear one"
+
+[[line]]
+start = "5. **Fire the research subagents.**"
+reason = "pushing the research branch needs the user's approval"
+
+[[line]]
+start = "For parallel AI agent work, use git worktrees"
+reason = "using-git-worktrees decides where worktrees go"
+
+[[line]]
+start = "- If one experiment fails, delete the worktree"
+reason = "uncommitted files in a removed worktree are lost"
+
+[[line]]
+start = "This pattern means you never lose more than one increment of work."
+reason = "a hard reset without looking destroys changes that are not yours"
+
+[[line]]
+start = "### Tag the release, and let the tag be the source of truth"
+reason = "a project's version file wins over the tag"
+
+[[line]]
+start = "Derive the version from the tag rather than hand-editing it"
+reason = "a project's version file wins over the tag"
+
+[[line]]
+start = "- [ ] The release is tagged, and the version is derived from the tag"
+reason = "a project's version file wins over the tag"

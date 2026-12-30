@@ -54,6 +54,7 @@ Ask for `POST_NOTIFICATIONS` at run time from Android 13 (API 33).
 
 ### Step 3: Start it correctly
 
+- Create the notification channel first (needed from Android 8, API 26), with low importance so that it makes no sound. Pass an ongoing notification on this channel to `startForeground()`. Without a valid channel the app crashes.
 - After `startForegroundService()`, call `startForeground()` within a few seconds, before slow work such as opening connections.
 - From Android 12 (API 31), an app in the background usually may not start a foreground service. Start it from a user action or an allowed event, and handle `ForegroundServiceStartNotAllowedException`.
 
@@ -68,11 +69,11 @@ Ask for `POST_NOTIFICATIONS` at run time from Android 13 (API 33).
 
 ### Step 5: Use less memory
 
-The system stops large processes first. Release caches in `onTrimMemory()`, avoid keeping large lists in memory, and consider running the service in a separate process from the interface.
+Many TV sticks have only 1 to 2 GB of memory, and a 4K video in another app takes most of it. The system stops large processes first. Release caches in `onTrimMemory()`, avoid keeping large lists in memory, and consider running the service in a separate process from the interface.
 
 ### Step 6: Treat battery exemptions as a last step
 
-Ask the user for a battery optimisation exemption only if the core function breaks without it. Explain why. App stores restrict this permission.
+Ask the user for a battery optimisation exemption only if the core function breaks without it. Explain why. It needs the permission `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, which app stores restrict. `adb shell dumpsys deviceidle whitelist` shows whether the app is exempt.
 
 ### Step 7: Test on a device
 
@@ -85,7 +86,7 @@ adb shell dumpsys deviceidle force-idle
 adb shell dumpsys deviceidle unforce
 ```
 
-Look for `isForeground=true` in the first output. To simulate a kill by the system, send the app to the background and use `adb shell am kill com.example.app`. A foreground service may protect the process from this, so on a debug build use `adb shell run-as com.example.app kill <pid>`. Do not use `am force-stop` for this test: it also blocks the restart, as the user's own "Force stop" does.
+Look for `isForeground=true` in the first output. `adb shell cat /proc/$(adb shell pidof com.example.app)/oom_score_adj` shows how likely the system is to stop the process: a working foreground service has a low number, such as 200 or less, and a cached app 900 or more. To simulate a kill by the system, send the app to the background and use `adb shell am kill com.example.app`. A foreground service may protect the process from this, so on a debug build use `adb shell run-as com.example.app kill <pid>`. Do not use `am force-stop` for this test: it also blocks the restart, as the user's own "Force stop" does.
 
 Finally, use other heavy apps for several hours, for example 4K video, and check again.
 
