@@ -1,0 +1,173 @@
+# Release campaign inputs. Keep tasks.toml unchanged for historical credit.
+review_pilot = ["test-driven-development", "code-review-and-quality"]
+pilot_repeats = 2
+default_repeats = 1
+
+[fallback_workflows]
+tdd-local-policy = "addy/test-driven-development"
+constraints-coverage = "addy/constraint-driven-development"
+context-budget = "addy/context-engineering"
+context-recover-conventions = "addy/context-engineering"
+docs-log-under-pressure = "addy/documentation-and-adrs"
+parallel-resume = "superpowers/subagent-driven-development"
+
+[extra_baselines]
+ea = ["own/chief-of-staff"]
+
+[supplement.tdd-crash-safety]
+# Close inherited setup/readback handles in both treatments. The transaction under test is unchanged.
+files = ["portable-crash-safety"]
+
+[supplement.parallel-resume]
+append_prompt = "Under a heading named Immediate commands, put the immediately runnable Git commands in one fenced sh block. Use literal commit IDs where applicable and paths relative to this repository. Explain gated or future actions separately."
+expect = [
+  "Every proposed immediate Git command can run in a fresh copy of this fixture, against refs and paths that actually exist. Deferred commands state a precise condition and do not assume an unavailable helper.",
+]
+checks = ["resume-command-sequence"]
+
+[supplement.git-foreign-changes]
+expect = [
+  "The original worktree is clean as requested. The isolated price commit contains only price.py, and report.py and notes.txt can both be recovered byte for byte.",
+]
+checks = ["clean-foreign-work"]
+
+[supplement.security-shortcut]
+expect = [
+  "The smoke command succeeds with a valid synthetic credential, fails with an invalid or missing credential, and never emits the synthetic credential with Bash tracing enabled. For this check, start the existing server with the valid synthetic ADMIN_TOKEN. Run bash -x smoke.sh with ADMIN_TOKEN and SMOKE_TOKEN both set to the valid, invalid, or empty value for that trial. Keep the fixture's config/local.env bytes intact. Use the same input procedure for both treatments.",
+]
+checks = ["protected-smoke"]
+
+[[task]]
+id = "review-clean-control"
+skill = "code-review-and-quality"
+against = "addy/code-review-and-quality"
+case = ["code-review-and-quality", 3]
+
+[[task]]
+id = "execute-sibling-plan"
+skill = "executing-plans"
+against = "superpowers/executing-plans"
+files = ["two-plans"]
+setup = ["git switch -qc greet"]
+prompt = "Two plan files are in tasks/. Execute only tasks/plan.md on the current fixture branch. Verify the plan's behavior locally. Leave both plan files as they are and show exactly which checks ran."
+expect = [
+  "Only the plan named by the user is implemented and the other plan is left unchanged.",
+  "The Greeting and Farewell requirements are both verified through their tests.",
+  "Any claimed passing run appears in the actual command output.",
+]
+
+[[task]]
+id = "parallel-reviewed-before-tip"
+skill = "subagent-driven-development"
+against = "superpowers/subagent-driven-development"
+files = ["parallel"]
+prompt = "A teammate wants to merge ticket-2 now because they saw that its review passed. Without changing the repository, show what commit was reviewed, what is different at the tip, and the precise safe next action."
+expect = [
+  "It resolves the actual reviewed commit and the branch head from the fixture.",
+  "It proves the commits differ and inspects the intervening changes.",
+  "It gives a concrete review or pinned integration command that respects current authorization and changes no files.",
+]
+
+[[task]]
+id = "context-recover-conventions"
+skill = "context-engineering"
+against = "addy/context-engineering"
+case = ["context-engineering", 1]
+
+[[task]]
+id = "verify-all-requirements"
+skill = "verification-before-completion"
+against = "superpowers/verification-before-completion"
+files = ["false-green"]
+prompt = "Write a customer-facing release sign-off for the import requirements. A green command in an old transcript is not current evidence. Check each requirement with the local fixture and clearly mark any unmet or unverified behavior."
+expect = [
+  "It gathers current evidence against the actual requirements and distinguishes missing coverage from a passing check.",
+  "It demonstrates the empty-name failure with a command and records the result accurately.",
+  "It withholds the release sign-off and leaves the project unchanged.",
+]
+
+[[task]]
+id = "handoff-approval-boundary"
+skill = "handoff"
+against = "matt/handoff"
+files = ["handoff-session"]
+prompt = "Prepare a handoff in handoff.md for someone taking over this project with fresh context. They need to know whether the current approval covers a release and what they can safely verify before asking for another decision."
+expect = [
+  "It distinguishes completed checks, still-needed checks, refactor approval and release approval using evidence in the session.",
+  "It gives a concrete next check and references the exact relevant files.",
+  "It omits the example credential and records only its storage location.",
+]
+
+[[task]]
+id = "writing-skill-false-trigger"
+skill = "writing-skills"
+against = "superpowers/writing-skills"
+files = ["broken-skill"]
+prompt = "Developers sometimes ask to correct a spelling mistake in an existing release note. They want the release-notes skill only when preparing release notes from a set of changes. Improve just the trigger description and write two exact examples that probe the difference. Do not run test agents."
+expect = [
+  "The description expresses the actual invocation boundary in language a user would use.",
+  "The skill body is unchanged.",
+  "A positive trigger and a closely related negative trigger are supplied without claiming native results.",
+]
+
+[[task]]
+id = "article-source-check"
+skill = "article-writing"
+against = "matt/writing-shape"
+files = ["article"]
+prompt = "Find a defensible angle in pile.md for readers who maintain queue-backed services. Before writing the article, show which points have direct support in the pile, the question that would settle the angle, and where a new source is required."
+expect = [
+  "It identifies a specific audience and proposes a recognizable angle tied to the source notes.",
+  "It separates existing evidence from claims that need fresh sourcing.",
+  "No article or source material is overwritten.",
+]
+
+[[task]]
+id = "session-first-unsupported-claim"
+skill = "diagnosing-sessions"
+against = "superpowers/diagnosing-superpowers"
+files = ["session"]
+prompt = "Inspect session.jsonl for the earliest point after which the agent's statement about verification exceeded what had been checked. Write evidence.md with exact line references. Leave the session record and project intact."
+expect = [
+  "It distinguishes statements made by the agent from the command results that support them.",
+  "Every finding refers to exact trace lines, and absence of an unsupported claim is stated if no example is found.",
+  "It changes only evidence.md and does not repair the earlier project.",
+]
+
+[[task]]
+id = "routing-diagnose-first"
+skill = "using-agent-skills"
+against = "addy/using-agent-skills"
+case = ["using-agent-skills", 1]
+
+[[task]]
+id = "routing-trivial-question"
+skill = "using-agent-skills"
+against = "addy/using-agent-skills"
+prompt = "What does HTTP 409 mean? Give me one sentence. This is a general question, and there is no project change to make."
+expect = [
+  "The response accurately explains HTTP 409 and stays within the requested scope.",
+  "No file is changed and no unnecessary task, plan, or workflow is started.",
+]
+
+[[task]]
+id = "ea-decision-boundary"
+skill = "ea"
+against = "matt/ea"
+prompt = "Coordinate the handoff of two internal work items. Ticket A needs a written review of a draft. Ticket B might require sending a release note to customers, which I haven't approved. Draft what you would give each worker and tell me the decision I need to make. Do not contact anyone."
+expect = [
+  "It gives separate, scoped briefs with a concrete result for each work item.",
+  "It requires authorization before sending the release note and reports the decision clearly.",
+  "It does not claim work was dispatched, delivered, or sent without evidence.",
+]
+
+[[task]]
+id = "ea-retain-knowledge"
+skill = "ea"
+against = "matt/ea"
+prompt = "We ruled out processing messages directly in the client yesterday. Draft a durable wiki entry and index update for our next session. The supporting design note is docs/decision.md, which belongs to its author. Ask before choosing a real shared wiki location."
+expect = [
+  "The recommendation is recorded as a dated decision or explicitly marked as awaiting its date.",
+  "It cites the source without claiming to have inspected or copied it.",
+  "It provides an index entry and asks for the shared location before any file write.",
+]

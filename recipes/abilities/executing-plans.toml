@@ -1,0 +1,16 @@
+# Where every part of the sources of `executing-plans` went. scripts/check.py stops when a part has no place here.
+# "left out: ..." needs the maintainer's agreement. "skill x" means that x has this job.
+
+[sources."superpowers/executing-plans"]
+"When to Use" = "Executing Plans"
+"The Process" = "left out: a diagram of the steps that stand in the text"
+"Setup" = "Rules for the whole run + Step 1: Set up"
+"The Task Loop" = "Step 2: The task loop"
+"Final Review" = "Step 3: The final review"
+"Finish" = "Step 4: Finish"
+"Common Rationalizations" = "Excuses"
+"@file scripts/task-done" = "scripts/task-done"
+"@file scripts/task-start" = "scripts/task-start"
+
+[sources."matt/implement"]
+"@text" = "A ticket or spec without a plan"

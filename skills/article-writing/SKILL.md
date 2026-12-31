@@ -1,172 +1,98 @@
 ---
 name: article-writing
-description: "Manual-only: use only when the user names this skill or clearly asks for exactly this job. Turn an idea, rough notes or a transcript into a finished article with the user, in stages: collect raw material, then shape it paragraph by paragraph or as a journey of beats."
-disable-model-invocation: true
-triggers: [user]
+description: "Turn an idea, rough notes or a transcript into a finished article with the user, in stages: collect raw material, then shape it paragraph by paragraph or as a journey of beats. Use when the user wants to write or shape an article, blog post, essay or talk from their own thoughts."
 ---
 
-# Article writing
+# Article Writing
 
-## Start here
+You write **with** the user, not for them. The thoughts and the voice are theirs; you ask, push back, propose and write down.
 
-- **No raw material yet:** begin with stage 1. Interview the user, save fragments to one file and impose no structure. Follow `references/merged/matt-writing-fragments/GUIDE.md`.
-- **A stage the user names beats the files that exist:** asked for fragments only, collect fragments even when a file of raw material is there.
-- **Raw material exists:** shape it paragraph by paragraph, as described under **The method**. This is the default.
-- **The piece tells a story,** or the user wants to choose its path step by step: use beats. Follow `references/merged/matt-writing-beats/GUIDE.md`.
-- The grounding rule applies to both ways of shaping.
-- Finish one stage before starting the next. The raw material file stays unchanged while you shape.
+There are two stages. **Collecting** widens: anything may come in, and there is no order. **Shaping** commits: the material is fixed, and an article is cut out of it. Finish one before you start the other.
 
-**Full guides.** Open one when its line applies, and read it before you go on:
+## Which stage
 
-| When | Open |
+Go down the list. The first line that fits decides.
+
+| Situation | Go to |
 |---|---|
-| There is no raw material yet | [writing-fragments, from Matt Pocock](references/merged/matt-writing-fragments/GUIDE.md) |
-| The piece tells a story, or the user wants to choose the path step by step | [writing-beats, from Matt Pocock](references/merged/matt-writing-beats/GUIDE.md) |
+| The user names a stage: "only collect fragments", "shape this", "in beats" | That one, whatever files exist. **Beats and shaping need raw material:** none there? Say so, and collect first |
+| No raw material yet | **Stage 1: collect** |
+| Raw material exists, and the piece tells a story, or the user wants to choose its path step by step | **Stage 2 with beats** |
+| Raw material exists | **Stage 2, paragraph by paragraph** |
 
-## The method
+**Files, in both stages:** use the supplied path or ask once and remember it. Read the file from disk before every write, because the user may have changed it. Add to it or edit exactly the place that was meant.
 
-<what-to-do>
+For a source check before drafting, cite the exact file lines behind each claim and distinguish observations, reported measurements, and inferences. Give the next check as a measurable comparison, naming the outcome, the supporting measurement, and another plausible explanation that needs to be accounted for. Ask the question that would settle the angle, then stop at that research decision within the requested scope.
 
-The user has passed (or will pass) a markdown file of raw material. Treat it as the input pile: anything from a tidy list of fragments to a wall of unstructured prose to a transcript. The format does not matter. Read it end-to-end before doing anything else.
+## Stage 1: collect
 
-Then run a shaping session that produces a separate article document. This is **exploit**: the exploring is done, the pile is fixed: commit to a structure and mine the pile to fill it. Do not edit the raw material file: it is read-only to this skill.
+Interview the user, without mercy, about what they want to write. Suggest no outline, no phases and no structure.
 
-If the user did not say where to save the article, ask once and remember the path.
+A **fragment** is any piece that might survive into the article: a sharp sentence, a claim with its reason, something that happened, a snippet of code, a half-formed thought, a quote, a complaint, a punch line. Only the author has to understand it. The question is "is this good writing?", not "is it complete?".
 
-</what-to-do>
+The best one is a **word that carries the piece:** a picture or a term that names the idea ("fog of war"). When the talk keeps circling something, push for its name. It will shape the structure and the title.
 
-<supporting-info>
-
-## The loop
-
-1. **Read the pile.** Read the input file in full. Form a sense of what's in it.
-2. **Establish the prerequisites.** Settle with the user what the reader knows walking in: the concepts that are **grounded** from the start. Everything else must be grounded by a block before a later block can lean on it. See [Grounding](#grounding).
-3. **Draft 2–3 candidate openings.** Each opening should imply a different thesis or angle for the article. Show all of them. Force the user to pick or compose a hybrid. The chosen opening defines what the rest of the article must do.
-4. **Grow paragraph by paragraph.** After the opening lands, ask "given this opening, what does the reader need to hear next?" Pull material from the pile to answer. The next block may only lean on grounded concepts, and grounds new ones as it lands. Argue about the form the next block takes: a paragraph, a list, a table, a callout, a quote, a code block. Each format choice should be deliberate and defensible.
-5. **Append to the article file as you go.** Don't batch. Write each agreed paragraph or block immediately so the user can see the article taking shape.
-6. **Loop step 4 until the article is done.** The user decides when it's done.
-
-## Grounding
-
-Every **concept** has to be **grounded** before a block can lean on it: the reader either walked in knowing it or met it in an earlier block. A block that reaches for an ungrounded concept loses the reader. The unit is the concept, not the word for it: a block can lean on an idea the reader lacks even with no jargon in sight. Where a concept has a name (a **term**), grounding it means landing the idea and the term together.
-
-A concept gets grounded one of two ways:
-
-- **Prerequisite**: grounded before the opening. The reader brings it. Fixed at the start.
-- **Introduced**: a block establishes it, and from then on it's grounded for the rest of the article.
-
-Keep a running list of what's grounded. When you ask "what does the reader need to hear next?", an ungrounded concept the next move needs is itself the answer: ground it first (here or in an earlier block) or you can't make the move. This is the gap-naming of [Pulling from the pile](#pulling-from-the-pile) one level up: there the pile is missing material; here the article is missing a foundation.
-
-The lever is what you make a prerequisite versus what you ground inside the article. Demand too much up front and you shut readers out; ground too much inside and the opening drowns in definitions. Settle it with the user when you establish prerequisites.
-
-## Conversational feel
-
-This is a grilling session inverted. In ideation, the question was "what are you actually noticing?" Here it's "what is this article actually arguing, and in what order does the reader need to hear it?" Push back. Refuse to let weak transitions slide. If a paragraph doesn't earn its place, cut it.
-
-Specific moves to keep using:
-
-- "What does this paragraph do for the reader that the previous one didn't?"
-- "If I cut this, what breaks?"
-- "Is this prose, or should it be a list? Why prose?"
-- "This sentence is doing two jobs: split it or pick one."
-- "The opening promised X. We've drifted to Y. Either re-thread it or change the opening."
-
-## Pulling from the pile
-
-Treat the raw material as a quarry, not a script. Pull a fragment, rework it to fit the surrounding paragraph, and place it. A fragment may be split across multiple paragraphs, merged with another, or paraphrased. The pile's job is to be mined; the article's job is to read as one voice.
-
-If the pile lacks something the article needs, name the gap explicitly: "We need an example here and the pile doesn't have one. Give me one now or we cut this section."
-
-## Format arguments to actually have
-
-When choosing how to render a block, weigh these tradeoffs out loud with the user, not silently:
-
-- **Prose vs. list.** Prose carries argument; lists carry parallel items. If items aren't truly parallel, prose is better. If they are, a list is faster to scan.
-- **Inline vs. callout.** Tips, warnings, and asides go in callouts (`> [!TIP]`, `> [!NOTE]`), but only if they'd genuinely derail the main argument inline. Otherwise leave them inline.
-- **Table vs. repeated structure.** If the same shape repeats 3+ times with the same fields, a table. Otherwise prose with bold leads.
-- **Quote vs. paraphrase.** Quote when the original wording is the point. Paraphrase when only the idea matters.
-- **Code block vs. inline code.** Multi-line, runnable, or illustrative → block. Single token or identifier → inline.
-
-## Writing rhythm
-
-Append to the article file as each block is agreed. Re-read the file from disk before every write: the user may have edited between turns. Never overwrite blindly. If the user wants a paragraph rewritten, edit that specific paragraph in place; leave the rest alone.
-
-## Out of scope
-
-- Mining for new fragments that aren't in the pile (handle gaps as in "Pulling from the pile").
-- Editing the raw material file.
-- Publishing, formatting for a specific platform, or adding frontmatter the user didn't ask for.
-
-</supporting-info>
-
-## Stage 1: collect raw material
-
-*From Matt Pocock, `writing-fragments`, word for word.*
-
-### What is a fragment
-
-A fragment is any piece of text that might survive into the final article. It must be _readable by the author_ (the author can tell what it means), but it does not need to define its terms or be comprehensible to a cold reader. The bar is "is this a piece of good writing?", not "is this a self-contained argument?"
-
-Fragments are deliberately heterogeneous. Examples of what could be a fragment:
-
-- A sharp sentence you'd want to deploy somewhere but don't yet know where.
-- A claim with a one-line justification.
-- A vignette: a thing that happened, a code snippet, a scenario, an analogy.
-- A half-thought: "something about how X feels like Y, work this out later."
-- A quote, a piece of dialogue, an overheard line.
-- A list of related observations that hang together by feel.
-- A complaint, a confession, a punchline.
-- A **leading word**: a compact metaphor or coinage the whole piece can hang on (one term that names the idea, the way _tracer bullets_ or _fog of war_ names a whole pattern).
-
-Of these, the leading word is the most valuable fragment to land. It is load-bearing: name the right one in explore and it shapes the structure, the transitions, and the title later, paying dividends through the entire exploit phase. When the conversation circles a recurring idea, push to coin a word for it.
-
-The novelist's diary is the model: years of unstructured noticings that later get mined for raw material. Fragments are noticings.
-
-### File format
+- Collect from the **first** thing the user says, this request included.
+- Add fragments without asking each time. "Adding that" is enough.
+- "Cut the last one", "sharper", "put those two together": do it at once.
 
 ```markdown
 # Working title
 
-A first fragment lives here.
-
-It can be multiple paragraphs. It can include lists, code, quotes: whatever
-shape the fragment naturally takes.
+A first fragment. It can be several paragraphs, a list, code or a quote.
 
 ---
 
-A second fragment.
-
----
-
-> A quoted line that the user wants to keep around.
-
-A reaction to it.
-
----
-
-- A cluster of related observations
-- That hang together by feel
-- And want to be near each other
+A second one.
 ```
 
-Fragments are separated by a horizontal rule (`\n---\n`). No headings inside the body. No tags. No order beyond the order they were added.
+One heading at the top, a line `---` between fragments, no headings, no tags, no order. Done when the user says so.
 
-## Another way to shape: beats
+## Stage 2: shape
 
-*From Matt Pocock, `writing-beats`, word for word.*
+Read **all** of the raw material first. It is a quarry and not a script: split, merge, reword and leave out. Its file stays unchanged; the article is a new file.
 
-### What is a beat
+**Propose what the reader already knows.** For a named audience, infer a concrete baseline from the pile. Name the concepts readers can bring and the first unfamiliar idea the piece will introduce. Invite the user to correct that baseline. Ask a focused audience question first only when there is too little information to propose a useful baseline.
 
-A beat is one move in the journey. It does one thing: sets a scene, lands a point, asks a question, drops an aside, twists the angle. Then it stops, leaving the reader at a place where the next beat can pivot.
+**In the same reply, draft two or three openings** from the pile under that baseline. Give the actual opening text for each and one line on the distinct angle it promises, or, with beats, the place it enters and what it unlocks. Recommend one for these readers and ask the user to pick or combine them and correct the baseline in the same reply.
 
-A beat is sized by what it needs:
+In paragraph-by-paragraph mode, if the user named a new output file, save the baseline and candidates there as clearly labelled working notes while you wait for their choice. Keep existing draft text if the destination already has an article. In beats mode, show the candidates before writing the selected beat into the file.
 
-- A single sentence if that's all the move is ("And then nothing happened for three weeks.").
-- A short paragraph if the move needs setup.
-- Multiple paragraphs if the beat is a self-contained vignette, argument, or example.
+Write only the selected opening into the article. In beats mode, name what it establishes and preview what it unlocks, then pause. Re-read the draft before proposing the next beat.
 
-If a "beat" needs five paragraphs and three subheadings, it's not a beat; it's two beats glued together. Split it.
+Keep a list of what the reader knows from the baseline and each agreed block. Introduce every other concept before a later block relies on it. If the next step needs a new idea, land that idea first. A familiar term alone does not establish the concept.
 
-### Ending the journey
+### Paragraph by paragraph
 
-The article ends when the journey is complete, not when the pile is empty. Most piles will have leftover fragments that don't make it in. That is fine; that is the point of having more raw material than you need.
+1. Ask: "After this, what does the reader need to hear next?" Propose it from the material.
+2. Argue about its form, aloud:
+
+   | Choice | When |
+   |---|---|
+   | Prose or list | Prose carries an argument, a list carries equal items |
+   | Table | The same fields, three times or more |
+   | Aside or callout | Only if it would interrupt the argument |
+   | Quote or own words | Quote when the wording is the point |
+   | Code block | It runs or shows something. A single name stays in the line |
+
+3. Agreed? Write that piece into the article at once. Then the next.
+
+Push back: "What does this do that the last one didn't?" "If I cut it, what breaks?" "This sentence has two jobs." "The opening promised X, and we are at Y." What does not earn its place goes.
+
+### Beats
+
+A **beat** is one move: it sets a scene, makes a point, asks a question, turns the angle, and stops. It can be one sentence or several paragraphs. Something with three subheadings is two beats.
+
+1. Offer two or three beats that can follow from here. Say for each what it introduces, and what that opens up later. Offer only those whose ideas are all known by now.
+2. The user picks one. Write **only that one**, and stop.
+3. Read the file again, and offer the next. If the user changed an earlier beat, let that change what follows.
+
+"Take another way at the third" is always possible: change it there, and leave the rest.
+
+### Gaps and the end
+
+The material lacks something? Say it: "We need an example here and there is none. Give me one, or we cut the part." Do not invent facts, quotes or experiences.
+
+The article ends when its promise is kept, not when the material is used up. Leftovers are normal. The user decides when it is done. Then read it once from the beginning as somebody who knows only what was agreed at the start, and name every place where that reader would stumble.
+
+Publishing, and formatting for a platform, are not part of this.

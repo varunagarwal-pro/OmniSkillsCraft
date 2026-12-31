@@ -1,0 +1,16 @@
+# Where every part of the sources of `verification-before-completion` went. scripts/check.py stops when a part has no place here.
+# "left out: ..." needs the maintainer's agreement. "skill x" means that x has this job.
+
+[sources."superpowers/verification-before-completion"]
+"Overview" = "Verification Before Completion"
+"The Iron Law" = "Verification Before Completion"
+"The Gate Function" = "The gate"
+"Common Failures" = "The gate"
+"Red Flags - STOP" = "Excuses"
+"Rationalization Prevention" = "Excuses"
+"Key Patterns" = "The gate"
+"When To Apply" = "Verification Before Completion"
+
+[sources."own/evidence-rules"]
+"Facts come from tool calls" = "What a report contains"
+"What a completion report contains" = "What a report contains"

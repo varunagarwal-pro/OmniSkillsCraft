@@ -152,11 +152,11 @@ ask_secret() {
 write_env() {
   local key="$1" value="$2" tmp sq="'\\''"
   [[ -e "$ENV_FILE" ]] || (umask 077 && : > "$ENV_FILE")
-  tmp=$(mktemp)
-  grep -vE "^${key}=" "$ENV_FILE" > "$tmp" || true
-  printf "%s='%s'\n" "$key" "${value//\'/$sq}" >> "$tmp"
-  cat "$tmp" > "$ENV_FILE"
-  rm -f "$tmp"
+  tmp=$(grep -vE "^${key}=" "$ENV_FILE" || true)        # kept in memory: the values are secrets and go in no other file
+  {
+    [[ -z "$tmp" ]] || printf '%s\n' "$tmp"
+    printf "%s='%s'\n" "$key" "${value//\'/$sq}"
+  } > "$ENV_FILE"
   printf -v "$key" '%s' "$value"
   WRITTEN_ENV+=("$key")
   printf '  %s✓ wrote%s %s → %s\n' "$GREEN" "$RESET" "$key" "$ENV_FILE"

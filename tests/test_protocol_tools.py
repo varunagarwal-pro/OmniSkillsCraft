@@ -2,6 +2,8 @@
 import json, os, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
+from tests.scratch import fixture_root
+
 ROOT = Path(__file__).resolve().parent.parent / "protocols"
 GATE = ROOT / "task-tracking/scripts/evidence_gate.py"
 SYNC = ROOT / "fork-maintenance/scripts/check_upstream_sync.py"
@@ -11,7 +13,7 @@ DONE, OPEN, BUSY = "\u2705", "\u2b1c", "\U0001f504"
 
 class Base(unittest.TestCase):
     def setUp(self):
-        tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        tmp = tempfile.TemporaryDirectory(dir=fixture_root(), ignore_cleanup_errors=True)
         self.addCleanup(tmp.cleanup)
         self.repo = Path(tmp.name)
         self.git("init", "-q", "-b", "main")

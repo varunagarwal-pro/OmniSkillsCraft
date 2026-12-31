@@ -1,6 +1,8 @@
 import hashlib, json, os, shutil, stat, subprocess, sys, tempfile, unittest, zipfile
 from pathlib import Path
 
+from tests.scratch import fixture_root
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import build  # noqa: E402
@@ -15,7 +17,7 @@ def run(script, *args, ok=True):
 
 def clone(case):
     """A copy of the repository, for tests that change it."""
-    tmp = Path(tempfile.mkdtemp())
+    tmp = Path(tempfile.mkdtemp(dir=fixture_root()))
     case.addCleanup(shutil.rmtree, tmp, True)
     skip = ("temp", "private-skills", ".git", ".local-leak-patterns.txt")
     shutil.copytree(ROOT, tmp / "repo", ignore=lambda d, names: [n for n in names if n == "__pycache__" or (Path(d) == ROOT and n in skip)])
@@ -29,7 +31,7 @@ def tool(repo, script, *args):
 
 class Install(unittest.TestCase):
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp())
+        self.tmp = Path(tempfile.mkdtemp(dir=fixture_root()))
         self.addCleanup(shutil.rmtree, self.tmp, True)
 
     def test_all_tools_then_uninstall(self):
@@ -73,7 +75,7 @@ class Protocols(unittest.TestCase):
     """Binding rules: only on request, never replaced, and always ahead of the skill."""
 
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp())
+        self.tmp = Path(tempfile.mkdtemp(dir=fixture_root()))
         self.addCleanup(shutil.rmtree, self.tmp, True)
         self.rules = self.tmp / ".agents/protocols"
         self.names = {p.parent.name for p in (ROOT / "protocols").glob("*/PROTOCOL.md")}
@@ -160,7 +162,7 @@ class Safety(unittest.TestCase):
     """The installer must never lose or expose anything that belongs to the user."""
 
     def setUp(self):
-        self.top = Path(tempfile.mkdtemp())
+        self.top = Path(tempfile.mkdtemp(dir=fixture_root()))
         self.addCleanup(shutil.rmtree, self.top, True)
         self.tmp = self.top / "my project"
         self.skills = self.tmp / ".claude/skills"
@@ -485,12 +487,6 @@ class Safety(unittest.TestCase):
 
 
 class Plugins(unittest.TestCase):
-    def test_manual_skills_are_locked_in_plugins_only(self):
-        manual = {p.parent.name for p in (ROOT / "skills").glob("*/.manual-only")}
-        for skill in (ROOT / "skills").glob("*/SKILL.md"):
-            locked = "\ndisable-model-invocation: true\n" in skill.read_text(encoding="utf-8").split("\n---\n")[0] + "\n"
-            self.assertEqual((locked, (skill.parent / "agents/openai.yaml").exists()), (skill.parent.name in manual,) * 2, skill.parent.name)
-
     """The plugin code runs against a stand-in for the agent."""
     COUNT = len(json.loads((ROOT / "skills/index.json").read_text(encoding="utf-8"))["skills"])
 
@@ -570,7 +566,7 @@ class Checks(unittest.TestCase):
 
     def test_nothing_gets_lost_unnoticed(self):
         repo = clone(self)
-        (repo / "skills/test-driven-development/references/merged/matt-tdd/tests.md").write_text("short\n", encoding="utf-8")
+        (repo / "skills/domain-modeling/GLOSSARY-FORMAT.md").write_text("short\n", encoding="utf-8")
         f = repo / "skills/android-service-reliability/SKILL.md"
         f.write_text(f.read_text(encoding="utf-8").replace("oom_score_adj", "x"), encoding="utf-8", newline="\n")
         code, out = tool(repo, "check.py")
@@ -578,12 +574,12 @@ class Checks(unittest.TestCase):
         self.assertIn("in no built skill", out)
         self.assertIn("no longer mentions 'oom_score_adj'", out)
 
-    def test_a_guide_needs_a_reason_to_be_opened(self):
+    def test_a_written_skill_takes_no_stacked_parts(self):
         repo = clone(self)
         f = repo / "recipes/skills.toml"
         text = f.read_text(encoding="utf-8")
-        f.write_text(text.replace('when = { "own/evidence-rules"', 'when = { "own/other"', 1), encoding="utf-8", newline="\n")
-        self.assertIn("when to open its guide", tool(repo, "build.py")[1])
+        f.write_text(text.replace('name = "grilling"\nwritten = true\n', 'name = "grilling"\nwritten = true\nrules = "- x"\n', 1), encoding="utf-8", newline="\n")
+        self.assertIn("belongs into its text", tool(repo, "build.py")[1])
 
     def test_licence_follows_the_origin(self):
         repo = clone(self)
@@ -606,7 +602,7 @@ class Checks(unittest.TestCase):
         self.assertEqual({p: p.stat().st_size for p in repo.rglob("*") if p.is_file()}, before)
 
     def test_build_refuses_a_folder_in_use(self):
-        tmp = Path(tempfile.mkdtemp())
+        tmp = Path(tempfile.mkdtemp(dir=fixture_root()))
         self.addCleanup(shutil.rmtree, tmp, True)
         (tmp / "skills").mkdir()
         self.assertIn("not empty", run("build.py", "--out", tmp, ok=False))
@@ -621,7 +617,7 @@ class Regressions(unittest.TestCase):
     """One test for each fault found in review."""
 
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp())
+        self.tmp = Path(tempfile.mkdtemp(dir=fixture_root()))
         self.addCleanup(shutil.rmtree, self.tmp, True)
 
     def count(self, folder):
@@ -679,16 +675,22 @@ class Regressions(unittest.TestCase):
         git = lambda *a: subprocess.run(["git", "-C", str(self.tmp), "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True, text=True).stdout
         git("init", "-q")
         (self.tmp / "a.txt").write_text("old\n")
-        git("add", "a.txt")
+        (self.tmp / ".gitignore").write_text("/temp/\n")
+        git("add", "a.txt", ".gitignore")
         git("commit", "-qm", "base")
-        (self.tmp / "a.txt").write_text("changed\n")
+        self.install("claude", "--skill", "subagent-driven-development", "--profile", "phase-cadence")
+        (self.tmp / "a.txt").write_text("staged only\n")
+        git("add", "a.txt")
+        (self.tmp / "a.txt").write_text("old\n")
         (self.tmp / "new file.txt").write_text("brand new\n")
-        script = ROOT / "profiles/files/subagent-driven-development/scripts/phase-diff"
-        subprocess.run(["bash", str(script), "out/review.diff"], cwd=self.tmp, check=True, capture_output=True)
-        out = (self.tmp / "out/review.diff").read_text()
-        self.assertIn("+changed", out)
+        script = self.tmp / ".claude/skills/subagent-driven-development/scripts/phase-diff"
+        subprocess.run(["bash", str(script), "temp/review.diff", "--staged", "a.txt",
+                        "--unstaged", "a.txt", "--new", "new file.txt"],
+                       cwd=self.tmp, check=True, capture_output=True)
+        out = (self.tmp / "temp/review.diff").read_text()
+        self.assertIn("+staged only", out.split("## Staged")[1].split("## Not staged")[0])
         self.assertIn("+brand new", out)
-        self.assertEqual(git("diff", "--cached", "--name-only"), "")
+        self.assertEqual(git("diff", "--cached", "--name-only").strip(), "a.txt")
 
     def test_remote_logo_is_off_by_default(self):
         js = (ROOT / "skills/brainstorming/scripts/server.cjs").read_text(encoding="utf-8")
@@ -719,7 +721,7 @@ class Documents(unittest.TestCase):
 
 class AgentsFile(unittest.TestCase):
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp())
+        self.tmp = Path(tempfile.mkdtemp(dir=fixture_root()))
         self.addCleanup(shutil.rmtree, self.tmp, True)
 
     def test_created_when_missing(self):
@@ -739,7 +741,7 @@ class AgentsFile(unittest.TestCase):
 
 class SkillScripts(unittest.TestCase):
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp())
+        self.tmp = Path(tempfile.mkdtemp(dir=fixture_root()))
         self.addCleanup(shutil.rmtree, self.tmp, True)
 
     def script(self, path, *args):
@@ -800,6 +802,28 @@ class SkillScripts(unittest.TestCase):
         self.assertEqual((code, f.read_bytes().decode("utf-8")), (0, good), out)
         f.write_bytes("a\ufffdb\n".encode("utf-8"))
         self.assertEqual(self.script("text-encoding-repair/scripts/scan_text.py", f, "--fix", "--apply")[0], 1)
+
+    def test_bump_version_updates_kotlin_setters_and_refuses_computed_values(self):
+        app = self.tmp / "app"
+        app.mkdir()
+        gradle = app / "build.gradle.kts"
+        old = 'versionCode.set(57)\nversionName.set("2.3.9")\n'
+        script = "android-release-engineering/scripts/bump_version.py"
+        args = ("--project", self.tmp, "--name", "2.4.0", "--code", 58)
+        gradle.write_text(old, encoding="utf-8")
+        code, output = self.script(script, *args, "--dry-run")
+        self.assertEqual(code, 0, output)
+        self.assertEqual(gradle.read_text(encoding="utf-8"), old)
+        code, output = self.script(script, *args)
+        self.assertEqual(code, 0, output)
+        self.assertEqual(gradle.read_text(encoding="utf-8"), 'versionCode.set(58)\nversionName.set("2.4.0")\n')
+        for key, literal, expression in (("versionCode", "57", "57 + offset"), ("versionName", '"2.3.9"', '"2.3.9" + suffix')):
+            with self.subTest(key=key):
+                computed = old.replace(f"{key}.set({literal})", f"{key}.set({expression})")
+                gradle.write_text(computed, encoding="utf-8")
+                code, output = self.script(script, *args)
+                self.assertNotEqual(code, 0, output)
+                self.assertEqual(gradle.read_text(encoding="utf-8"), computed)
 
     GOOD = ["\u201eSpa\u00df\u201c \u201eCAF\u00c9\u201c", "\u00abCAF\u00c9\u00bb", "\u201cAV\u00d3\u201d", "\u201ePR\u0158\u00cd\u201c", "\u201eT\u00d3\u201c", "\u201cC\u00d4\u201d", "\u201cB\u00dcY\u00dc\u201d",
             "\u00d7\u2026\u00d7\u2026\u00d7\u2026", "IRM\u00c3\u00a0e", "\u00abol\u00e1\u00bb\u2026", "\u00abTom\u00e1\u0161\u00bb", "IRM\u00c3\u2013disse", "CAF\u00c9\u2019s", "4\u00d7\u20136\u00d7", "\u00abcaf\u00e9\u2026\u00bb"]
@@ -937,7 +961,7 @@ class SkillScripts(unittest.TestCase):
 
 class Sync(unittest.TestCase):
     def fake_upstream(self):
-        tmp = Path(tempfile.mkdtemp())
+        tmp = Path(tempfile.mkdtemp(dir=fixture_root()))
         self.addCleanup(shutil.rmtree, tmp, True)
         for d in (ROOT / "sources" / "superpowers").iterdir():
             shutil.copytree(d, tmp / "skills" / d.name)
@@ -950,16 +974,17 @@ class Sync(unittest.TestCase):
         up = self.fake_upstream()
         f = up / "skills" / "systematic-debugging" / "SKILL.md"
         f.write_text(f.read_text(encoding="utf-8") + "\nnew line\n", encoding="utf-8")
-        before = (ROOT / "sources/superpowers/systematic-debugging/SKILL.md").read_bytes()
-        out = run("sync.py", "--superpowers", up)
+        repo = clone(self)
+        before = (repo / "sources/superpowers/systematic-debugging/SKILL.md").read_bytes()
+        out = tool(repo, "sync.py", "--superpowers", up)[1]
         self.assertIn("CHANGED  systematic-debugging  -> diagnosing-bugs", out)
-        self.assertEqual(before, (ROOT / "sources/superpowers/systematic-debugging/SKILL.md").read_bytes())
+        self.assertEqual(before, (repo / "sources/superpowers/systematic-debugging/SKILL.md").read_bytes())
 
-    def test_a_lifted_file_names_every_skill_that_uses_it(self):
+    def test_a_shared_file_names_every_skill_that_uses_it(self):
         up = self.fake_upstream()
         with open(up / "skills/brainstorming/builder-check-prompt.md", "a", encoding="utf-8") as f:
             f.write("\nnew\n")
-        self.assertRegex(run("sync.py", "--superpowers", up), r"CHANGED  brainstorming  -> .*spec-driven-development")
+        self.assertRegex(tool(clone(self), "sync.py", "--superpowers", up)[1], r"CHANGED  brainstorming  -> .*spec-driven-development")
 
     def test_broken_upstream_changes_nothing(self):
         repo = clone(self)
@@ -971,8 +996,9 @@ class Sync(unittest.TestCase):
         self.assertEqual(code, 0, out)
         same()
         (up / "skills/more/tdd").mkdir(parents=True)
-        for d in list((up / "skills").iterdir())[1:]:
-            shutil.rmtree(d)
+        for d in (up / "skills").iterdir():
+            if d.name != "brainstorming":
+                shutil.rmtree(d)
         self.assertIn("more than half", tool(repo, "sync.py", "--superpowers", up, "--apply")[1])
         shutil.rmtree(up / "skills")
         (up / "skills").mkdir()
@@ -986,14 +1012,16 @@ class Sync(unittest.TestCase):
 
     def test_apply_takes_the_change(self):
         repo, up = clone(self), self.fake_upstream()
-        with open(up / "skills/brainstorming/SKILL.md", "a", encoding="utf-8", newline="\n") as f:
-            f.write("\nbrand new line\n")
+        for name in ("brainstorming", "receiving-code-review"):               # one of several sources, and one kept as it is
+            with open(up / f"skills/{name}/SKILL.md", "a", encoding="utf-8", newline="\n") as f:
+                f.write("\nbrand new line\n")
         code, out = tool(repo, "sync.py", "--superpowers", up)
         self.assertIn("--no-index", out)
+        self.assertIn("BY HAND  our own text needs a look: brainstorming", out)
         self.assertIn("brand new line", (repo / "temp/upstream/superpowers/brainstorming/SKILL.md").read_text(encoding="utf-8"))
         code, out = tool(repo, "sync.py", "--superpowers", up, "--apply")
         self.assertEqual(code, 0, out)
-        for rel in ("sources/superpowers/brainstorming/SKILL.md", "skills/brainstorming/SKILL.md"):
+        for rel in ("sources/superpowers/brainstorming/SKILL.md", "sources/superpowers/receiving-code-review/SKILL.md", "skills/receiving-code-review/SKILL.md"):
             self.assertIn("brand new line", (repo / rel).read_text(encoding="utf-8"))
         self.assertEqual(json.loads((repo / "sources/UPSTREAM.json").read_text(encoding="utf-8"))["superpowers"]["commit"], "unknown")
         self.assertEqual(list(repo.rglob("*.swap-*")), [])

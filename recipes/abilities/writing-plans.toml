@@ -1,0 +1,41 @@
+# Where every part of the sources of `writing-plans` went. scripts/check.py stops when a part has no place here.
+# "left out: ..." needs the maintainer's agreement. "skill x" means that x has this job.
+
+[sources."superpowers/writing-plans"]
+"Overview" = "Writing Plans"
+"Scope Check" = "Step 1: Read"
+"File Structure" = "Step 2: Lay out the files"
+"Task Right-Sizing" = "Step 3: Cut the tasks"
+"Step Granularity" = "What a step contains"
+"Plan Document Header" = "Step 4: Write the plan"
+"Task Structure" = "Step 4: Write the plan"
+"What a Step Contains" = "What a step contains"
+"Self-Review" = "Step 5: Check it against the spec"
+"Execution Handoff" = "Step 6: Hand it over"
+
+[sources."addy/planning-and-task-breakdown"]
+"Overview" = "left out: says the same as the skill as a whole, in general words"
+"When to Use" = "Writing Plans"
+"The Planning Process" = "Step 3: Cut the tasks"
+"Step 1: Enter Plan Mode" = "Step 1: Read"
+"Step 4: Write Tasks" = "Step 4: Write the plan"
+"Step 5: Order and Checkpoint" = "Step 3: Cut the tasks + Step 4: Write the plan"
+"Task Sizing Guidelines" = "Step 3: Cut the tasks"
+"Output Files" = "Step 4: Write the plan"
+"Plan Document Template" = "Step 4: Write the plan"
+"Parallelization Opportunities" = "Step 3: Cut the tasks"
+"Common Rationalizations" = "Excuses"
+"Red Flags" = "Step 5: Check it against the spec"
+"Verification" = "Step 5: Check it against the spec"
+"See Also" = "skill using-agent-skills"
+
+[sources."matt/to-tickets"]
+"Process" = "Step 3: Cut the tasks"
+"1. Gather context" = "Step 1: Read"
+"2. Explore the codebase (optional)" = "Step 1: Read + Step 3: Cut the tasks"
+"4. Quiz the user" = "skill to-tickets"
+"5. Publish the tickets to the configured tracker" = "skill to-tickets"
+"Parent (optional)" = "skill to-tickets"
+"What to build" = "skill to-tickets"
+"Acceptance criteria" = "skill to-tickets"
+"Blocked by" = "skill to-tickets"

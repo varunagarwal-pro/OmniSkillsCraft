@@ -1,0 +1,2 @@
+- [x] Task 1: Read a CSV file
+- [ ] Task 2: Show errors per row

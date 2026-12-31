@@ -1,0 +1,57 @@
+name: upstream-sync
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+    inputs:
+      source:
+        description: 'Upstream source to check (all, addy, matt, superpowers)'
+        required: false
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - addy
+          - matt
+          - superpowers
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.13'
+      - name: Check for upstream skill updates
+        id: sync
+        shell: bash
+        run: |
+          SOURCE="${{ inputs.source || 'all' }}"
+          set +e
+          python -B scripts/sync.py --fetch "$SOURCE" --check-only | tee upstream-check.txt
+          RC=${PIPESTATUS[0]}
+          set -e
+          echo "rc=$RC" >> "$GITHUB_OUTPUT"
+          if [ "$RC" -ne 0 ] && [ "$RC" -ne 2 ]; then
+            exit "$RC"
+          fi
+      - name: Summarize status
+        shell: bash
+        run: |
+          if [ "${{ steps.sync.outputs.rc }}" = "2" ]; then
+            echo "## Upstream Updates Available" >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "Run \`python scripts/sync.py --fetch ${{ inputs.source || 'all' }}\` locally to review diffs and apply with the preview's \`--expect\` SHA-256 hash." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "## Up to Date" >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "All checked upstream collections match \`sources/UPSTREAM.json\`." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo '```text' >> "$GITHUB_STEP_SUMMARY"
+          cat upstream-check.txt >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"

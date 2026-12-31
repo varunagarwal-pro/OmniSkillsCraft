@@ -1,5 +1,3 @@
 interface:
   display_name: "To tickets"
   short_description: "A plan must become tickets that show what blocks what"
-policy:
-  allow_implicit_invocation: false

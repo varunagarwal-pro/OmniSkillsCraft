@@ -10,11 +10,11 @@ lists.
 | Account / org identifiers | `<ORG-n>` | UUIDs and ids labelled account, org, owner, tenant, workspace, team |
 | Secrets | `<SECRET-n>` | API keys, tokens, passwords, bearer strings, private keys, anything assigned to a variable named like `*_KEY`, `*_TOKEN`, `*_SECRET`, `PASSWORD`, `Authorization` |
 | Hosts and addresses | `<HOST-n>` | hostnames that are not public package or docs domains, IPv4/IPv6 addresses, internal URLs |
-| Home and project paths | `~/<PROJECT-n>/<PATH-n>` | remove account-name segments under a home directory (`~`), and replace non-superpowers project, client, directory, and filename segments outside `PUBLIC_REPOS` with `<PROJECT-n>` / `<PATH-n>` |
+| Home and project paths | `~/<PROJECT-n>/<PATH-n>` | remove account-name segments under a home directory (`~`), and replace other project, client, directory, and filename segments outside `PUBLIC_REPOS` with `<PROJECT-n>` / `<PATH-n>` |
 | Repositories and branches | `<REPO-n>`, `<BRANCH-n>` | repository names, slugs, remote URLs, and non-default git branch names (`main`, `master`, `dev` stay) unless the repository is in `PUBLIC_REPOS` |
 | Proprietary terms | `<PROPRIETARY-n>` | each term in `PROPRIETARY`, case-insensitive, whole-word |
 
-Session ids, tool names, skill names, superpowers file paths relative to the
+Session ids, tool names, skill names, skill file paths relative to the
 install root, model ids, harness versions, and line numbers are kept: the
 bundle is useless without them.
 

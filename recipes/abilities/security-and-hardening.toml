@@ -1,0 +1,23 @@
+# Where every part of the sources of `security-and-hardening` went. scripts/check.py stops when a part has no place here.
+# "left out: ..." needs the maintainer's agreement. "skill x" means that x has this job.
+
+[sources."addy/security-and-hardening"]
+"Overview" = "Security and Hardening"
+"When to Use" = "left out: says the same as the skill as a whole, in general words"
+"Process: Threat Model First" = "Step 1: Think like an attacker"
+"The Three-Tier Boundary System" = "Step 2: Build it safely"
+"Ask First (Requires Human Approval)" = "Limits on you, the agent"
+"Hardening Controls" = "Step 2: Build it safely + references/hardening-patterns.md"
+"Dependencies and supply chain" = "Step 3: Dependencies"
+"Personal data and privacy" = "Step 4: Personal data"
+"Review Checklist" = "Step 5: Check it"
+"Common Rationalizations" = "Excuses"
+"Red Flags" = "Step 5: Check it"
+"Verification" = "Step 5: Check it"
+"@file references/hardening-patterns.md" = "references/hardening-patterns.md"
+
+[sources."own/credential-and-edge-guardrails"]
+"Credential files" = "Limits on you, the agent"
+"Sign-in and edge protection" = "Limits on you, the agent"
+"Check before acting" = "Limits on you, the agent"
+"Audit for drift" = "Limits on you, the agent"

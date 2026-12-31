@@ -1,0 +1,23 @@
+# Where every part of the sources of `article-writing` went. scripts/check.py stops when a part has no place here.
+# "left out: ..." needs the maintainer's agreement. "skill x" means that x has this job.
+
+[sources."matt/writing-shape"]
+"The loop" = "Stage 2: shape + Paragraph by paragraph"
+"Grounding" = "Stage 2: shape"
+"Conversational feel" = "Paragraph by paragraph"
+"Pulling from the pile" = "Stage 2: shape + Gaps and the end"
+"Format arguments to actually have" = "Paragraph by paragraph"
+"Writing rhythm" = "Which stage"
+"Out of scope" = "Gaps and the end"
+
+[sources."matt/writing-fragments"]
+"What is a fragment" = "Stage 1: collect"
+"File format" = "Stage 1: collect"
+"Writing rhythm" = "Stage 1: collect + Which stage"
+
+[sources."matt/writing-beats"]
+"Grounding" = "Stage 2: shape"
+"What is a beat" = "Beats"
+"Pulling from the pile" = "Stage 2: shape"
+"Ending the journey" = "Gaps and the end"
+"Writing rhythm" = "Beats + Which stage"

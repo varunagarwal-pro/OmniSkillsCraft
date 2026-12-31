@@ -53,6 +53,8 @@ if [ $# -ne 1 ]; then
 fi
 
 plan=$1
+case "$plan" in [A-Za-z]:\\*) plan=${plan//\\//} ;; esac
+
 [ ! -e "$plan" ] || [ -f "$plan" ] || { echo "no such plan file: $plan" >&2; exit 2; }
 
 slug=$(basename "$plan" .md)
@@ -196,7 +198,9 @@ claim_candidate() {
     [ "$(cat "$cand/plan-path")" = "$plan_id" ] && { dir=$cand; return 0; }
     return 1
   fi
-  tmp_marker="$cand/.plan-path.$$"
+  mkdir -p -- "$root/temp" || return 1
+  tmp_marker=$(mktemp "$root/temp/.omniskillscraft-plan-path.XXXXXX") || return 1
+
   { printf '%s\n' "$plan_id" > "$tmp_marker"; } 2>/dev/null || { rm -f -- "$tmp_marker"; tmp_marker=""; return 1; }
   if ln "$tmp_marker" "$cand/plan-path" 2>/dev/null; then
     rm -f -- "$tmp_marker"

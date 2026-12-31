@@ -11,7 +11,7 @@
 python scripts/install.py --tool gemini --project /path/to/project
 ```
 
-Skills go to `.agents/skills` and commands to `.gemini/commands`. With `--scope user` they go to `~/.gemini`.
+Skills go to `.agents/skills`, commands to `.gemini/commands`, and the reviewers that `/ship`, `/a11y` and `/webperf` use to `.gemini/agents`. With `--scope user` they go to `~/.gemini`.
 
 **As an extension** (all skills and commands):
 
@@ -42,5 +42,5 @@ Gemini CLI reads `GEMINI.md`. To use your `AGENTS.md`, add this to `.gemini/sett
 ## Check, update, remove
 
 - `/skills list` shows what was found.
-- Installer: install again, or `--uninstall`.
+- Installer: use [`--update`](README.md#6-update) or `--uninstall`.
 - Extension: `gemini extensions update omniskillscraft` and `gemini extensions uninstall omniskillscraft`.

@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Usage: task-start PLAN_FILE TASK_NUMBER
+# Prints the bound task brief, full starting commit and approval generation.
+set -eu
+here=$(cd "$(dirname "$0")/../../subagent-driven-development/scripts" && pwd)
+source "$here/run-plan-workflow"
+run_plan_workflow task-start "$@"

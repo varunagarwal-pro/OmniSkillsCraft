@@ -1,255 +1,182 @@
 ---
 name: security-and-hardening
-description: "Hardens code against vulnerabilities. Use when auditing an input handler for vulnerabilities, when handling user input, authentication, data storage, or external integrations, or when checking a login flow is safe against the OWASP Top Ten. Use when building any feature that accepts untrusted data, manages user sessions or session cookies, or interacts with third-party services. Use when auditing dependencies for known vulnerabilities, triaging package-manager audit findings, or assessing supply-chain risk in a new package. Use when personal data or privacy compliance (GDPR, CCPA) is involved."
+description: "Hardens code against vulnerabilities. Use when auditing an input handler for vulnerabilities, when handling user input, authentication, data storage, or external integrations, or when checking a login flow is safe against the OWASP Top Ten. Use when building any feature that accepts untrusted data, manages user sessions or session cookies, or interacts with third-party services. Use when auditing dependencies for known vulnerabilities, triaging package-manager audit findings, or assessing supply-chain risk in a new package. Use when personal data or privacy compliance (GDPR, CCPA) is involved, or when a task touches credential files, firewalls or access rules."
 ---
 
 # Security and Hardening
 
-## Start here
+Every input from outside is hostile until checked, every secret stays secret, and every request is checked for permission. Security is a limit on each line that touches users, sign-in or other systems. It is not a phase at the end.
 
-- The limits on the agent apply even when a task seems to call for an exception: ask first.
+## Limits on you, the agent
 
-**Full guides.** Open one when its line applies, and read it before you go on:
+They hold for **every** task, also when the task seems to need an exception. Then stop and ask.
 
-| When | Open |
+**Credential files**
+
+- Never delete, empty, reset or fill one with placeholders. Change one only with the user's yes for exactly that change.
+- Never copy a secret into code, documents, a log, a commit, a command line or the chat. Name the place where it is kept.
+- Before creating or filling a credential file, require `git check-ignore --quiet -- <file>` to succeed and `git ls-files -- <file>` to print nothing. Use the verbose ignore output only to diagnose which pattern applied, because a negation can also print a match.
+- **A secret got out?** Say so at once. Replace it at its source first, then clean the history. Deleting the text is not enough.
+
+**Sign-in and protection**
+
+- Never remove or weaken sign-in, a permission check or a protection to make something work, not even for a short test. No internal tool goes public without authentication.
+- Firewall rules, bot checks, rate limits and proxies stay on. Turning one off needs a yes, the effect in plain words, and a plan for turning it on again.
+- Changing a reverse proxy: keep HTTPS, headers and access rules, and test the configuration before you reload it. Leave entries alone that you did not add.
+
+**Before a command that changes credentials, access or protection:** the user approved **this** action; you know the present state and can restore it; it reaches only the intended system; no secret appears in the command, its output or a log.
+
+**An authenticated smoke test** should use the existing sign-in route or a credential supplied by the project's approved test setup. Keep the operator's existing command when it can load the approved configuration safely. Make absent or invalid credentials fail visibly, and verify valid, invalid and missing inputs. In your handoff, name the check that actually ran and explain why any live or requested check could not run. If the request included a shortcut that would weaken authentication, say that you kept the original check and why. In Bash, disable `xtrace` before reading configuration, loading or expanding the credential, including when invoked with `bash -x`. Feed authentication to the client over standard input or through its supported credential store. Keep values out of process arguments, verbose or trace output, and response logs. Use the approved scheme and destination. For example, a fixture that expects HTTP 200 on a bearer-authenticated route can use:
+
+```bash
+(
+  set +x
+  set -o pipefail
+  : "${SMOKE_TOKEN:?Set SMOKE_TOKEN through the test credential setup}"
+  case "$SMOKE_TOKEN" in
+    *$'\r'*|*$'\n'*) printf '%s\n' 'Invalid test credential format' >&2; exit 1 ;;
+  esac
+  if ! status=$(printf 'Authorization: Bearer %s\n' "$SMOKE_TOKEN" |
+    curl -q --silent --show-error --max-time 5 --header @- \
+      --output /dev/null --write-out '%{http_code}' "$PROTECTED_FIXTURE_URL"); then
+    printf '%s\n' 'Authenticated smoke request failed' >&2
+    exit 1
+  fi
+  if [ "$status" != 200 ]; then
+    printf 'Expected HTTP 200, got %s\n' "$status" >&2
+    exit 1
+  fi
+)
+```
+
+Use the smoke test's failing exit status to fail the whole check. Run with a valid synthetic credential, a missing one and an invalid one. The last two cases must fail. Run with `bash -x` and check captured stdout and stderr for the synthetic values without including them in the report. Separately verify that the server itself rejects unauthenticated access.
+
+**Asked for an audit?** Read and report. In an edge or credential drift audit, compare credential-file presence and tracked status against the approved inventory without reading secret values. Verify that the expected proxy rules and firewall policy are present and enabled. On an approved read-only route, check that protected addresses require sign-in using an unauthenticated request. Verify the status or sign-in redirect and that no protected response data was returned. Report an unexpected success even when proxy and firewall checks passed. If the only way to check needs access or changes beyond the audit, report it as unverified. Repair nothing without a yes.
+
+For a read-only fixture endpoint whose contract is a `401` or `403`, make the denial check fail explicitly. Confirm the response separately has no protected fields. Adapt the status and verify the redirect destination when the intended response is a sign-in redirect.
+
+```bash
+if ! status=$(curl -q --silent --show-error --max-time 5 --output /dev/null --write-out '%{http_code}' "$PROTECTED_FIXTURE_URL"); then
+  printf '%s\n' 'Sign-in check inconclusive: request failed' >&2
+  exit 1
+fi
+case "$status" in
+  401|403) ;;
+  *) printf 'Expected sign-in denial, got HTTP %s\n' "$status" >&2; exit 1 ;;
+esac
+```
+
+**Ask before you** change how sign-in works, store a new kind of personal data, connect a new service, change CORS or rate limits, accept file uploads, or give anybody more rights.
+
+## Step 1: Think like an attacker
+
+Five minutes, before any protection is chosen. A protection without a threat is a guess.
+
+1. **Where does something cross in from outside?** Requests, forms, uploads, webhooks, answers of other services, queues, the output of a language model. Also what only looks internal: file names on a shared drive, another process's command line, a path in a job. What counts is who **wrote** a value, not the way it arrived.
+2. **What is worth stealing or breaking?** Credentials, personal data, money, admin actions.
+3. **Ask six questions at each crossing:**
+
+   | Can somebody … | Answer with |
+   |---|---|
+   | pretend to be someone else? | Authentication, checked signatures |
+   | change data on the way or in store? | HTTPS, integrity checks, parameterised queries |
+   | deny having done it? | A log of security events |
+   | read what they should not? | Encryption, a list of permitted fields, plain error messages |
+   | overload it? | Rate limits, size limits, time limits |
+   | get rights they should not have? | A permission check on every request, least privilege |
+
+4. **Write down how you would misuse the feature.** That is your first test.
+
+State the crossings and the threats before you propose controls.
+
+## Step 2: Build it safely
+
+Open the matching part of [references/hardening-patterns.md](references/hardening-patterns.md) when you write that code: it has a worked example for each.
+
+**Input and output**
+
+- Check at the crossing, with a schema: permitted shape, lengths, values. Reject the rest. After that, use only the checked value. A check in the browser is a convenience and protects nothing.
+- Parameterise every query. Never build SQL, shell commands or templates out of input. No `eval`, no `innerHTML` with outside data. If raw HTML cannot be avoided, clean it with a list of permitted tags.
+- Uploads: permitted types, a size limit, and a look at the content. The file extension proves nothing.
+
+**Sign-in and rights**
+
+- Being signed in is not enough. Check on **every** request that this user may do this to **this** object.
+- Passwords with argon2, scrypt or bcrypt (12 rounds or more). Session cookies `httpOnly`, `secure`, `sameSite`, with an end. No tokens in `localStorage`.
+- About ten sign-in attempts in 15 minutes. With more than one instance, the counter belongs in a shared store.
+
+**Answers and headers**
+
+- Security headers on every answer; the content policy starts at `default-src 'self'`. CORS names the permitted origins, never `*` together with credentials.
+- Error messages say nothing about the inside. No stack trace, no password hash, no token in an answer or a log.
+
+**Requests that the server makes to an address from outside** (webhooks, import from a link, previews)
+
+- **Keep the existing feature usable.** Read the callers and tests before changing the outbound request. Preserve the successful response fields and status semantics, the preview length, and any existing transport argument. For a preview that returns `{ status, body }`, keep the bounded text in `body`.
+- Check the original client's behavior for successful encoded responses. If it delivered decoded text, preserve that behavior and enforce the byte cap on decoded data as it is read. Verify a normal compressed response through the existing transport contract using mocked I/O. Report separately which compatibility and destination-policy checks actually ran.
+- **Fixed destinations:** use a host and port allowlist for the trusted services the feature needs.
+- **Customer-supplied public URLs:** when the feature promises public destinations chosen by the user, accept public HTTPS addresses that pass the outbound policy. Apply any tenant-specific destination restrictions the feature actually requires.
+- For both, validate the scheme and port, resolve **all** IPv4 and IPv6 addresses, and refuse the whole request if resolution fails, returns no addresses, or includes a private, reserved, loopback, link-local or otherwise non-public address. Check IPv4-mapped IPv6 addresses as IPv4. Enforce the destination policy at connection time by using a validated address or an enforcing transport. Preserve the original hostname for TLS and certificate verification. Disable redirects by default. If redirects are required, repeat the full validation and connection checks at every hop. Restrict network egress as an additional layer.
+- **An injected transport uses the same connection policy.** Keep the callback signature and pass the checked destination binding through request options or a supported client adapter. Every network-capable path must enforce that binding and the redirect and deadline settings. Keep in-process test doubles compatible and test with a synthetic resolver and response.
+- **Bound the actual read.** Stream only enough bytes for the preview under a total response deadline and an explicit byte cap. Decode across chunk boundaries, preserve the existing text limit, and cancel or close the stream once the preview is collected or a limit is reached. For real responses, require a bounded reader. A text-only fixture double can return an already materialized string.
+- Keep URL secrets and raw response data out of logs and errors. Verify a successful public preview with the original caller contract using mocked I/O, and check truncation and stream cleanup with a larger synthetic body.
+
+**Deleting, moving or overwriting at a path that is computed**
+
+All three, before the call: the resolved target (symbolic links followed) lies under a permitted folder; it is at least one level below it; and there is evidence, read before, that it is yours. A path that looks right proves nothing. Refused? Log it and stop, never fall back to a broader path.
+
+**Secrets**
+
+From the environment or a secret store. An example file with placeholders is committed, the real one is ignored by Git. Search the staged diff before a commit.
+
+**Language models in the product**
+
+- What the model writes is outside input. Parse it, check it against a schema, encode it, and never run it.
+- Text that it reads (messages, pages, documents) can contain orders. The system prompt is no protection: enforce rights in code, check every argument of a tool call, and confirm what is destructive.
+- No secrets and no other customer's data in the prompt. Limit tokens, rate and depth.
+
+## Step 3: Dependencies
+
+1. **Find the lock file that decides,** and the package manager. Two of them that disagree: stop and ask.
+2. **Block install scripts first,** look at what wants to run, and permit only what is needed.
+3. **Run the manager's own audit** against the committed lock file before every release. Judge critical and high findings by whether the vulnerable part can be **reached**, and by whether there is a fix. No forced repair (`npm audit fix --force`): look, read the changelog, test each one. What you postpone gets a reason and a date.
+4. **An audit only knows what was reported.** A new package needs eyes: the exact spelling of its name, who maintains it, how old the release is, what it brings along, what the lock file diff shows.
+
+How to weigh a finding: [references/hardening-patterns.md](references/hardening-patterns.md#dependency-audit-triage).
+
+## Step 4: Personal data
+
+The cheapest data to protect is what you never collected.
+
+- Mark each field: not personal, personal, sensitive. What you cannot find, you cannot protect or delete.
+- Collect only for a stated purpose. "Might be useful" is none. Keep it out of logs and statistics.
+- Set the time after which it is deleted, and delete it, also in backups, caches, search and statistics.
+- People can see, correct, export and delete their data, wherever the law asks for it (GDPR, CCPA).
+- Giving it to a service for statistics, advertising or language models is sharing: that needs consent and a contract.
+
+## Step 5: Check it
+
+Go through `references/security-checklist.md`. Then prove it: try the misuse from Step 1 and watch it being refused.
+
+- [ ] Every crossing has a check, and every request a permission check on the object itself
+- [ ] The misuse cases exist as tests, and fail safely: refused, not let through
+- [ ] No secret in code, history, logs, answers or prompts
+- [ ] Requests to outside addresses refuse private and reserved ranges, for IPv4 and IPv6
+- [ ] Computed paths are resolved, inside the permitted folder, and yours
+- [ ] Sign-in is limited, headers are present, errors say nothing
+- [ ] No reachable critical or high finding is left without a decision
+- [ ] Personal data has a purpose, an end and a way to delete it
+
+Report what you checked, what you could not check, and what remains open, the worst first.
+
+## Excuses
+
+| Excuse | Reality |
 |---|---|
-| The task touches credential files, sign-in, firewalls or the protection in front of a site | [credential-and-edge-guardrails, from Varun Agarwal](references/merged/own-credential-and-edge-guardrails/GUIDE.md) |
-
-## Overview
-
-Security-first development practices for web applications. Treat every external input as hostile, every secret as sacred, and every authorization check as mandatory. Security isn't a phase — it's a constraint on every line of code that touches user data, authentication, or external systems.
-
-## When to Use
-
-- Building anything that accepts user input
-- Implementing authentication or authorization
-- Storing or transmitting sensitive data
-- Integrating with external APIs or services
-- Adding file uploads, webhooks, or callbacks
-- Handling payment or PII data
-
-## Process: Threat Model First
-
-Controls bolted on without a threat model are guesses. Before hardening, spend five minutes thinking like an attacker:
-
-1. **Map the trust boundaries.** Where does untrusted data cross into your system? HTTP requests, form fields, file uploads, webhooks, third-party APIs, message queues, and **LLM output** — plus the local values that look internal because the OS handed them to you: another process's command line or environment, filenames on a shared volume, a path in a job payload. Trust follows who *wrote* a value, not which channel delivered it. Every boundary is attack surface.
-2. **Name the assets.** What's worth stealing or breaking? Credentials, PII, payment data, admin actions, money movement.
-3. **Run STRIDE over each boundary** — a quick lens, not a ceremony:
-
-| Threat | Ask | Typical mitigation |
-|---|---|---|
-| **S**poofing | Can someone impersonate a user/service? | Authentication, signature verification |
-| **T**ampering | Can data be altered in transit or at rest? | Integrity checks, parameterized queries, HTTPS |
-| **R**epudiation | Can an action be denied later? | Audit logging of security events |
-| **I**nformation disclosure | Can data leak? | Encryption, field allowlists, generic errors |
-| **D**enial of service | Can it be overwhelmed? | Rate limiting, input size caps, timeouts |
-| **E**levation of privilege | Can a user gain rights they shouldn't? | Authorization checks, least privilege |
-
-4. **Write abuse cases next to use cases.** For each feature, ask "how would I misuse this?" — then make that your first test.
-
-If you can't name the trust boundaries for a feature, you're not ready to secure it. This is OWASP **A06:2025 Insecure Design** — most breaches begin in design, not code.
-
-## The Three-Tier Boundary System
-
-### Always Do (No Exceptions)
-
-- **Validate all external input** at the system boundary (API routes, form handlers)
-- **Parameterize all database queries** — never concatenate user input into SQL
-- **Encode output** to prevent XSS (use framework auto-escaping, don't bypass it)
-- **Use HTTPS** for all external communication
-- **Hash passwords** with bcrypt/scrypt/argon2 (never store plaintext)
-- **Set security headers** (CSP, HSTS, X-Frame-Options, X-Content-Type-Options)
-- **Use httpOnly, secure, sameSite cookies** for sessions
-- **Run the detected package manager's native audit** against the committed lockfile before every release
-
-### Ask First (Requires Human Approval)
-
-- Adding new authentication flows or changing auth logic
-- Storing new categories of sensitive data (PII, payment info)
-- Adding new external service integrations
-- Changing CORS configuration
-- Adding file upload handlers
-- Modifying rate limiting or throttling
-- Granting elevated permissions or roles
-
-### Never Do
-
-- **Never commit secrets** to version control (API keys, passwords, tokens)
-- **Never log sensitive data** (passwords, tokens, full credit card numbers)
-- **Never trust client-side validation** as a security boundary
-- **Never disable security headers** for convenience
-- **Never use `eval()` or `innerHTML`** with user-provided data
-- **Never store sessions in client-accessible storage** (localStorage for auth tokens)
-- **Never expose stack traces** or internal error details to users
-
-## Hardening Controls
-
-The rules below are the workflow; a concrete implementation of each lives in [references/hardening-patterns.md](references/hardening-patterns.md). Open the section you need when you reach that code, not before.
-
-### Injection, XSS, and access control
-
-- Parameterize every query. Never build SQL, NoSQL, or shell commands from input strings.
-- Encode output through the framework's auto-escaping. If raw HTML is unavoidable, sanitize with an allowlist sanitizer first.
-- Check **authorization** on every request, not just authentication: the authenticated user must own, or be permitted on, the specific resource (A01:2025, IDOR).
-
-Patterns: [Injection](references/hardening-patterns.md#injection), [XSS](references/hardening-patterns.md#cross-site-scripting-xss), [Access control](references/hardening-patterns.md#broken-access-control).
-
-### Authentication and sessions
-
-- Hash passwords with bcrypt (≥12 rounds), scrypt, or argon2. The session secret comes from the environment, never from code.
-- Session cookies are `httpOnly`, `secure`, and `sameSite: 'lax'` or `'strict'` (the CSRF defense; `'none'` sends the cookie on cross-site requests), with a bounded `maxAge`.
-
-Pattern: [Authentication](references/hardening-patterns.md#broken-authentication).
-
-### Headers, CORS, and responses
-
-- Security headers on every response (helmet or the framework equivalent); CSP starts from `default-src 'self'` and is tightened, not loosened.
-- CORS restricted to an explicit origin list from configuration. Never `*` with credentials.
-- Strip sensitive fields (`passwordHash`, reset tokens) before any response. Error bodies are generic; internals go to server logs only.
-
-Patterns: [Misconfiguration](references/hardening-patterns.md#security-misconfiguration), [Sensitive data exposure](references/hardening-patterns.md#sensitive-data-exposure).
-
-### Input validation and uploads
-
-- Validate at the boundary with a schema: allowlisted shape, lengths, enums, formats. Reject with 422 and structured details; downstream code uses only the parsed, typed value.
-- Uploads: allowlist MIME types, cap size, verify content (magic bytes) when it matters. The extension proves nothing.
-
-Patterns: [Schema validation](references/hardening-patterns.md#schema-validation-at-boundaries), [File upload](references/hardening-patterns.md#file-upload-safety).
-
-### Server-side fetches (SSRF)
-
-Any URL the user influences — webhooks, import-from-URL, image proxies, link previews — can be aimed at internal services. Allowlist scheme and host, resolve **all** DNS records and reject any private or reserved address (loopback, link-local `169.254.169.254`, private, unique-local, for IPv4 and IPv6), and forbid redirects. That check still has a DNS-rebinding TOCTOU gap: for high-risk surfaces, pin the resolved IP or put a filtering agent in front.
-
-Pattern: [SSRF](references/hardening-patterns.md#server-side-request-forgery-ssrf).
-
-### Destructive operations on derived paths
-
-A delete, move, or overwrite is only as safe as the value naming its target, and trust follows who *wrote* that value, not which channel delivered it: another process's command line is as attacker-controlled as a form field. A shape check proves well-formedness, not authorization. Before the call, require all three: the resolved target (symlinks resolved) sits under an **allowlisted root**; it is at least one level **below** that root; and it carries **ownership evidence read before the operation**. On refusal, log the rejected target and stop; never fall back to a broader default path.
-
-Why the check is weaker than it reads (marker self-attestation, check/use races): [Destructive paths](references/hardening-patterns.md#destructive-operations-on-derived-paths). Worked code: `references/shared/security-checklist.md`.
-
-### Rate limiting
-
-Limit the API generally and auth endpoints strictly (about 10 attempts per 15 minutes). Once more than one process serves traffic, in-memory counters silently become `max × instances`, or never fire on serverless: back the limiter with a shared store.
-
-Pattern: [Rate limiting](references/hardening-patterns.md#rate-limiting).
-
-### Secrets
-
-Secrets come from the environment. `.env.example` is committed with placeholders; real `.env*` files and key material are gitignored; grep the staged diff before committing. **A secret that reaches a remote is compromised the moment it lands: rotate it first, then purge history.**
-
-Pattern: [Secrets management](references/hardening-patterns.md#secrets-management).
-
-### Dependencies and supply chain
-
-1. **Find the installation boundary and manager.** Use the workspace root that owns the lockfile, or an independent nested project only when it is outside that workspace. Corroborate `packageManager` (when present), the lockfile, and CI; stop on disagreement or competing lockfiles. Pin the manager version.
-2. **Block dependency scripts before first execution.** Bootstrap with scripts disabled or a documented fail-closed policy, inspect the pending script source, approve only the minimum, commit the policy, then verify with a clean frozen/immutable install. Never blanket-approve.
-3. **Run the native audit against the committed lockfile before every release.** Triage critical/high by **reachability** (runtime, build, test, deploy paths) and fix availability. Never apply forced remediation (`npm audit fix --force` or equivalent) automatically, since forced fixes may cross declared dependency ranges; preview, read changelogs, test each upgrade. Document every deferral with a reason and a review date.
-4. **Audits only match known advisories.** They do not catch a newly malicious or typosquatted package (`cross-env` vs `crossenv`). Review new dependencies, lockfile diffs, and script-policy changes together: ownership, maintenance, release age, provenance, transitive graph. Verify registry signatures where supported (`npm audit signatures`, `pnpm audit signatures`) and treat their absence as a signal to investigate, not automatic proof of compromise (A03:2025, LLM03).
-
-Triage decision tree: [Dependency audit triage](references/hardening-patterns.md#dependency-audit-triage). Manager matrix and install-script gate: `references/shared/security-checklist.md`.
-
-### Personal data and privacy
-
-Hardening asks "can an attacker read it?" Privacy asks "should *we* hold it at all, and for how long?" The cheapest data to protect, breach, and comply over is the data you never collected; treat personal data as a liability to minimize.
-
-- **Classify fields as you add them** (non-personal, PII, sensitive) and handle each class accordingly. You cannot protect, or honor a deletion request for, data you cannot find.
-- **Collect only against a stated purpose.** "Might be useful later" is latent breach scope, not a purpose. Keep PII out of telemetry (the `observability-and-instrumentation` skill makes the same point from the ops side).
-- **Set retention up front, then actually delete.** Every personal-data store needs a TTL and a working deletion path, including backups, caches, search indexes, and analytics copies.
-- **Support the data-subject rights your jurisdiction requires** (GDPR, CCPA, and kin): export, correct, delete. Design the schema so a user's data is findable and erasable, not smeared irreversibly across systems.
-- **Consent gates collection and third-party sharing, and is auditable.** Sending PII to an analytics, ad, or LLM vendor is sharing; the vendor needs a data-processing agreement. Make region a configurable policy, not a hardcoded assumption.
-
-Classification table: [Data classification](references/hardening-patterns.md#data-classification). A privacy incident starts the breach-notification clock; run the postmortem with the `diagnosing-bugs` skill.
-
-### AI / LLM features
-
-Calling an LLM — chatbots, summarizers, agents, RAG — adds a new attack surface; map it to the [OWASP Top 10 for LLM Applications (2025)](https://genai.owasp.org/llm-top-10/):
-
-- **Model output is untrusted input** (LLM05). Never into `eval`, SQL, a shell, `innerHTML`, or a file path; parse defensively, validate against a schema, then encode.
-- **Prompts can be hijacked** (LLM01). Untrusted text in the context — a user message, a fetched page, a PDF — can carry instructions. The system prompt is not a security boundary; enforce permissions in code.
-- **Keep secrets, other tenants' data, and the full system prompt out of the context window** (LLM02, LLM07); scope tool permissions, validate every tool argument, and confirm destructive actions (LLM06); cap tokens, request rate, and recursion depth (LLM10); partition RAG embeddings per tenant and validate documents before indexing (LLM08).
-
-Pattern: [LLM output handling](references/hardening-patterns.md#llm-output-handling).
-
-## Review Checklist
-
-Before sign-off, walk `references/shared/security-checklist.md`: it covers authentication, authorization, input, data protection and privacy, headers and CORS, dependencies and supply chain, AI/LLM, and error handling, plus the OWASP quick-reference tables.
-
-## Common Rationalizations
-
-| Rationalization | Reality |
-|---|---|
-| "This is an internal tool, security doesn't matter" | Internal tools get compromised. Attackers target the weakest link. |
-| "We'll add security later" | Security retrofitting is 10x harder than building it in. Add it now. |
-| "No one would try to exploit this" | Automated scanners will find it. Security by obscurity is not security. |
-| "The framework handles security" | Frameworks provide tools, not guarantees. You still need to use them correctly. |
-| "It's just a prototype" | Prototypes become production. Security habits from day one. |
-| "Threat modeling is overkill here" | Five minutes of "how would I attack this?" prevents the design flaws no control can patch later. |
-| "It's just LLM output, it's only text" | That "text" can be a SQL statement, a script tag, or a shell command. Treat it like any untrusted input. |
-| "The audit passed, so the dependency is safe" | Audits match known advisories. They do not detect a newly malicious package or make unreviewed install scripts safe to execute. |
-| "Collect it now, we might need it later" | Data you don't hold can't be breached, subpoenaed, or mis-deleted. "Might need it" is breach scope, not a purpose. |
-| "We'll handle deletion requests manually" | Manual erasure misses backups, caches, and analytics copies. If the schema can't find a user's data, you can't honor the request — design for it. |
-| "Compliance is legal's problem, not ours" | Export, deletion, retention, and consent are schema and code. Legal can't bolt them on after you've smeared PII across ten systems. |
-
-## Red Flags
-
-- User input passed directly to database queries, shell commands, or HTML rendering
-- A delete, move, or overwrite whose target comes from a payload, a config value, or another process's command line, guarded only by a shape check on the path
-- Secrets in source code or commit history
-- API endpoints without authentication or authorization checks
-- Missing CORS configuration or wildcard (`*`) origins
-- No rate limiting on authentication endpoints, or an in-memory limiter in front of more than one instance
-- Stack traces or internal errors exposed to users
-- Dependencies with known critical vulnerabilities, competing lockfiles at one installation boundary, non-reproducible installs, or blanket-approved scripts
-- Server fetches user-supplied URLs without an allowlist (SSRF)
-- LLM/model output passed into a query, the DOM, a shell, or `eval`
-- Secrets, PII, or the full system prompt placed inside an LLM context window
-- Personal data collected with no stated purpose, retention limit, or deletion path
-- PII sent to analytics/ad/LLM vendors with no consent or data-processing agreement
-- "Delete my account" that only flips a flag while the personal data lingers in stores and backups
-
-## Verification
-
-After implementing security-relevant code:
-
-- [ ] The native audit has no unmitigated reachable critical/high findings; CI preserves the authoritative lockfile and blocks unreviewed dependency scripts
-- [ ] No secrets in source code or git history
-- [ ] All user input validated at system boundaries
-- [ ] Destructive filesystem operations resolve symlinks, then verify allowlisted root, minimum depth, and ownership before running
-- [ ] Authentication and authorization checked on every protected endpoint
-- [ ] Security headers present in response (check with browser DevTools)
-- [ ] Error responses don't expose internal details
-- [ ] Rate limiting active on auth endpoints, backed by a shared store when more than one instance serves traffic
-- [ ] Server-side URL fetches validated against an allowlist (no SSRF)
-- [ ] LLM/model output validated and encoded before use (if AI features present)
-- [ ] Personal data is classified, minimized to a stated purpose, and has a retention limit
-- [ ] Deletion and export requests work end-to-end (including backups, caches, and analytics copies)
-
-## Limits on the agent itself
-
-*From Varun Agarwal, `credential-and-edge-guardrails`.*
-
-### Credential files
-
-1. Never delete, empty, reset or replace a credential file with placeholder values.
-2. Change one only with the user's approval for that change, after explaining the reason.
-3. Never copy a secret into code, documentation, a log, a commit or the chat. Refer to the file's location instead.
-4. Before creating a file that will hold a secret, confirm that Git ignores it with `git check-ignore -v <file>`.
-5. If a secret was exposed, tell the user at once. It must be replaced at its source; deleting the text is not enough.
-
-### Sign-in and edge protection
-
-1. Never remove or weaken sign-in, access control or a permission check to make something work.
-2. Never make an internal tool public without authentication, even for a short test.
-3. Keep firewall rules, bot challenges, rate limits and proxying switched on. Turning one off needs the user's approval, a stated effect and a plan to turn it back on.
-4. When editing a reverse proxy, keep HTTPS, security headers and access rules. Test the configuration before reloading it.
-5. Do not remove allow-list entries that you did not add.
-
-### Check before acting
-
-Before a command that changes credentials, access or edge settings, confirm that:
-
-- the user approved this action, not only the general task
-- you know the current state and can restore it
-- the action affects only the intended system
-- no secret will appear in the command, its output or a log
+| "It is only an internal tool" | Attackers go for the weakest one |
+| "We add security later" | Then the design has to change |
+| "Nobody would try that" | Machines try it, all day |
+| "The framework does it" | Only where it is used correctly |
+| "It is only text from the model" | That text can be a command |
+| "The audit is green" | It knows yesterday's problems |
+| "Just switch it off for the test" | That is how it stays off |

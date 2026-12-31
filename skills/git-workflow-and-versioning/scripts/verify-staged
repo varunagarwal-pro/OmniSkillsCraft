@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Run a verification command in a fresh checkout of the staged Git tree.
+set -euo pipefail
+[ $# -ge 1 ] || { echo "usage: verify-staged COMMAND [ARG ...]" >&2; exit 2; }
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+root=$(pwd -P)
+mkdir -p temp
+scratch_root=$(cd temp && pwd -P)
+case "$scratch_root" in "$root"/*) ;; *) echo "the project's temp directory resolves outside $root" >&2; exit 2 ;; esac
+scratch=$(mktemp -d "$scratch_root/staged.XXXXXX")
+# mktemp created this directory; scope cleanup to that exact path.
+trap 'rm -rf -- "$scratch"' EXIT
+index=$(git rev-parse --path-format=absolute --git-path index)
+if [ -f "$index" ]; then
+  cp -- "$index" "$scratch/source-index"
+fi
+tree=$(GIT_INDEX_FILE="$scratch/source-index" git write-tree) || {
+  echo "could not record the staged Git tree; resolve any index conflicts first" >&2
+  exit 2
+}
+mkdir "$scratch/tree"
+export_index="$scratch/export-index"
+GIT_INDEX_FILE="$export_index" git -c core.sparseCheckout=false -c index.sparse=false -c core.splitIndex=false read-tree "$tree"
+GIT_INDEX_FILE="$export_index" git --work-tree="$scratch/tree" checkout-index -a --prefix="$scratch/tree/"
+(
+  cd "$scratch/tree"
+  "$@"
+)

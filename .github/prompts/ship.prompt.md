@@ -1,74 +1,58 @@
 ---
-description: "Run the pre-launch checklist via parallel fan-out to specialist personas, then synthesize a go/no-go decision"
+description: "Check a change for release with three reviewers at once, then decide go or no-go"
 ---
 
-Invoke the shipping-and-launch skill.
+Load the `shipping-and-launch` skill.
 
-`/ship` is a **fan-out orchestrator**. It runs three specialist personas in parallel against the current change, then merges their reports into a single go/no-go decision with a rollback plan. The personas operate independently — no shared state, no ordering — which is what makes parallel execution safe and useful here.
+(what the user typed after the command)
 
-## Phase A — Parallel fan-out
+`/ship` prepares the decision. It releases nothing: deploying, publishing, merging and pushing need the user's yes afterwards.
 
-Spawn three subagents concurrently using the Agent tool. **Issue all three Agent tool calls in a single assistant turn so they execute in parallel** — sequential calls defeat the purpose of this command.
+## 1. What is being shipped
 
-In Claude Code, each call passes `subagent_type` matching the persona's `name` field:
+Name the exact commit, and the range since the last release or the main branch. Uncommitted work is not shipped: say so and ask. Every report below is about this commit.
 
-1. **`code-reviewer`** — Run a five-axis review (correctness, readability, architecture, security, performance) on the staged changes or recent commits. Output the standard review template.
-2. **`security-auditor`** — Run a vulnerability and threat-model pass. Check OWASP Top 10, secrets handling, auth/authz, dependency CVEs. Output the standard audit report.
-3. **`test-engineer`** — Analyze test coverage for the change. Identify gaps in happy path, edge cases, error paths, and concurrency scenarios. Output the standard coverage analysis.
+## 2. Three reviews at the same time
 
-In other harnesses without an Agent tool, invoke each persona's system prompt sequentially and treat their outputs as if returned in parallel — the merge phase still works.
+Start three helper agents **in one step**, so that they run in parallel, each with an empty context, the range, the requirements, and the order to change nothing:
 
-Constraints (from Claude Code's subagent model):
-- Subagents cannot spawn other subagents — do not let one persona delegate to another.
-- Each subagent gets its own context window and returns only its report to this main session.
-- If you need teammates that talk to each other instead of just reporting back, use Claude Code Agent Teams and reference these personas as teammate types (see `orchestration-patterns.md` in the `doubt-driven-development` skill).
+1. **`code-reviewer`**: correctness, readability, architecture, security, performance.
+2. **`security-auditor`**: attack paths, OWASP Top 10, secrets, permissions, known holes in dependencies.
+3. **`test-engineer`**: which behaviour has no test: normal use, limits, errors, things that happen at the same time.
 
-**Persona resolution.** If you've defined your own `code-reviewer`, `security-auditor`, or `test-engineer` in `.claude/agents/` or `~/.claude/agents/`, those take precedence over this plugin's versions — `/ship` picks up your customizations automatically. This is intentional: plugin subagents sit at the bottom of Claude Code's scope priority table, so user-level definitions win by design.
+They do not call each other, and they do not start further agents. If the user or the project has reviewers of these names, use theirs.
 
-## Phase B — Merge in main context
+Only a change of at most 2 files and under 50 lines, that touches no sign-in, payment, data access or configuration, may go without these three.
 
-Once all three reports are back, the main agent (not a sub-persona) synthesizes them:
+## 3. Check these yourself
 
-1. **Code Quality** — Aggregate Critical/Required findings from `code-reviewer` and any failing tests, lint, or build output. Resolve duplicates between reviewers.
-2. **Security** — Promote any Critical/High `security-auditor` findings to launch blockers. Cross-reference with `code-reviewer`'s security axis.
-3. **Performance** — Pull from `code-reviewer`'s performance axis; cross-check Core Web Vitals if applicable.
-4. **Accessibility** — Verify keyboard nav, screen reader support, contrast (not covered by the three personas — handle directly here, or invoke the accessibility checklist).
-5. **Infrastructure** — Env vars, migrations, monitoring, feature flags. Verify directly.
-6. **Documentation** — README, ADRs, changelog. Verify directly.
+Tests and build on that commit; accessibility of changed pages (keyboard, screen reader, contrast); settings, migrations and switches for features; monitoring; README, decision records and changelog.
 
-## Phase C — Decision and rollback
+## 4. Decide
 
-Produce a single output:
+Merge the reports: one entry for each cause. Look at the code yourself before you call something a blocker.
 
 ```markdown
-## Ship Decision: GO | NO-GO
+## Ship decision: GO | NO-GO, for commit <sha>
 
-### Blockers (must fix before ship)
-- [Source persona: Critical finding + file:line]
+### Blockers
+- <who found it, what, file:line>
 
-### Recommended fixes (should fix before ship)
-- [Source persona: Important finding + file:line]
+### Should be fixed
+### Risks the user accepts, and how they are contained
 
-### Acknowledged risks (shipping anyway)
-- [Risk + mitigation]
+### Way back
+- Trigger: <which signal>
+- Steps: <exactly>
+- Time needed: <target>
 
-### Rollback plan
-- Trigger conditions: [what signals would prompt rollback]
-- Rollback procedure: [exact steps]
-- Recovery time objective: [target]
-
-### Specialist reports (full)
-- [code-reviewer report]
-- [security-auditor report]
-- [test-engineer report]
+### Reports
+<all three, in full or linked>
+### Not checked
 ```
 
-## Rules
-
-1. The three Phase A personas run in parallel — never sequentially.
-2. Personas do not call each other. The main agent merges in Phase B.
-3. The rollback plan is mandatory before any GO decision.
-4. If any persona returns a Critical finding, the default verdict is NO-GO unless the user explicitly accepts the risk.
-5. **Skip the fan-out only if all of the following are true:** the change touches 2 files or fewer, the diff is under 50 lines, and it does not touch auth, payments, data access, or config/env. Otherwise, default to fan-out. `/ship` is designed for production-bound changes — when the blast radius is non-trivial, run the parallel review even if the diff looks small.
+- An open Critical finding means NO-GO, unless the user accepts that risk in clear words.
+- No GO without a way back.
+- After a fix the commit has changed: have the changed part reviewed again, and run the tests again, before you say GO.
 
 **No reviewer of that name in this app?** Read `persona-code-reviewer.md`, `persona-security-auditor.md`, `persona-test-engineer.md` in the `references` folder of the `shipping-and-launch` skill, do each review yourself in that role, one after the other, and say in your report that these reviews were not independent.

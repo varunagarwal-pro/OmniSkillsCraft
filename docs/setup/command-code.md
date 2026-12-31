@@ -25,5 +25,5 @@ Type `/` and the skill's name, or describe the job. `/skills` switches skills on
 ## Check, update, remove
 
 - It also reads `.agents/skills`. Do not install to both folders.
-- Installer: `--check --project /path/to/project`, install again, or `--uninstall`.
+- Installer: use `--check --project /path/to/project`, [`--update`](README.md#6-update), or `--uninstall`.
 - Own command: `cmd skills list`, `cmd skills add ... --force` to update, and `cmd skills remove <name>`.

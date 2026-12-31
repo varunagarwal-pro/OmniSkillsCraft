@@ -1,6 +1,8 @@
 # Case: <session-id>
 
-Workspace: ~/.omniskillscraft/diagnosing-sessions/<session-id>/
+Workspace: <project>/temp/diagnosing-sessions/<session-id>/, or the authorized case location
+
+Keep only the minimum identifying metadata. Redact sensitive fields and omit raw first prompts.
 Created: <ISO timestamp>
 
 ## Problem statement (agreed with your human partner)
@@ -9,11 +11,11 @@ Created: <ISO timestamp>
 expected, what happened, and the observable that matters: wall-clock,
 tokens, repeated actions, a specific unexpected action.>
 
-Goal is a superpowers bug report: yes | no
+Goal is a bug report: yes | no
 
 ## Sessions
 
-| Role | Session id | Absolute path | Lines | Bytes | Longest line (bytes) | First prompt (first 120 chars) | First timestamp |
+| Role | Session id | Absolute path | Lines | Bytes | Longest line (bytes) | Project or redacted project label | First timestamp |
 |---|---|---|---|---|---|---|---|
 | main | | | | | | | |
 | subagent | | | | | | | |
@@ -27,7 +29,7 @@ Session still running at read time: yes | no (mtime <ISO>, lines <N>)
 - OS: <name and version>
 - Harness: <name> <version>
 - Models seen: <model id — where (main / subagent id)>
-- Superpowers install root: <path>; version <x.y.z>; git sha <sha or "not a checkout">
+- Skills install root: <path>; version <x.y.z>; git sha <sha or "not a checkout">
 - Skill files read or injected during the session:
 
 | Skill / source path | sha1 or unavailable | Provenance | Supporting location |

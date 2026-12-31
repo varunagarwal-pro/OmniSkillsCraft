@@ -1,0 +1,35 @@
+# Where every part of the sources of `documentation-and-adrs` went. scripts/check.py stops when a part has no place here.
+# "left out: ..." needs the maintainer's agreement. "skill x" means that x has this job.
+
+[sources."addy/documentation-and-adrs"]
+"Overview" = "Documentation and ADRs"
+"When to Use" = "Documentation and ADRs"
+"Architecture Decision Records (ADRs)" = "Decision records"
+"Inline Documentation" = "What to write where"
+"API Documentation" = "What to write where"
+"README Structure" = "What to write where"
+"Changelog Maintenance" = "skill git-workflow-and-versioning"
+"Documentation for Agents" = "What to write where"
+"Prose Review" = "Improving the prose"
+"Documentation Drift" = "Has it gone stale? + Editing without losing anything"
+"Common Rationalizations" = "Excuses"
+"Red Flags" = "Check + Excuses"
+"Verification" = "Check"
+
+[sources."own/surgical-doc-editing"]
+"Edit, do not rewrite" = "Editing without losing anything"
+"Work section by section" = "Editing without losing anything"
+"Keep the facts" = "Editing without losing anything"
+"Review the difference" = "Editing without losing anything"
+
+[sources."own/markdown-house-style"]
+"The style" = "references/house-style.md"
+"Limits" = "references/house-style.md"
+"Before committing" = "references/house-style.md"
+
+[sources."matt/domain-modeling"]
+"File structure" = "skill domain-modeling"
+"During the session" = "skill domain-modeling"
+"Offer ADRs sparingly" = "Decision records"
+"@file ADR-FORMAT.md" = "Decision records"
+"@file GLOSSARY-FORMAT.md" = "skill domain-modeling"

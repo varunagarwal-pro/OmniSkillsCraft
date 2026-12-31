@@ -1,0 +1,25 @@
+# Where every part of the sources of `git-workflow-and-versioning` went. scripts/check.py stops when a part has no place here.
+# "left out: ..." needs the maintainer's agreement. "skill x" means that x has this job.
+
+[sources."addy/git-workflow-and-versioning"]
+"Overview" = "Git Workflow and Versioning"
+"When to Use" = "left out: says the same as the skill as a whole, in general words"
+"Core Principles" = "Commits"
+"Trunk-Based Development (Recommended)" = "Branches"
+"Branching Strategy" = "Branches"
+"Working with Worktrees" = "skill using-git-worktrees"
+"The Save Point Pattern" = "Commits + Before you change anything in Git"
+"Change Summaries" = "After a change, say what you did"
+"Pre-Commit Hygiene" = "Commits"
+"Handling Generated Files" = "Commits"
+"Using Git for Debugging" = "Finding things in the history"
+"Release & Versioning" = "Versions"
+"Keep a changelog written for humans" = "Changelog"
+"Common Rationalizations" = "Excuses"
+"Red Flags" = "Before you change anything in Git + Excuses"
+"Verification" = "Commits + Versions"
+
+[sources."matt/git-guardrails-claude-code"]
+"What Gets Blocked" = "references/git-guardrails.md"
+"Steps" = "references/git-guardrails.md"
+"@file scripts/block-dangerous-git.sh" = "references/scripts/block-dangerous-git.sh"

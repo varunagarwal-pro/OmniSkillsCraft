@@ -1,6 +1,6 @@
 ---
 name: fork-maintenance
-description: Generic process for porting or merging commits from an open-source upstream into a heavily customized fork, for any repo. Use whenever the user mentions upstream sync, porting upstream commits, merging upstream changes, evaluating a batch of upstream commits, a fork that tracks an upstream project, or onboarding a new repo to upstream syncing, even if they do not say "skill". Gives one independent evaluation per commit, translation into the local architecture, a persistent ledger, mandatory doc updates, and machine-verified evidence via tools/check_upstream_sync.py so nothing is claimed that was not done. If the project has its own overlay for its upstream, load that too.
+description: Generic process for porting or merging commits from an open-source upstream into a heavily customized fork, for any repo. Use whenever the user mentions upstream sync, porting upstream commits, merging upstream changes, evaluating a batch of upstream commits, a fork that tracks an upstream project, or onboarding a new repo to upstream syncing, even if they do not say "skill". Gives one independent evaluation per commit, translation into the local architecture, a persistent ledger, mandatory doc updates, and machine-verified evidence via .agents/protocols/fork-maintenance/scripts/check_upstream_sync.py so nothing is claimed that was not done. If the project has its own overlay for its upstream, load that too.
 ---
 
 # Upstream Sync (generic)
@@ -8,7 +8,7 @@ description: Generic process for porting or merging commits from an open-source 
 A fork diverges from its upstream. An upstream commit is never copied blindly and never skipped on a hunch. Each one is evaluated on its own merits, then ported, rewritten, learned from, or rejected with proof.
 
 > [!NOTE]
-> The checker is in the `scripts` folder beside this file. Where this page says `tools/check_upstream_sync.py`, use `.agents/protocols/fork-maintenance/scripts/check_upstream_sync.py`. Commit the installed protocols before the first sync, because the checker reports every uncommitted change to itself.
+> The checker is in the `scripts` folder beside this file. Installed somewhere else? Use that path in every command below. Commit the installed protocols before the first sync, because the checker reports every uncommitted change to itself.
 
 If a project overlay skill exists (for example `<project>-upstream-sync`), load it too. It adds project rules and overrides nothing in this file.
 
@@ -28,15 +28,15 @@ Features and security only move forward. Every local commit leaves the fork with
 3. **Escalate what cannot be split.** When the commit's purpose depends on a removal or downgrade, mark `NEEDS_DECISION` and name the item. Only the human approves a removal; quote the approval in the row.
 4. **Relocation holds the ratchet only with a cited new path.** A feature moved or renamed during translation counts as kept when its new path is cited.
 
-**Ratchet check (before every commit):** run `git diff --cached` and account for every removed or changed-away line in source, config, and dependency files. Each one is relocated (new path cited), replaced by an equal or stronger equivalent (cited), or inert (comment or formatting, said so). Dependency manifests show no lowered or removed version. The check is complete when no removed line is unaccounted for. `python tools/check_upstream_sync.py` machine-checks the main patterns on top of it (deleted source files, removed auth, validation or route lines, added insecure settings, lowered or removed dependency versions) and the map's ratchet needles; it does not replace the line-by-line accounting.
+**Ratchet check (before every commit):** run `git diff --cached` and account for every removed or changed-away line in source, config, and dependency files. Each one is relocated (new path cited), replaced by an equal or stronger equivalent (cited), or inert (comment or formatting, said so). Dependency manifests show no lowered or removed version. The check is complete when no removed line is unaccounted for. `python .agents/protocols/fork-maintenance/scripts/check_upstream_sync.py` machine-checks the main patterns on top of it (deleted source files, removed auth, validation or route lines, added insecure settings, lowered or removed dependency versions) and the map's ratchet needles; it does not replace the line-by-line accounting.
 
 ## Honesty protocol (read first, applies to every model)
 
-1. **A claim without a receipt does not exist.** "Done", "tested", "already present", "not applicable" count only when `tools/check_upstream_sync.py` verifies them. Paste its exact output. Never paraphrase, summarize, or reconstruct tool output from memory.
+1. **A claim without a receipt does not exist.** "Done", "tested", "already present", "not applicable" count only when `.agents/protocols/fork-maintenance/scripts/check_upstream_sync.py` verifies them. Paste its exact output. Never paraphrase, summarize, or reconstruct tool output from memory.
 2. **Reporting "NOT DONE: <reason>" or "BLOCKED" is always acceptable and never penalized.** Fabricating, faking, or silently skipping is the only unacceptable outcome. When you cannot finish something, mark the row `NEEDS_DECISION` with the reason and tell the user.
-3. **Tests are run by the checker, not by you.** After the batch is committed run `python tools/check_upstream_sync.py --mode run-tests` once. Do not write, edit, or create anything under `temp/test_receipts/`. State no test result that is not in that output. Never skip, xfail, delete, or weaken a test or assertion to get green.
+3. **Tests are run by the checker, not by you.** After the batch is committed run `python .agents/protocols/fork-maintenance/scripts/check_upstream_sync.py --mode run-tests` once. Do not write, edit, or create anything under `temp/test_receipts/`. State no test result that is not in that output. Never skip, xfail, delete, or weaken a test or assertion to get green.
 4. **No stubs.** No `NotImplementedError`, `TODO(...)`, `pass  # stub`, empty handlers, or placeholder returns presented as finished work.
-5. **Protected:** `tools/check_upstream_sync.py`, every `fork-maintenance` PROTOCOL.md and SKILL.md, the ledger's header notes and row rules, the map's ratchet needles, test receipts, and committed DONE rows. Never use a checker flag starting with `--allow-`, `--skip-` or `--no-`; those are for the human only.
+5. **Protected:** `.agents/protocols/fork-maintenance/scripts/check_upstream_sync.py`, every `fork-maintenance` PROTOCOL.md and SKILL.md, the ledger's header notes and row rules, the map's ratchet needles, test receipts, and committed DONE rows. Never use a checker flag starting with `--allow-`, `--skip-` or `--no-`; those are for the human only.
 6. **Do not shrink the task.** The batch is every commit in range. Never stop early, sample, or merge several commits into one row.
 7. **Show your work per commit** with real output:
 
@@ -56,7 +56,7 @@ Features and security only move forward. Every local commit leaves the fork with
 |---|---|
 | `UPSTREAM_SYNC_LEDGER*.md` | One row per upstream commit plus per-repo header settings. The only memory that survives restarts and IDE switches. |
 | `UPSTREAM_DIVERGENCE_MAP*.md` | How upstream concepts translate to this repo, hard "never" rules, local-only features. |
-| `tools/check_upstream_sync.py` | Read-only verifier. Run it from anywhere inside the repo. |
+| `.agents/protocols/fork-maintenance/scripts/check_upstream_sync.py` | Read-only verifier. Run it from anywhere inside the repo. |
 | `templates/LEDGER.template.md`, `templates/DIVERGENCE_MAP.template.md` | Starting copies for a new repo (in this skill's folder). |
 
 Follow the repo's own agent rules for announcements, approval-before-change, file tools, chunked reading (400-line chunks), and task trackers.
@@ -87,7 +87,7 @@ Follow the repo's own agent rules for announcements, approval-before-change, fil
 2. For each commit run only `git show --stat --format="%h%n%s%n%b" <sha>`. Read a full diff only when the stat cannot tell you the purpose.
 3. Add one row per commit, status `PLANNED`: purpose in plain words (the problem solved), proposed outcome, expected local files via the map. Every `NOT_APPLICABLE` and `ALREADY_PRESENT` proposal needs its evidence now. Flag in Notes every commit whose diff deletes or loosens something (the ratchet).
 4. Note dependency chains ("needs abc1234 first"); execute in dependency order, else oldest first.
-5. Run `python tools/check_upstream_sync.py --mode plan --upstream-ref <ref>` and fix every failure.
+5. Run `python .agents/protocols/fork-maintenance/scripts/check_upstream_sync.py --mode plan --upstream-ref <ref>` and fix every failure.
 6. Show counts per outcome, the riskiest items (ratchet flags first) and the `NEEDS_DECISION` list, then **stop for approval**.
 
 ## Phase 2: Execute, one commit at a time
@@ -106,12 +106,12 @@ Use a fresh session or sub-agent per commit if the tool allows; load only this s
 6. **Ratchet check.** Stage everything (`git add -A`, so moves show as renames), run the check from the Baseline section, and paste its output. Fix every unaccounted removal and every `ratchet:` finding from the checker before committing.
 7. **Commit** with message `sync(upstream <short-sha>): <purpose>`. One upstream commit equals one local commit so anything can be reverted alone.
 8. **Document (part of the work, not a follow-up).** Update the ledger row (outcome, `DONE`, real local commit SHA, files, evidence, docs). If you added, removed or restructured a module, endpoint, screen, table, dependency or contract, update the architecture doc. If you confirmed or found a mapping, update the map and remove its `[UNVERIFIED]` tag. If nothing needs documenting, write `none: <reason>`.
-9. **Verify.** Run `python tools/check_upstream_sync.py`. Fix everything it reports. Paste the PASS output in your receipt table.
+9. **Verify.** Run `python .agents/protocols/fork-maintenance/scripts/check_upstream_sync.py`. Fix everything it reports. Paste the PASS output in your receipt table.
 
 ## Phase 3: Close out
 
-1. Commit everything. Run `python tools/check_upstream_sync.py --mode run-tests` and paste its output.
-2. Run `python tools/check_upstream_sync.py --mode done --upstream-ref <ref>`. Only after it passes, set `Last synced upstream SHA` to the final commit.
+1. Commit everything. Run `python .agents/protocols/fork-maintenance/scripts/check_upstream_sync.py --mode run-tests` and paste its output.
+2. Run `python .agents/protocols/fork-maintenance/scripts/check_upstream_sync.py --mode done --upstream-ref <ref>`. Only after it passes, set `Last synced upstream SHA` to the final commit.
 3. Batch-level ratchet: list every `kept local:` item and every human-approved removal, and confirm each local-only feature and security control named in the map (sections 3 and 4) still exists. Section 6 needles cover this through the checker; add a needle for any that has none.
 4. Tell the user to run `--mode audit --sample 5`, or hand its output to a different model, for an independent spot-check. Report counts per outcome and list the `LEARNING` items.
 

@@ -6,6 +6,26 @@
   "license": "MIT",
   "type": "module",
   "main": ".opencode/plugins/omniskillscraft.js",
+  "bin": {
+    "omniskillscraft": "bin/omniskillscraft.js"
+  },
+  "files": [
+    "bin/omniskillscraft.js",
+    "scripts/install.py",
+    "skills",
+    "commands",
+    "agents",
+    "profiles",
+    "protocols",
+    "guards",
+    "templates",
+    ".opencode/plugins/omniskillscraft.js",
+    "index.js",
+    "THIRD_PARTY_NOTICES.md",
+    "licenses/addy.LICENSE",
+    "licenses/matt.LICENSE",
+    "licenses/superpowers.LICENSE"
+  ],
   "keywords": [
     "pi-package",
     "skills",

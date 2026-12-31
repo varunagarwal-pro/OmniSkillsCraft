@@ -1,320 +1,166 @@
 ---
 name: spec-driven-development
-description: "Write a spec before coding: requirements, acceptance criteria, scope and boundaries. Use when starting a new project, service, feature or significant change with no spec, when the requirements must be defined first or one large requirement must be decomposed into modules, drafting a PRD or requirements document, turning the current conversation into a spec, when requirements are unclear, or when evolving a shipped spec."
+description: "Write a spec before coding: requirements, acceptance criteria, scope and boundaries. Use when starting a new project, service, feature or significant change with no spec, when the requirements must be defined first or one large requirement must be decomposed into modules, drafting a PRD or requirements document, turning the current conversation into a spec, or when evolving a shipped spec."
 ---
 
 # Spec-Driven Development
 
-## Start here
+A spec says what is built, why, and how everybody will know that it is done, before any code exists. It is the source that the plan, the code and the review are measured against.
 
-- **Synthesis mode:** when the decisions are already in the conversation, skip the questions and follow `references/merged/matt-to-spec/GUIDE.md`, which contains its template. The stop for approval still applies: show the spec, and wait for a yes before you publish it to an issue tracker or add the `ready-for-agent` label. Otherwise run the gated workflow below.
-- Before asking for approval of a spec that others will build from, give `builder-check-prompt.md` to a fresh subagent (or re-read the draft as if you had never seen the chat) and fix what it would have to guess.
+**Use it** for a new project, a feature, or any change that touches several files, holds an architectural decision or takes more than half an hour. A two-line spec is fine for a small thing. **Not** for a typo or a change whose request already says everything.
 
-**Full guides.** Open one when its line applies, and read it before you go on:
+**The user wants help choosing a design** ("something like…", several ways to go)? Use `brainstorming`: its approved design **is** the spec, and you need no second document. When the user asks for a spec and gives a brief, write a proposed draft from what is known. Keep undecided behavior, options and questions visible for sign-off.
 
-| When | Open |
+```
+SPEC → approval → PLAN with tasks → approval → BUILD
+```
+
+One gate after another. Never write the spec and the plan or the code in the same turn.
+
+## Step 1: Choose the kind
+
+| Situation | Kind |
 |---|---|
-| Everything is already decided in the conversation, and it only has to be written down as a spec | [to-spec, from Matt Pocock](references/merged/matt-to-spec/GUIDE.md) |
+| One new capability | **A spec**, Step 2 onwards |
+| Everything is already decided in this conversation | **Synthesis:** ask nothing again. Write down what was decided, mark your own additions as such, then go to Step 4 |
+| A change to something that has a shipped spec | **A delta spec**, see below |
+| Several capabilities that could ship separately | **A capability map first**, see below |
 
-## Overview
+Read before you ask: the code it touches, `GLOSSARY.md` and the decision records. Use the project's words. Never ask what the project already answers.
 
-Write a structured specification before writing any code. The spec is the shared source of truth between you and the human engineer — it defines what we're building, why, and how we'll know it's done. Code without a spec is guessing.
+## Step 2: Bring the assumptions out
 
-## When to Use
-
-- Starting a new project or feature
-- Requirements are ambiguous or incomplete
-- The change touches multiple files or modules
-- You're about to make an architectural decision
-- The task would take more than 30 minutes to implement
-
-**When NOT to use:** Single-line fixes, typo corrections, or changes where requirements are unambiguous and self-contained.
-
-## The Gated Workflow
-
-Spec-driven development has four phases, preceded by a scope check (Phase 0) that activates only when one request bundles several independently testable capabilities. Do not advance to the next phase until the current one is validated.
+Say what you are assuming **before** you write the spec. Silent assumptions are the expensive kind of misunderstanding.
 
 ```
-SPECIFY ──→ PLAN + TASKS ──→ IMPLEMENT
-   │             │               │
-   ▼             ▼               ▼
- Human         Human           Human
- reviews       reviews         reviews
+ASSUMPTIONS
+1. A web application, not a mobile app
+2. PostgreSQL, because the project already uses it
+3. Only signed-in users
+→ Correct me now, or I go on with these.
 ```
 
-### Phase 0: Scope Check
+Identify what would change the result and only the user can answer: for whom, why now, what success looks like, what is out. For each open decision, name the affected behavior and offer a recommendation where the evidence supports one. Put these questions in the draft when you can describe the objective, known constraints and testing strategy without the answers. Use `grilling` first when the request has no clear user or reason and those gaps prevent a useful draft.
 
-Most requests describe one capability. If this one does, skip this phase and go straight to Specify — Phase 0 exists for the exception, not the rule, and it puts no hierarchy on single-capability features.
+**Turn vague wishes into conditions that can be checked:**
 
-**Detection.** Decompose before specifying when a single requirement bundles several independently testable capabilities:
+```
+"Make the dashboard faster"
+→ LCP under 2.5 s on 4G, first data within 500 ms, no layout shift while loading. Are these the right targets?
+```
 
-- The requirement names distinct capabilities with their own consumers or data (e.g. identity, billing, notifications, reporting)
-- Acceptance criteria cluster into groups that could ship and be verified separately
-- One capability could be cut or replaced without rewriting the others' requirements
+An ambiguity you cannot settle goes under Open Questions. Never settle it silently.
 
-**Propose a capability map before writing any spec.** Small and reviewable — a module table plus a build order, not a project plan:
+## Step 3: Write it
+
+Leave out a section that has nothing to say. Keep the format of a spec tool the project already uses.
 
 ```markdown
-# Capability Map: [Initiative Name]
-
-| Module id | Responsibility | Depends on |
-|---|---|---|
-| identity | Accounts, sessions, SSO | — |
-| billing | Plans, invoices, payments | identity |
-| notifications | Email and webhook fan-out | identity |
-| reporting | Usage dashboards | billing, notifications |
-
-Build order: identity → billing, notifications → reporting
-```
-
-- **Stable module ids.** Kebab-case, chosen once, never renamed mid-initiative. Specs, plans, and downstream commands select work by these ids instead of guessing which spec is active.
-- **Dependency direction, no cycles.** Arrows point one way. If two modules each need the other, they are one module.
-- **Interfaces live at the boundary.** The map records that `billing` depends on `identity`; the contract between them belongs in the provider module's spec (see `api-and-interface-design` for designing it).
-
-**The map is gated like every phase.** The human reviews module boundaries, dependency direction, and build order before any module spec is written. Getting the map wrong is expensive; reviewing ten lines is not.
-
-**Then recurse per module.** Run Specify → Plan → Tasks → Implement for each module in dependency order. Each module gets its own spec, scoped to that module's objective, boundaries, and success criteria. Save the approved map as `spec/capability-map.md` and each module's spec alongside it in `spec/`, named by module id (`spec/SPEC-identity.md`, `spec/SPEC-billing.md`) — `/build` already accepts specs under `spec/`, and the root stays uncluttered — the map, not filename guessing, is the index of what exists.
-
-### Phase 1: Specify
-
-Start with a high-level vision. Ask the human clarifying questions until requirements are concrete.
-
-**Surface assumptions immediately.** Before writing any spec content, list what you're assuming:
-
-```
-ASSUMPTIONS I'M MAKING:
-1. This is a web application (not native mobile)
-2. Authentication uses session-based cookies (not JWT)
-3. The database is PostgreSQL (based on existing Prisma schema)
-4. We're targeting modern browsers only (no IE11)
-→ Correct me now or I'll proceed with these.
-```
-
-Don't silently fill in ambiguous requirements. The spec's entire purpose is to surface misunderstandings *before* code gets written — assumptions are the most dangerous form of misunderstanding.
-
-**Write a spec document covering these six core areas:**
-
-1. **Objective** — What are we building and why? Who is the user? What does success look like?
-
-2. **Commands** — Full executable commands with flags, not just tool names.
-   ```
-   Build: npm run build
-   Test: npm test -- --coverage
-   Lint: npm run lint -- --fix
-   Dev: npm run dev
-   ```
-
-3. **Project Structure** — Where source code lives, where tests go, where docs belong.
-   ```
-   src/           → Application source code
-   src/components → React components
-   src/lib        → Shared utilities
-   tests/         → Unit and integration tests
-   e2e/           → End-to-end tests
-   docs/          → Documentation
-   ```
-
-4. **Code Style** — One real code snippet showing your style beats three paragraphs describing it. Include naming conventions, formatting rules, and examples of good output.
-
-5. **Testing Strategy** — What framework, where tests live, coverage expectations, which test levels for which concerns.
-
-6. **Boundaries** — Three-tier system:
-   - **Always do:** Run tests before commits, follow naming conventions, validate inputs
-   - **Ask first:** Database schema changes, adding dependencies, changing CI config
-   - **Never do:** Commit secrets, edit vendor directories, remove failing tests without approval
-
-**Spec template:**
-
-```markdown
-# Spec: [Project/Feature Name] — V[N]
-
-## Objective
-[What we're building and why. User stories or acceptance criteria.]
-
-## Tech Stack
-[Framework, language, key dependencies with versions]
-
-## Commands
-[Build, test, lint, dev — full commands]
-
-## Project Structure
-[Directory layout with descriptions]
-
-## Code Style
-[Example snippet + key conventions]
-
-## Testing Strategy
-[Framework, test locations, coverage requirements, test levels]
-
-## Boundaries
-- Always: [...]
-- Ask first: [...]
-- Never: [...]
-
-## Success Criteria
-[How we'll know this is done — specific, testable conditions]
-
-## Out of Scope (Deferred)
-[Ideas explicitly excluded from this version — the V2 backlog. One line each: what, and why it's deferred.]
-
-## Open Questions
-[Anything unresolved that needs human input]
-```
-
-**External spec tools:** This workflow is format-agnostic. If the project
-already uses OpenSpec or another specification system, keep that system's
-artifact format and storage conventions instead of creating a duplicate
-`SPEC.md`. This skill owns the clarification, content, and approval gates; the
-external tool owns how the approved spec is represented.
-
-**Reframe instructions as success criteria.** When receiving vague requirements, translate them into concrete conditions:
-
-```
-REQUIREMENT: "Make the dashboard faster"
-
-REFRAMED SUCCESS CRITERIA:
-- Dashboard LCP < 2.5s on 4G connection
-- Initial data load completes in < 500ms
-- No layout shift during load (CLS < 0.1)
-→ Are these the right targets?
-```
-
-This lets you loop, retry, and problem-solve toward a clear goal rather than guessing what "faster" means.
-
-**Stop after writing the spec (CRITICAL).** Once the spec is saved:
-
-1. Summarize it and list any Open Questions.
-2. Ask the human to approve it or request changes.
-3. **STOP YOUR TURN IMMEDIATELY.** Do NOT start Phase 2, invoke `writing-plans`, or write code in this turn. Planning starts only after the human approves the spec in a later turn.
-
-### Phase 2: Plan
-
-With the validated spec, generate a technical implementation plan:
-
-1. Identify the major components and their dependencies
-2. Determine the implementation order (what must be built first)
-3. Note risks and mitigation strategies
-4. Identify what can be built in parallel vs. what must be sequential
-5. Define verification checkpoints between phases
-
-> Follow `writing-plans` for the dependency-graph mapping and vertical-slicing mechanics behind these steps; it is the canonical source. The bullets above are a lightweight summary; if they ever diverge, `writing-plans` takes precedence.
->
-> **Output convention:** Save the plan to `tasks/plan.md` and record the task list in the task list target defined by `writing-plans` (default `tasks/todo.md`; projects may designate an external tracker instead). Create `tasks/` if it does not exist. Downstream commands (`/build`, etc.) expect these defaults.
-
-The plan should be reviewable: the human should be able to read it and say "yes, that's the right approach" or "no, change X."
-
-Phases 2 and 3 share one review: present the plan and the task list together, and wait for approval before Phase 4.
-
-### Phase 3: Tasks
-
-Break the plan into discrete, implementable tasks:
-
-- Each task should be completable in a single focused session
-- Each task has explicit acceptance criteria
-- Each task includes a verification step (test, build, manual check)
-- Tasks are ordered by dependency, not by perceived importance
-- No task should require changing more than ~5 files
-
-> Follow `writing-plans` for the full task-sizing and dependency-ordering mechanics; it is the canonical source. The template below is a lightweight inline form; if they ever diverge, `writing-plans` takes precedence.
-
-**Task template:**
-```markdown
-- [ ] Task: [Description]
-  - Acceptance: [What must be true when done]
-  - Verify: [How to confirm — test command, build, manual check]
-  - Files: [Which files will be touched]
-```
-
-### Phase 4: Implement
-
-Execute tasks one at a time following `incremental-implementation` and `test-driven-development`. Use `context-engineering` to load the right spec sections and source files at each step rather than flooding the agent with the entire spec.
-
-## Keeping the Spec Alive
-
-The spec is a living document, not a one-time artifact:
-
-- **Update when decisions change** — If you discover the data model needs to change, update the spec first, then implement.
-- **Update when scope changes** — Features added or cut should be reflected in the spec.
-- **Commit the spec** — The spec belongs in version control alongside the code.
-- **Reference the spec in PRs** — Link back to the spec section that each PR implements.
-
-## Spec Evolution: V1 Scoping and Follow-Up Changes
-
-A spec describes one version of the work. New ideas and post-ship changes don't expand it — they queue behind it.
-
-### Scope each version explicitly
-
-Label the spec with the version it describes, in the title (`# Spec: Invoice Pipeline — V1`). When a shipped delta is folded back in, bump the version — the label always states which version of the system the spec describes, and makes "that's a V2 idea" an objective call rather than a judgment made mid-build.
-
-During Specify, ideas that won't make this version go under **Out of Scope (Deferred)** — captured, not lost. This makes the V1 boundary enforceable: during implementation, anything not in the spec's requirements is out, even if it's written in the same file under Deferred. When an idea arrives mid-build, park it in the Deferred list and keep going; re-scoping happens between versions, not during one.
-
-### Follow-up changes get a delta spec
-
-Once a spec has shipped, a new requirement — swapping the storage engine, replacing a manual step with OCR, promoting a deferred V2 item — gets its own small spec rather than a hand-edit of the shipped one. A delta spec covers only what changes:
-
-```markdown
-# Spec Delta: [Change Name]
+# Spec: <name>, V1
 
 Status: proposed
 
 ## Objective
-[The change and why. Which deferred item or new requirement this implements.]
+<What and why, for whom, and what is better afterwards.>
 
-## Current Behavior
-[What exists today — link the relevant section of the original spec.]
-
-## New Behavior
-[What will be true after the change.]
+## Behaviour
+<What a user or caller can do, as numbered statements. Edge cases and errors included: empty, too large, not allowed, twice, offline.>
 
 ## Success Criteria
-[Specific, testable conditions — including what must NOT change.]
+<Specific and testable. How we know that it is done.>
+
+## Out of Scope
+<What this version does not do, one line each with the reason. Ideas for later are kept here.>
 
 ## Boundaries
-[Only deltas from the original spec's boundaries; everything else inherits.]
+- Always: <for example, validate input, run the tests>
+- Ask first: <schema changes, new dependencies, CI configuration>
+- Never: <commit secrets, remove a failing test, edit vendored code>
+
+## Decisions
+<Architecture, modules, contracts, schema: what was decided and why. No file paths and no code, because both go stale. Exception: a small schema, type or state machine that says it more precisely than words.>
+
+## Testing Strategy
+<Framework, where tests live, which levels for what, and at which public interfaces the behaviour is observed. Prefer existing interfaces, and as few as possible.>
+
+## Project facts
+<Tech stack with versions; full commands for build, test, lint and run; where source and tests live; one real snippet that shows the style. For an existing project, a link to its documentation is enough.>
+
+## Open Questions
+<What still needs an answer, and who can give it.>
 ```
 
-Save it alongside the original (e.g. `SPEC-postgres-migration.md` next to `SPEC.md`) and run it through the same gated workflow: human review, then plan, tasks, implement. Downstream commands know this convention — `/build auto` accepts a root-level `SPEC-<change>.md` as the spec for a follow-up change and treats it as a planning artifact in its clean-baseline check. Keep one change per delta spec — that keeps each plan/build cycle small and reviewable.
+**Where:** the place the project or the user names. Otherwise `SPEC.md` in the project root. If that file describes other work, leave it alone and use `SPEC-<feature>.md`; if that name is taken too, choose another. If the project keeps specs in an issue tracker, publish it there **after** the approval, with the label the project uses for work that is ready.
 
-After the change ships, fold the outcome into the original spec (per Keeping the Spec Alive) so it stays the source of truth for what exists, and mark the delta implemented by changing its `Status:` line to `Status: implemented`. The original spec always describes the current system; delta specs describe transitions.
+## Step 4: Check it with fresh eyes
 
-## Common Rationalizations
+For a spec that others will build from, give [builder-check-prompt.md](builder-check-prompt.md) to a fresh subagent. Without one, read the draft as somebody who never saw this conversation. Whatever the builder would have to guess is either answered in the spec or asked.
 
-| Rationalization | Reality |
+- [ ] Every behaviour has a success criterion that can be tested
+- [ ] Out of Scope and Boundaries are filled in
+- [ ] Assumptions and open questions are visible, not buried
+- [ ] Nothing in it was invented without being marked as your proposal
+
+## Step 5: Stop for approval
+
+Save it, summarise it in a few lines, list the open questions, and ask for approval or changes. Then **end your turn.** No plan and no code until the user says yes.
+
+- For work that needs a written plan, use `writing-plans` and wait for separate plan approval. Carry out the approved plan with `executing-plans` in one session or with `subagent-driven-development` if the user chooses delegated execution and fresh helpers are available. Use the plan ledger and its per-task verification gates.
+- For a bounded change without a written plan, use `incremental-implementation` with `test-driven-development` once implementation is authorised.
+
+## Several capabilities: the map first
+
+Split when the request names capabilities with their own users or data, when the criteria fall into groups that could ship separately, or when one part could be dropped without rewriting the others.
+
+```markdown
+# Capability Map: <initiative>
+
+| Module | Responsibility | Depends on |
+|---|---|---|
+| identity | Accounts, sessions, sign-in | — |
+| billing | Plans, invoices, payments | identity |
+| reporting | Usage dashboards | billing |
+
+Build order: identity → billing → reporting
+```
+
+- Short names that never change: specs and plans refer to them.
+- Dependencies point one way. Two modules that need each other are one module.
+- The contract between two modules belongs in the spec of the module that provides it (`api-and-interface-design`).
+
+Get the map approved **before** any module spec is written. Save it as `spec/capability-map.md`, then do one module at a time in build order, each with its own `spec/SPEC-<module>.md`, plan and build.
+
+## Changing something that has a spec
+
+A shipped spec describes what exists. A change gets its own small **delta spec** beside it, `SPEC-<change>.md`:
+
+```markdown
+# Spec Delta: <change>
+
+Status: proposed
+
+## Objective
+## Current Behaviour    <link to the section of the original>
+## New Behaviour
+## Success Criteria     <also what must NOT change>
+## Boundaries           <only what differs>
+```
+
+It goes through the same gates. After it ships, write the result into the original spec, raise its version, and set the delta to `Status: implemented`. One change for each delta.
+
+## While it is being built
+
+- The data model or the scope must change? Change the spec first, then the code.
+- A new idea arrives? It goes to Out of Scope. Versions grow between releases, not during one.
+- The spec is versioned with the code, on a branch, where commits are allowed. Pull requests link to the part they implement.
+
+## Excuses
+
+| Excuse | Reality |
 |---|---|
-| "This is simple, I don't need a spec" | Simple tasks don't need *long* specs, but they still need acceptance criteria. A two-line spec is fine. |
-| "I'll write the spec after I code it" | That's documentation, not specification. The spec's value is in forcing clarity *before* code. |
-| "The spec will slow us down" | A 15-minute spec prevents hours of rework. Waterfall in 15 minutes beats debugging in 15 hours. |
-| "Requirements will change anyway" | That's why the spec is a living document. An outdated spec is still better than no spec. |
-| "The user knows what they want" | Even clear requests have implicit assumptions. The spec surfaces those assumptions. |
-| "This idea is good, I'll fold it into the current spec" | Mid-build scope growth is how V1 slips. Park it under Out of Scope (Deferred) — captured without expanding the current cycle. |
-| "The feature already has a spec, I'll just edit it for the change" | A shipped spec describes what exists. A delta spec keeps the change reviewable on its own; the original gets updated after the change ships, not before. |
-| "It's one big feature; splitting it is overhead" | If acceptance criteria cluster into independently testable groups, a monolithic spec forces every downstream task to reason over the whole contract. A ten-line capability map is the cheap alternative. |
-| "I'll decompose during planning" | Planning slices tasks within a spec. By then the oversized artifact already exists — module boundaries and dependency direction must be decided before the spec is written, not after. |
-
-## Red Flags
-
-- Starting to write code without any written requirements
-- Asking "should I just start building?" before clarifying what "done" means
-- Implementing features not mentioned in any spec or task list
-- Making architectural decisions without documenting them
-- Skipping the spec because "it's obvious what to build"
-- V1 requirements growing mid-implementation as new ideas get written straight into the spec
-- Changing a shipped feature with no spec for the change because "the feature already has one"
-- Writing the spec and starting the plan or code in the same turn
-- One spec whose requirements span several independently testable capabilities
-- Module boundaries or build order decided implicitly during implementation because no capability map was approved up front
-
-## Verification
-
-Before proceeding to implementation, confirm:
-
-- [ ] The spec covers all six core areas (a full spec; a delta spec covers only the areas the change affects — at minimum objective, success criteria, and boundary deltas — and inherits the rest from the original)
-- [ ] The human has reviewed and approved the spec
-- [ ] The turn ended after saving the spec; approval came in a later turn
-- [ ] Success criteria are specific and testable
-- [ ] Boundaries (Always/Ask First/Never) are defined
-- [ ] The spec is saved to a file in the repository
-- [ ] Ideas cut from this version are captured under Out of Scope (Deferred), not silently dropped or silently included
-- [ ] If this is a change to a shipped spec, it is a delta spec referencing the original, not a rewrite of it
-- [ ] If the request bundles several independently testable capabilities, a capability map (module ids, dependency direction, build order) was approved before any module spec was written
-- [ ] Every module spec traces to a module id in the approved map
+| "It is simple, no spec needed" | Then it is two lines. It still needs a way to know that it is done |
+| "I'll write it after the code" | That is documentation. The value is in the clarity before |
+| "The requirements will change anyway" | Then you change one document instead of guessing what was agreed |
+| "The user knows what they want" | Their request still holds assumptions. Show them |
+| "This idea is good, I'll fold it in" | That is how a first version slips. Park it |
+| "I'll divide it while planning" | By then one large document already exists. Divide first |

@@ -15,12 +15,14 @@ It needs Python 3.11 or newer and nothing else. Restart the agent afterwards.
 | `git` | Commit, push, reset, rebase, merge, clean, deleting branches, discarding changes, staging everything, changes on GitHub | A plain force push |
 | `rules` | A change to `AGENTS.md`, `CLAUDE.md`, protocols, agent settings or the guards | |
 | `secrets` | Reading a credential file, also through a command | Writing a real key into another file |
-| `delete` | Deleting folders, deleting with a wildcard, moving. Not in scratch and build folders | |
+| `delete` | Deleting folders, deleting with a wildcard, moving, and archive operations that remove their inputs. Routine scratch and build cleanup is exempt | |
 | `remote` | SSH, copying to a server, cloud and firewall changes, publishing a package | |
 | `location` | | New files in places you list |
 | `tasks` (off) | Marking a task as verified when the checker is missing | Marking a task as verified without a valid receipt |
 
 Change the lists in `.agents/guards/guards.toml`. The installer never overwrites that file.
+
+A rules exception applies to the matching path. A scratch path that resolves to a protected file elsewhere still requires approval.
 
 The guard reads the whole command: chains, `if` blocks, `sudo`, commands inside other shells, PowerShell variables, and shell and batch files that a command starts. Text that only mentions `git push`, for example in a search or a document, is not a command.
 

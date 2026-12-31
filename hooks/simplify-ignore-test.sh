@@ -7,8 +7,15 @@
 set -euo pipefail
 
 PASS=0 FAIL=0
-TMPDIR=$(mktemp -d)
-trap 'rm -rf "$TMPDIR"' EXIT
+hook_test_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
+cd -- "$hook_test_root"
+mkdir -p temp
+hook_scratch_root=$(cd -- temp && pwd -P)
+[ "$hook_scratch_root" = "$hook_test_root/temp" ] || { echo 'Keep hook test scratch in the repository temp/'; exit 1; }
+TMPDIR=$(mktemp -d "$hook_scratch_root/simplify-ignore-test.XXXXXX")
+case "$TMPDIR" in "$hook_scratch_root"/simplify-ignore-test.*) ;; *) exit 1 ;; esac
+trap 'rm -rf -- "$TMPDIR"' EXIT
+if [ "${1:-}" = --check-scratch ]; then printf '%s\n' "$TMPDIR"; exit 0; fi
 
 export CACHE="$TMPDIR/cache"
 mkdir -p "$CACHE"

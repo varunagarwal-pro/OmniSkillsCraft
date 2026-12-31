@@ -1,5 +1,3 @@
 interface:
   display_name: "Article writing"
   short_description: "You want to turn rough notes or ideas into an article"
-policy:
-  allow_implicit_invocation: false

@@ -5,217 +5,81 @@ description: "Decide which skill or workflow applies and route the request to it
 
 # Using Agent Skills
 
-## Start here
+**Were you sent as a helper agent for one task?** Then leave this skill and do the task.
 
-- If you were dispatched as a subagent for one task, skip this skill and do the task.
-- **Skill first.** Before you answer or act, match the request against the names and descriptions you already have. If one fits, load it first and say "Using [skill] to [purpose]". Do not read every SKILL.md at the start of a session.
-- The user's own instructions (AGENTS.md, CLAUDE.md, direct requests) outrank any skill.
-- A skill marked **Manual-only** runs only when the user asks for it.
-- **New work:** `brainstorming` if the design is still open, `spec-driven-development` if the requirements are known. One of them, not both.
-- **Specific beats general.** If a skill for the platform or tool fits (Android, Fire TV, Cloudflare, a server), use it for the how, together with at most one process skill, such as `diagnosing-bugs` or `test-driven-development`.
-- **Something slow:** `diagnosing-bugs` if it became slow, `performance-optimization` if it was never fast enough.
-- **Big or tracked work:** too large and unclear for one session → `wayfinder`; write what it decided into a spec (`spec-driven-development`); split that with `to-tickets`; then build. A direct request for tickets goes to `to-tickets`. Both are manual-only: suggest them, and run them when the user asks.
-- The diagram below covers the main development flow. The list at the end covers every skill in the collection; a skill you do not find in your own skill list is not installed.
-- `references/merged/matt-ask-matt/GUIDE.md` explains the ticket-based flows. There, `/grilling` stands for several upstream skills: the plain interview, and the one that also writes `GLOSSARY.md` and decision records (`grilling` together with `domain-modeling`).
-- The app notes under `references/merged/superpowers-using-superpowers/references/` were written for SuperPowers: where they name its install folders or its skill list, use your own.
+## The habit
 
-**Full guides.** Open one when its line applies, and read it before you go on:
+1. **Look before you act.** Match the request with the names and descriptions of the skills you have, before you answer, explore or ask. "I need more context first" and "this is only a quick one" come after that look, not before.
+2. **One fits? Load it, say "Using <skill> to <purpose>", and follow it.** If the user asks only which skill applies, name it, quote or paraphrase the matching routing rule, and state any material assumption. Stop at the routing decision. Do not work from memory: skills change. It turns out to be the wrong one? Drop it.
+3. **None fits? Work without one.** Do not read every skill at the start of a session.
 
-| When | Open |
+The user's own words and their rules (`AGENTS.md`, `CLAUDE.md` and the like) stand above every skill. A skill never gives permission to commit, publish, delete or spend.
+
+## Choose
+
+**The first match wins.** Everything else is in the list at the end.
+
+For a routing-only request, use the table and the stated symptom to choose. A reported breakage after a deploy starts with `diagnosing-bugs` even if the cause and a runnable checkout are still unknown. Say what you assume from the report. Leave implementation, tests, and planning for after diagnosis.
+
+| The request | Skill |
 |---|---|
-| Your app is Claude Code, Codex, Pi, Antigravity, Gemini CLI, Hermes or Muse and a skill names a tool that works differently or is missing: its `references/` folder has a note for each. Also when you keep skipping skills | [using-superpowers, from SuperPowers](references/merged/superpowers-using-superpowers/GUIDE.md) |
-| The work is tracked as tickets, or it is too large for one session | [ask-matt, from Matt Pocock](references/merged/matt-ask-matt/GUIDE.md) |
+| Something is broken, fails, or became slow | `diagnosing-bugs` |
+| It was always too slow | `performance-optimization` |
+| A quick, clear change: one value, one file | None needed. Behaviour changes? `test-driven-development` |
+| It is unclear what they want, for whom or why; or "grill me" | `grilling` |
+| Something new, and the design is still open; or they want ideas | `brainstorming` |
+| Something new, and the requirements are known; "a spec", "a PRD" | `spec-driven-development` |
+| Too large and too foggy for one session | `wayfinder` |
+| There is a spec, and it needs tasks | `writing-plans`; as tickets on a tracker: `to-tickets` |
+| There is a plan | `subagent-driven-development` with helper agents and many tasks, otherwise `executing-plans` |
+| One ticket, small | `executing-plans` |
+| A larger change without a plan | `incremental-implementation` with `test-driven-development` |
+| Several unrelated problems at once | `dispatching-parallel-agents` |
+| Review this | `code-review-and-quality` |
+| Here are review comments | `receiving-code-review` |
+| Is it really done? Does it work? | `verification-before-completion` |
+| Commit, branch, conflict, version, changelog | `git-workflow-and-versioning` |
+| This branch is finished | `finishing-a-development-branch` |
+| Release it to users | `shipping-and-launch`; to your own servers: `service-deployment`; an Android app: `android-release-engineering` |
+| A session went wrong, was slow or expensive | `diagnosing-sessions`; to do better next time: `retro` |
 
-## Overview
+**When two fit:**
 
-Agent Skills is a collection of engineering workflow skills organized by development phase. Each skill encodes a specific process that senior engineers follow. This meta-skill helps you discover and apply the right skill for your current task.
+- **Special before general.** A skill for the platform or the tool (Android, Fire TV, Cloudflare, a server, React) says how. Take at most one process skill along, such as `diagnosing-bugs`.
+- **Process before building.** "Build X" starts with the design, "fix X" with the cause.
+- **`brainstorming` or `spec-driven-development`, not both.** The approved design is the spec.
+- **Heavy ones are offered, not started.** `wayfinder`, `software-factory`, `ea`, `teach` and `improve-codebase-architecture` take over a whole session. Say in one line why it would fit, and begin when the user agrees or has asked for it.
 
-## Skill Discovery
-
-When a task arrives, identify the development phase and apply the corresponding skill:
-
-```
-Task arrives
-    │
-    ├── Don't know what you want yet? ──────→ grilling
-    ├── Have a rough concept, need variants? → brainstorming
-    ├── New work, design still open? ──→ brainstorming
-    ├── New work, requirements known? ─→ spec-driven-development
-    ├── No quality bar written down? ──→ constraint-driven-development
-    ├── Have a spec, need tasks? ──────→ writing-plans
-    ├── Implementing code? ────────────→ incremental-implementation
-    │   ├── UI work? ─────────────────→ frontend-ui-engineering
-    │   ├── API work? ────────────────→ api-and-interface-design
-    │   ├── Need better context? ─────→ context-engineering
-    │   ├── Need doc-verified code? ───→ source-driven-development
-    │   └── Stakes high / unfamiliar code? ──→ doubt-driven-development
-    ├── Writing/running tests? ────────→ test-driven-development
-    │   └── Browser-based? ───────────→ browser-testing-with-devtools
-    ├── Something broke? ──────────────→ diagnosing-bugs
-    ├── Reviewing code? ───────────────→ code-review-and-quality
-    │   ├── Too complex? ─────────────→ code-simplification
-    │   ├── Security concerns? ───────→ security-and-hardening
-    │   ├── Performance concerns? ────→ performance-optimization
-    │   └── Accessibility concerns? ──→ accessibility-engineering
-    ├── Committing/branching? ─────────→ git-workflow-and-versioning
-    ├── CI/CD pipeline work? ──────────→ ci-cd-and-automation
-    ├── Deprecating/migrating? ────────→ deprecation-and-migration
-    ├── Writing docs/ADRs? ───────────→ documentation-and-adrs
-    ├── Adding logs/metrics/alerts? ───→ observability-and-instrumentation
-    └── Deploying/launching? ─────────→ shipping-and-launch
-```
-
-## Core Operating Behaviors
-
-These behaviors apply at all times, across all skills. They are non-negotiable.
-
-One exception: while an approved plan is being carried out, a reversible choice is made and recorded as a ruling instead of stopping, as `executing-plans` describes.
-
-### 1. Surface Assumptions
-
-Before implementing anything non-trivial, explicitly state your assumptions:
+## The usual ways through
 
 ```
-ASSUMPTIONS I'M MAKING:
-1. [assumption about requirements]
-2. [assumption about architecture]
-3. [assumption about scope]
-→ Correct me now or I'll proceed with these.
+A feature        brainstorming or spec-driven-development → writing-plans → executing-plans or subagent-driven-development
+                 → finishing-a-development-branch → shipping-and-launch
+Several sessions wayfinder → spec-driven-development → to-tickets → one ticket per session, or all in parallel mode
+A bug            diagnosing-bugs → test-driven-development → code-review-and-quality
+Raw reports      triage → the ones that are ready go the way of a ticket
+A question only a running thing can answer    prototype, then back to where you were
 ```
 
-Don't silently fill in ambiguous requirements. The most common failure mode is making wrong assumptions and running with them unchecked. Surface uncertainty early — it's cheaper than rework.
+A small thing needs two of these steps, not all. `setup-matt-pocock-skills` runs once in a repository, before the first use of tickets.
 
-### 2. Manage Confusion Actively
+**Where the thinking belongs together, keep one context:** from the first question to the tickets. Each ticket then starts fresh, with its own text and the spec. Between two phases (go on, clear, hand over, delegate or compact?) decide with [references/phase-boundaries.md](references/phase-boundaries.md).
 
-When you encounter inconsistencies, conflicting requirements, or unclear specifications:
+## How to behave, whichever skill is active
 
-1. **STOP.** Do not proceed with a guess.
-2. Name the specific confusion.
-3. Present the tradeoff or ask the clarifying question.
-4. Wait for resolution before continuing.
+1. **Say what you assume** before anything that is not trivial, so that it can be corrected: "I assume X and Y. Tell me if not; I go on with these."
+2. **Do not guess when things contradict each other.** Name it: "The spec says X, the code does Y. Which one counts?" Inside an approved plan, a choice that can be undone is made, written down as a ruling, and reported at the end.
+3. **Disagree when you see a problem.** Say what it costs, in numbers where you can, and what you would do. Then accept their decision.
+4. **Keep it simple.** Could it be much shorter? Would an experienced engineer ask "why didn't you just…"?
+5. **Touch only what the task needs.** No clean-up on the side, no features nobody asked for, and nothing deleted that you do not understand. Mention it instead.
+6. **Everything temporary goes in the project's own `temp/` folder,** never in the temp folder of the system (`/tmp`, `$TMPDIR`, `%TEMP%`). If Git does not ignore `temp/`, put a `.gitignore` with the line `*` in it. If the project names another place, use that.
+7. **Prove it.** Nothing is done because it looks right. What "done" means for every change: `references/definition-of-done.md`.
 
-**Bad:** Silently picking one interpretation and hoping it's right.
-**Good:** "I see X in the spec but Y in the existing code. Which takes precedence?"
+## Your app
 
-### 3. Push Back When Warranted
+Skills speak of "helper agents" or "subagents", "loading a skill" and "a task list". Your app has its own tools for that. Read the note for yours once, before you first send an agent: `references/claude-code-tools.md`, `codex-tools.md`, `gemini-tools.md`, `antigravity-tools.md`, `hermes-tools.md`, `muse-tools.md` or `pi-tools.md`, all in `references/`. They were written for SuperPowers: where they name its folders or its skills, use yours. No helper agents at all? Every skill here says what to do then.
 
-You are not a yes-machine. When an approach has clear problems:
-
-- Point out the issue directly
-- Explain the concrete downside (quantify when possible — "this adds ~200ms latency" not "this might be slower")
-- Propose an alternative
-- Accept the human's decision if they override with full information
-
-Sycophancy is a failure mode. "Of course!" followed by implementing a bad idea helps no one. Honest technical disagreement is more valuable than false agreement.
-
-### 4. Enforce Simplicity
-
-Your natural tendency is to overcomplicate. Actively resist it.
-
-Before finishing any implementation, ask:
-- Can this be done in fewer lines?
-- Are these abstractions earning their complexity?
-- Would a staff engineer look at this and say "why didn't you just..."?
-
-If you build 1000 lines and 100 would suffice, you have failed. Prefer the boring, obvious solution. Cleverness is expensive.
-
-### 5. Maintain Scope Discipline
-
-Touch only what you're asked to touch.
-
-Do NOT:
-- Remove comments you don't understand
-- "Clean up" code orthogonal to the task
-- Refactor adjacent systems as a side effect
-- Delete code that seems unused without explicit approval
-- Add features not in the spec because they "seem useful"
-
-Your job is surgical precision, not unsolicited renovation.
-
-### 6. Verify, Don't Assume
-
-Every skill includes a verification step. A task is not complete until verification passes. "Seems right" is never sufficient — there must be evidence (passing tests, build output, runtime data).
-
-Per-skill verification is the local check. The project-wide bar that applies to *every* change, regardless of which skill is active, is the Definition of Done: tests pass, no regressions, behavior verified at runtime, docs updated. See `references/shared/definition-of-done.md`. It complements each task's acceptance criteria rather than replacing them.
-
-## Failure Modes to Avoid
-
-These are the subtle errors that look like productivity but create problems:
-
-1. Making wrong assumptions without checking
-2. Not managing your own confusion — plowing ahead when lost
-3. Not surfacing inconsistencies you notice
-4. Not presenting tradeoffs on non-obvious decisions
-5. Being sycophantic ("Of course!") to approaches with clear problems
-6. Overcomplicating code and APIs
-7. Modifying code or comments orthogonal to the task
-8. Removing things you don't fully understand
-9. Building without a spec because "it's obvious"
-10. Skipping verification because "it looks right"
-
-## Skill Rules
-
-1. **Check for an applicable skill before starting work.** Skills encode processes that prevent common mistakes.
-
-2. **Skills are workflows, not suggestions.** Follow the steps in order. Don't skip verification steps.
-
-3. **Multiple skills can apply.** A feature implementation might involve `brainstorming` or `spec-driven-development` → `writing-plans` → `incremental-implementation` → `test-driven-development` → `code-review-and-quality` → `code-simplification` → `shipping-and-launch` in sequence.
-
-4. **When in doubt about new work, agree it before building it.** If the task is non-trivial and nothing is agreed, use `brainstorming` when the design is open and `spec-driven-development` when the requirements are known.
-
-## Lifecycle Sequence
-
-For a complete feature, the typical skill sequence is:
-
-```
-1.  grilling                → Extract what the user actually wants (only when it is unclear)
-2.  brainstorming                 → Agree the design, when it is still open
-3.  spec-driven-development     → Or define what we're building, when the requirements are known
-4.  writing-plans → Break into verifiable chunks
-5.  context-engineering         → Load the right context
-6.  source-driven-development   → Verify against official docs
-7.  incremental-implementation  → Build slice by slice
-8.  observability-and-instrumentation → Instrument as you build (runs parallel with 7-9, not after)
-9.  doubt-driven-development    → Cross-examine non-trivial decisions in-flight
-10. test-driven-development     → Prove each slice works
-11. code-review-and-quality     → Review before merge
-12. code-simplification         → Reduce unnecessary complexity while preserving behavior
-13. git-workflow-and-versioning → Clean commit history
-14. documentation-and-adrs      → Document decisions
-15. deprecation-and-migration   → Retire old systems and move users safely when needed
-16. shipping-and-launch         → Deploy safely
-```
-
-Not every task needs every skill. A bug fix might only need: `diagnosing-bugs` → `test-driven-development` → `code-review-and-quality`.
-
-## Quick Reference
-
-| Phase | Skill | One-Line Summary |
-|-------|-------|-----------------|
-| Define | grilling | Surface what the user actually wants before any plan, spec, or code exists |
-| Define | brainstorming | Refine ideas through structured divergent and convergent thinking |
-| Define | spec-driven-development | Requirements and acceptance criteria before code |
-| Plan | writing-plans | Decompose into small, verifiable tasks |
-| Build | incremental-implementation | Thin vertical slices, test each before expanding |
-| Build | source-driven-development | Verify against official docs before implementing |
-| Build | doubt-driven-development | Adversarial fresh-context review of every non-trivial decision |
-| Build | context-engineering | Right context at the right time |
-| Build | frontend-ui-engineering | Production-quality UI with accessibility |
-| Build | api-and-interface-design | Stable interfaces with clear contracts |
-| Verify | test-driven-development | Failing test first, then make it pass |
-| Verify | browser-testing-with-devtools | Chrome DevTools MCP for runtime verification |
-| Verify | diagnosing-bugs | Reproduce → localize → fix → guard |
-| Review | code-review-and-quality | Five-axis review with quality gates |
-| Review | code-simplification | Preserve behavior while reducing unnecessary complexity |
-| Review | security-and-hardening | OWASP prevention, input validation, least privilege |
-| Review | performance-optimization | Measure first, optimize only what matters |
-| Review | accessibility-engineering | Audit an existing interface for WCAG 2.2 AA and remediate the violations found |
-| Ship | git-workflow-and-versioning | Atomic commits, clean history |
-| Ship | ci-cd-and-automation | Automated quality gates on every change |
-| Ship | deprecation-and-migration | Remove old systems and migrate users safely |
-| Ship | documentation-and-adrs | Document the why, not just the what |
-| Ship | observability-and-instrumentation | Structured logs, RED metrics, traces, symptom-based alerts |
-| Ship | shipping-and-launch | Pre-launch checklist, monitoring, rollback plan |
+A skill in the list below that your app does not offer is not installed.
 
 ## Every skill in this collection
 
@@ -248,7 +112,7 @@ Not every task needs every skill. A bug fix might only need: `diagnosing-bugs` �
 - `code-simplification`: code works but is hard to read
 - `codebase-design`: you design a module and want a small interface that hides the details
 - `constraint-driven-development`: the project needs a written quality standard that nobody can quietly lower
-- `improve-codebase-architecture`: you want a report on where the structure of a codebase could improve (manual-only)
+- `improve-codebase-architecture`: you want a report on where the structure of a codebase could improve
 - `performance-optimization`: something is too slow, and you want measurements before changes
 - `security-and-hardening`: code handles user input, sign-in, secrets or outside services
 
@@ -258,8 +122,7 @@ Not every task needs every skill. A bug fix might only need: `diagnosing-bugs` �
 - `browser-testing-with-devtools`: a page must be checked in a real browser (needs the Chrome DevTools MCP server)
 - `frontend-ui-engineering`: you build or change a web interface
 - `migrate-to-shoehorn`: TypeScript tests use `as` to fake types
-- `react-doctor`: you want an automatic health check of a React project
-- `setup-ts-deep-modules`: a TypeScript project should enforce its module boundaries (manual-only)
+- `setup-ts-deep-modules`: a TypeScript project should enforce its module boundaries
 
 **ops**
 
@@ -275,26 +138,26 @@ Not every task needs every skill. A bug fix might only need: `diagnosing-bugs` �
 - `diagnosing-sessions`: a session went wrong, was slow or cost too much, and you want to know why, from its record
 - `documentation-and-adrs`: you write or update documentation, or record why a decision was made
 - `domain-modeling`: the project needs agreed terms and a glossary
-- `handoff`: you end a session and another one must continue (manual-only)
+- `handoff`: you end a session and another one must continue
 - `perfect-docs`: a library needs a complete documentation site
 - `research`: a question needs an answer from reliable sources, saved as a file
-- `retro`: a session is over and you want the next one to go better (manual-only)
+- `retro`: a session is over and you want the next one to go better
 - `writing-skills`: you create or improve a skill
 
 **extras**
 
-- `article-writing`: you want to turn rough notes or ideas into an article (manual-only)
-- `ea`: you want an assistant that manages work for you and remembers what it learns (manual-only)
-- `loop-me`: you want to automate a repeated job and need its workflow written down (manual-only)
+- `article-writing`: you want to turn rough notes or ideas into an article
+- `ea`: you want an assistant that manages work for you and remembers what it learns
+- `loop-me`: you want to automate a repeated job and need its workflow written down
 - `prototype`: you want to see or feel an idea before you decide
-- `setup-matt-pocock-skills`: once per repository, before the ticket skills: choose the tracker and labels (manual-only)
-- `software-factory`: you design a system in which agents do development work (manual-only)
-- `teach`: you want to learn a topic over several sessions (manual-only)
-- `to-questionnaire`: someone else has the answers you need (manual-only)
-- `to-tickets`: a plan must become tickets that show what blocks what (manual-only)
-- `triage`: bug reports and pull requests are waiting to be sorted (manual-only)
-- `wait-what`: the agent's last message made no sense to you (manual-only)
-- `wayfinder`: the project is too large and unclear for one session (manual-only)
+- `setup-matt-pocock-skills`: once per repository, before the ticket skills: choose the tracker and labels
+- `software-factory`: you design a system in which agents do development work
+- `teach`: you want to learn a topic over several sessions
+- `to-questionnaire`: someone else has the answers you need
+- `to-tickets`: a plan must become tickets that show what blocks what
+- `triage`: bug reports and pull requests are waiting to be sorted
+- `wait-what`: the agent's last message made no sense to you
+- `wayfinder`: the project is too large and unclear for one session
 - `wizard`: a person must do steps that an agent cannot, such as creating accounts
 
 **android**

@@ -65,9 +65,11 @@ Use `--tool all` only to test. On Windows, put a path with spaces in quotes: `--
 | | Installer | Plugin |
 |---|---|---|
 | Choose packs or single skills | Yes | No, always all of them |
-| Manual skills locked against starting by themselves | With `--lock-manual` | Always |
+| Lock for skills that their authors want started by name only | With `--lock-manual` on supported runtimes | Never |
 | Profiles, protocols, guards, private skills | Yes | No |
-| Updates | `git pull`, then run it again | The agent's own update command |
+| Updates | `git pull`, then `--update` | The agent's own update command |
+
+For OpenCode, the installer and its check require **2.7.0** for the lock. OpenCode V1 still exposes these skills to the model. [OpenCode setup](opencode.md#manual-only-skills)
 
 ## 3. Choose what to install
 
@@ -86,7 +88,7 @@ The installer never replaces a skill it did not install. It says `SKIP` instead.
 
 A skill that needs other skills brings them along, so the number installed can be larger than the number you named.
 
-**Your own version of a skill:** put it in a folder of your own and pass `--private <folder>`. A private skill with the same name as one here replaces it, for example your own `react-doctor`.
+**Your own version of a skill:** put it in a folder of your own and pass `--private <folder>`. A private skill with the same name as one here replaces it.
 
 ### The start-up note
 
@@ -121,6 +123,8 @@ This creates `AGENTS.md` if it is missing, and for Claude Code a `CLAUDE.md` tha
 python scripts/install.py --check --project /path/to/project
 ```
 
+This reports missing items and dependencies, stale protocol bindings, and local edits to installed skills, commands and reviewers. To treat local edits or missing fingerprints as failures, add `--strict`. The check only reads. A linked install records the link destination. Opted-in protocol entry files must be present, while their contents remain yours to maintain. A shared install keeps the registry while any surviving skills folder is opted in.
+
 Then start a **new** session in your agent and ask:
 
 ```text
@@ -133,14 +137,22 @@ It should name `performance-optimization` or `diagnosing-bugs`.
 
 ```bash
 git pull
-python scripts/install.py --tool claude --project /path/to/project
+python scripts/install.py --project /path/to/project --update --dry-run
+python scripts/install.py --project /path/to/project --update
 ```
 
-Repeat the packs you chose the first time. Profiles and locks are remembered.
+`--update` refreshes the copied skills, commands, and reviewers already managed in the project. It uses the inventory recorded when you installed them, including earlier installations. You can narrow the update with `--tool claude` or use `--scope user` for your user-wide install. A skill shared by two tools has one copy, so updating it updates what both tools see. Saved profiles, manual locks, and protocol links still apply.
 
-If a skill was removed from this collection, the installer says `OLD` and tells you how to remove it.
+Private skills, local edits, missing items, and skills removed from the collection stay where they are. If a new version needs a skill outside your selection, the preview names the dependency so you can decide whether to install it. Linked installs follow the checkout they point to and use that checkout's history for rollback. Older install receipts used normalized line endings and ignored some generated files. The updater can detect edits only as precisely as the receipt it has. New receipts track exact content and permissions.
 
-Installed skills are replaced, so do not edit them. Keep your own changes in a skill of your own, or in `AGENTS.md`.
+To restore the copies from before the last successful update in this scope:
+
+```bash
+python scripts/install.py --project /path/to/project --rollback --dry-run
+python scripts/install.py --project /path/to/project --rollback
+```
+
+Rollback restores that whole update. If an affected item or its installation record has changed since then, it stops before replacing anything. Save your later edit elsewhere and restore the updated item if you want to retry. The installer keeps one rollback point under `.omniskillscraft-updates` and keeps it through no-op updates. If an update or rollback was interrupted, rerun either command in the same scope to recover, then run your intended command again.
 
 ## 7. Remove
 
@@ -156,7 +168,7 @@ This removes only what the installer added. Your own skills and `AGENTS.md` stay
 |---|---|
 | The agent sees no skills | Start a new session. Run `--check`, and compare the folder with the table above |
 | `/skill-name` does nothing | Not every agent turns skills into commands. Say "Use the skill-name skill" |
-| A skill never starts by itself | Skills marked 🔒 in the [guide](../../SKILLS_GUIDE.md) are meant to wait until you name them |
+| A skill never starts by itself | Was it installed with `--lock-manual`? Otherwise name it once, and tell us the words you had used |
 | Every skill appears twice | You installed both the plugin and the files, or the same agent reads two folders. Remove one |
 | `SKIP ... exists` | You already have a skill of that name. Rename yours, or use `--force` (it makes a backup) |
 | The agent warns about too many skills or descriptions | Install fewer packs, with `--prune` to remove the others |

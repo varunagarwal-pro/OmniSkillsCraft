@@ -21,4 +21,4 @@ Cursor reads `AGENTS.md`. Use `.cursor/rules/*.mdc` for short rules that apply o
 
 ## Check, update, remove
 
-Use `--check --project /path/to/project`, install again, or `--uninstall`. The skills also appear in Cursor's settings.
+Use `--check --project /path/to/project`, [`--update`](README.md#6-update), or `--uninstall`. The skills also appear in Cursor's settings.

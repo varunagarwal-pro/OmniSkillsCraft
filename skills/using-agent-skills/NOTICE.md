@@ -6,7 +6,7 @@ This skill is part of [OmniSkillsCraft](https://github.com/varunagarwal-pro/Omni
 - SuperPowers: `using-superpowers`
 - Matt Pocock: `ask-matt`
 
-The files were combined and edited. The licences below apply to the respective parts.
+Its text was written new from these sources, by Varun Agarwal. Other files were copied and edited. The licences below apply to the respective parts.
 
 ---
 

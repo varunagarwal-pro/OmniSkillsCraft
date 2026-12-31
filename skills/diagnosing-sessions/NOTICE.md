@@ -4,7 +4,7 @@ This skill is part of [OmniSkillsCraft](https://github.com/varunagarwal-pro/Omni
 
 - SuperPowers: `diagnosing-superpowers`
 
-The files were combined and edited. The licences below apply to the respective parts.
+Its text was written new from these sources, by Varun Agarwal. Other files were copied and edited. The licences below apply to the respective parts.
 
 ---
 

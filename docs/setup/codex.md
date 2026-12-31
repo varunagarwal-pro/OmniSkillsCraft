@@ -29,11 +29,11 @@ Codex reads `AGENTS.md` by itself. Do not paste skills into it. That would load 
 
 ## Options
 
-`--lock-manual` keeps the setting that stops Codex from starting 🔒 skills by itself. The plugin always has it.
+Every skill can start by itself. `--lock-manual` makes the skills whose authors want them started by name only, such as `ea` or `wayfinder`, wait for their name.
 
 ## Check, update, remove
 
-Installer: `--check --project /path/to/project`, install again, or `--uninstall`.
+Installer: use `--check --project /path/to/project`, [`--update`](README.md#6-update), or `--uninstall`.
 
 Plugin:
 

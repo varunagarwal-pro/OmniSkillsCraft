@@ -25,8 +25,7 @@ function extractDotBlocks(markdown) {
   while ((match = regex.exec(markdown)) !== null) {
     const content = match[1].trim();
 
-    // Extract digraph name
-    const nameMatch = content.match(/digraph\s+(\w+)/);
+    const nameMatch = content.replace(LEADING_DOT_TRIVIA, '').match(/^(?:strict\s+)?digraph\s+(\w+)/i);
     const name = nameMatch ? nameMatch[1] : `graph_${blocks.length + 1}`;
 
     blocks.push({ name, content });
@@ -35,17 +34,49 @@ function extractDotBlocks(markdown) {
   return blocks;
 }
 
+const DOT_TRIVIA = String.raw`(?:\s|\/\/[^\r\n]*|\/\*[\s\S]*?\*\/|#[^\r\n]*)*`;
+const LEADING_DOT_TRIVIA = new RegExp(`^${DOT_TRIVIA}`);
+const TRAILING_DOT_TRIVIA = new RegExp(`^${DOT_TRIVIA}$`);
+const DIRECTED_HEADER = /^(?:strict\s+)?digraph\b\s*(?:(?:"(?:\\[\s\S]|[^"\\])*"|[\w\u0080-\uFFFF]+|-?(?:\d+(?:\.\d*)?|\.\d+))\s*)?\{/i;
+
+function htmlLabelEnd(dot, start) {
+  // An HTML ID has balanced angle brackets, with quoted attributes and XML comments.
+  const tokens = /<!--[\s\S]*?-->|[\w.:-]+\s*=\s*(?:"[^"]*"|'[^']*')|[<>]/g;
+  tokens.lastIndex = start + 1;
+  let depth = 1;
+  for (let token; (token = tokens.exec(dot));) {
+    if (token[0] === '<') depth++;
+    if (token[0] === '>' && --depth === 0) return tokens.lastIndex;
+  }
+  return -1;
+}
+
 function extractGraphBody(dotContent) {
-  // Extract just the body (nodes and edges) from a digraph
-  const match = dotContent.match(/digraph\s+\w+\s*\{([\s\S]*)\}/);
-  if (!match) return '';
+  const dot = dotContent.replace(LEADING_DOT_TRIVIA, '');
+  const header = DIRECTED_HEADER.exec(dot);
+  if (header) {
+    // Ignore braces in strings, comments and HTML IDs without changing the body.
+    const tokens = /"(?:\\[\s\S]|[^"\\])*"|\/\/[^\r\n]*|\/\*[\s\S]*?\*\/|^[ \t]*#[^\r\n]*|\/\*|[{}<"]/gm;
+    const start = header[0].length;
+    tokens.lastIndex = start;
+    let depth = 1;
+    for (let token; (token = tokens.exec(dot));) {
+      if (token[0] === '"' || token[0] === '/*') break;
+      if (token[0] === '<') {
+        const end = htmlLabelEnd(dot, token.index);
+        if (end < 0) break;
+        tokens.lastIndex = end;
+      }
+      if (token[0] === '{') depth++;
+      if (token[0] === '}' && --depth === 0) {
+        if (TRAILING_DOT_TRIVIA.test(dot.slice(tokens.lastIndex))) return dot.slice(start, token.index).trim();
+        break;
+      }
+    }
+  }
+  throw new Error('Unsupported DOT graph in combined mode. Render it separately or provide a complete directed graph.');
 
-  let body = match[1];
 
-  // Remove rankdir (we'll set it once at the top level)
-  body = body.replace(/^\s*rankdir\s*=\s*\w+\s*;?\s*$/gm, '');
-
-  return body.trim();
 }
 
 function combineGraphs(blocks, skillName) {
@@ -153,13 +184,23 @@ function main() {
       hadFailure = true;
     }
   } else {
-    // Render each separately
+    // Reserve original names so a generated suffix cannot take another graph's name.
+    const originalNames = new Set(blocks.map(block => block.name.toLowerCase()));
+    const usedNames = new Set();
     for (const block of blocks) {
+      let name = block.name;
+      if (usedNames.has(name.toLowerCase())) {
+        let suffix = 2;
+        do {
+          name = `${block.name}_${suffix++}`;
+        } while (originalNames.has(name.toLowerCase()) || usedNames.has(name.toLowerCase()));
+      }
+      usedNames.add(name.toLowerCase());
       const svg = renderToSvg(block.content);
       if (svg) {
-        const outputPath = path.join(outputDir, `${block.name}.svg`);
+        const outputPath = path.join(outputDir, `${name}.svg`);
         fs.writeFileSync(outputPath, svg);
-        console.log(`  Rendered: ${block.name}.svg`);
+        console.log(`  Rendered: ${name}.svg`);
       } else {
         console.error(`  Failed: ${block.name}`);
         hadFailure = true;

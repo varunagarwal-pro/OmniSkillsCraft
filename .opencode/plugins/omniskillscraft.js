@@ -16,7 +16,6 @@ function readSkills() {
       if (!parts) return [];
       const line = parts[1].match(/^description: *(.*)$/m);
       const raw = line ? line[1].trim() : '';
-      // OpenCode documents no switch for manual-only skills: their description starts with "Manual-only:".
       return [{ id: entry.name, name: entry.name, description: raw.startsWith('"') ? JSON.parse(raw) : raw, path: file, content: parts[2] }];
     } catch (error) {
       console.error(`[omniskillscraft] ${entry.name} was skipped:`, error);
@@ -38,9 +37,10 @@ export const OmniSkillsCraft = async () => ({
 // OpenCode 2: add every skill. One that is refused must not stop the others.
 async function setup(ctx) {
   if (typeof ctx?.skill?.transform !== 'function') return;
-  const skills = readSkills();
   await ctx.skill.transform((draft) => {
-    for (const skill of skills) {
+    // V1 also calls setup, but registers skills via the config hook above.
+    if (typeof draft?.add !== 'function') return;
+    for (const skill of readSkills()) {
       try {
         draft.add(skill);
       } catch (error) {

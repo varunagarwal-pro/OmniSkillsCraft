@@ -20,19 +20,19 @@ than editing their words.>
 
 | Field | Value | Provenance / supporting evidence |
 |-------|-------|-------------------------------|
-| Superpowers version | <version> (<sha or "not a checkout">) | <historical evidence / unverified snapshot / current observation / unknown>; <location> |
+| Skill collection and version | <version> (<sha or "not a checkout">) | <historical evidence / unverified snapshot / current observation / unknown>; <location> |
 | Harness (Claude Code, Cursor, etc.) | <harness> | <label>; <location> |
 | Harness version | <version> | <label>; <location> |
 | Your model + version | <model ids seen> | <label>; <location> |
 | All plugins installed | <list> | <label>; <location> |
 | OS + shell | <os version>, <shell> | <label>; <location> |
 
-## Is this a Superpowers issue or a platform issue?
+## Is this an issue of the skill or of the platform?
 
-- [ ] I confirmed this issue does not occur without Superpowers installed
+- [ ] I confirmed this issue does not occur without the skill installed
 
-How I verified that this issue does not reproduce without Superpowers:
-<"Not tried", or what your partner ran without superpowers and what
+How I verified that this issue does not reproduce without the skill:
+<"Not tried", or what your partner ran without it and what
 happened, with that run's session id if it left a transcript. Tick the box above
 only when a transcript shows the problem did not recur.>
 
@@ -61,7 +61,7 @@ rewritten as `transcript line <n>`.>
 
 Session id(s): <ids>. Delivered local archive: <yes (redaction level: <level>)
 | none built>. Attached bundle: <no claim; attach only after approval>.
-Superpowers involvement per the diagnosis report: <possible | likely>, with
+Skill involvement per the diagnosis report: <possible | likely>, with
 evidence at <transcript lines>. This report does not propose a fix.
 
 ---

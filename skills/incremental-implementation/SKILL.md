@@ -5,11 +5,6 @@ description: "Delivers changes incrementally in thin, verifiable slices. Use whe
 
 # Incremental Implementation
 
-## Start here
-
-- Inside each slice, `test-driven-development` sets the order: failing test, code, full check. The cycle below describes the slice. It is not permission to write the test afterwards.
-- Commit only if the user or the project allows it.
-
 ## Overview
 
 Build in thin vertical slices — implement one piece, test it, verify it, then expand. Avoid implementing an entire feature in one pass. Each increment should leave the system in a working, testable state. This is the execution discipline that makes large features manageable.
@@ -28,7 +23,7 @@ Build in thin vertical slices — implement one piece, test it, verify it, then 
 ```
 ┌──────────────────────────────────────┐
 │                                      │
-│   Implement ──→ Test ──→ Verify ──┐  │
+│   Failing test ─→ Code ─→ Verify ─┐  │
 │       ▲                           │  │
 │       └───── Commit ◄─────────────┘  │
 │              │                       │
@@ -40,10 +35,10 @@ Build in thin vertical slices — implement one piece, test it, verify it, then 
 
 For each slice:
 
-1. **Implement** the smallest complete piece of functionality
-2. **Test** — run the test suite (or write a test if none exists)
-3. **Verify** — confirm the slice works as expected (tests pass, build succeeds, manual check)
-4. **Commit** -- save your progress with a descriptive message (see `git-workflow-and-versioning` for atomic commit guidance)
+1. **Test first** — write the failing test for the smallest complete piece of functionality (`test-driven-development`)
+2. **Implement** the least code that passes it
+3. **Verify** — the tests of this slice and those around it pass, the build succeeds, and it works when you try it
+4. **Commit** — where the user or the project allows commits, with a descriptive message (see `git-workflow-and-versioning`). Otherwise leave the work uncommitted and note what the slice contains
 5. **Move to the next slice** — carry forward, don't restart
 
 ## Slicing Strategies
@@ -206,12 +201,12 @@ Be explicit about what's in scope and what's NOT in scope for each increment.
 After each increment, verify with the repository's own commands (see the test-driven-development skill's Discover the Stack First section):
 
 - [ ] The change does one thing and does it completely
-- [ ] All existing tests still pass (the repository's test command: `npm test`, `./gradlew test`, `pytest`, ...)
+- [ ] The tests of this slice and of the code it touches pass, with the repository's own test command. The whole suite runs when the repository's test policy says so, and at the latest before the work is called done
 - [ ] The build succeeds (the repository's build command)
 - [ ] Type checking passes, where the stack has one (`npx tsc --noEmit`, `mypy`, ...)
 - [ ] Linting passes (the repository's lint command)
 - [ ] The new functionality works as expected
-- [ ] The change is committed with a descriptive message
+- [ ] The change is committed with a descriptive message, where commits are allowed
 
 **Note:** Run each verification command after a change that could affect it. After a successful run, don't repeat the same command unless the code has changed since — re-running on unchanged code adds no information.
 
@@ -243,11 +238,11 @@ After each increment, verify with the repository's own commands (see the test-dr
 
 After completing all increments for a task:
 
-- [ ] Each increment was individually tested and committed
-- [ ] The full test suite passes
+- [ ] Each increment was tested on its own, and committed where commits are allowed
+- [ ] The full test suite passes, or is reported as deferred because the project leaves it to CI or to a request
 - [ ] The build is clean
 - [ ] The feature works end-to-end as specified
-- [ ] No uncommitted changes remain
+- [ ] No uncommitted changes remain, or they are named in the report
 
 ## See Also
 

@@ -5,371 +5,153 @@ description: "Git workflow and versioning: commits, commit messages, branches, m
 
 # Git Workflow and Versioning
 
-## Start here
+Commits are save points, branches are places to try things, and the history is documentation. Used well, no work is ever lost and every change can be understood and undone.
 
-- **Merge conflicts:** read both sides and the commits behind them (`git log --merge -p`). Keep the intent of both, and never take one side of a whole file unread. Search for leftover `<<<<<<<` markers and run the tests before committing. If the two intents contradict each other, ask the user. `git merge --abort` returns to the start.
-- **Before `git reset --hard`,** run `git status`. If it shows changes that you did not make, do not reset: restore only your own files with `git restore <file>`, or ask the user.
-- If the project keeps its version in a file, that file wins. Make the tag match it.
-- **To enforce rather than advise:** OmniSkillsCraft's optional guards (`install.py --guards`) ask before a commit, a push, a delete and other risky steps, in the apps that can run such a hook. The hook in `references/merged/matt-git-guardrails-claude-code/` is a harder block for Claude Code alone: it refuses every push, so adjust its list first.
-- Commit only when the user or the project allows it.
-- Parallel work: `using-git-worktrees` decides the folder, not the examples below. Before you remove a worktree, check it for files that were never committed: they are lost for good. Closing a branch: `finishing-a-development-branch`. Pull request text: `pr`.
+## Before you change anything in Git
 
-**Full guides.** Open one when its line applies, and read it before you go on:
+- **Commit only when the user or the project allows it. Push only when they ask for it.** Permission for one is not permission for the other, or for the next one.
+- **Look first:** `git status --short --untracked-files=all` and `git branch --show-current`. Preserve changes you did not make. Commit only authorized changes. For a requested clean working tree, follow the parking procedure below.
+- **Never commit to `main` or `master` directly,** unless the user says so.
+- **What cannot be undone needs a yes each time:** `reset --hard`, `clean`, `checkout .`, `restore .`, `branch -D`, a force push, removing a worktree. Name what would be lost. To undo your own work, restore your own files: `git restore <file>`.
+- **Never force-push a shared branch.** On your own, `--force-with-lease`.
 
-| When | Open |
+### Prepare the original working tree for a branch switch
+
+A request to leave this working tree clean so the user can switch branches authorizes reversible local parking of the changes that keep it dirty, within the stated scope. Keep unrelated work out of the commit. Respect any instruction to leave files or staged entries in place, and any project rule requiring separate approval. If an excluded change prevents a clean tree, report the path and the decision needed. A separate clean worktree is useful when isolation is the goal and the original tree may remain dirty.
+
+After any authorized commit, record the branch and full HEAD SHA. Inspect `git diff --cached --name-status` and `git diff --name-status` separately and list untracked files individually from `git status --short --untracked-files=all`. Name the paths and layers you will park. Git's path-limited stash still captures the entire index in its second parent. If any staged entry is outside the authorized scope, skip that stash and report the blocker. Leave ignored files outside the stash. If Git's filters or line-ending conversion could change a file's bytes, keep a byte-for-byte local copy outside the working tree before parking it.
+
+Use only the approved literal paths in the stash. For example, run this from the repository root if both layers of `report.py` and the untracked `notes.txt` were authorized:
+
+```bash
+if git diff --cached --quiet -- . ':(top,exclude,literal)report.py' ':(top,exclude,literal)notes.txt'; then
+  git stash push --include-untracked -m "Park report and notes for branch switch" -- ':(top,literal)report.py' ':(top,literal)notes.txt' &&
+    git rev-parse --verify refs/stash
+else
+  printf '%s\n' 'Cannot verify that all staged changes are in scope.' >&2
+  exit 1
+fi
+```
+
+Confirm the stash is new and verify its base and saved trees against the originals. The stash commit holds working versions, its second parent holds staged versions, and its optional third parent holds untracked files. Leave the named stash in place and record its full SHA so later changes to stash order do not affect recovery. On a disposable checkout of the base, run `git stash apply --index <saved-SHA>` and compare the recovered index and file bytes. Then check the original tree with `git status --porcelain=v1 --untracked-files=all` and confirm any unparked changes still exist. Report the status, branch, base, SHA and recovery command. If retention beyond the stash lifetime is required by the user or repository, pin it with `git update-ref refs/omniskillscraft/parking/<unique-name> <saved-SHA> ""`. The empty old value prevents overwriting a ref. Report the full recovery ref name and say that it keeps the stash reachable after an explicit drop. If the user also asked you to switch branches, use `git switch --no-overwrite-ignore <target>` so an ignored file cannot be silently replaced.
+
+For the parking verification above, clean up only the disposable checkout and scratch paths you created. Preserve the project's existing ignored directories and the recorded recovery state.
+
+Verify the committed behavior as well as the parking result. Run an existing focused check or a focused assertion on the committed code and put the exact command and observed outcome in the handoff. Keep the recovery check and behavior check separate so a passing tree-status or stash check cannot stand in for a test of the fix.
+
+## Commits
+
+**One logical change for each commit,** and the project works after every one. Refactoring, formatting, a bug fix and a feature are four commits. About 100 changed lines is comfortable, 300 is acceptable for one change, 1,000 should be divided.
+
+**Commit when a slice works,** not when the feature is finished: change, check, commit, next. A step that fails goes back to the last good one.
+
+**Dividing a messy working tree**
+
+1. Read the whole diff and list the separate intentions in it.
+2. Order them so that every commit works: preparation and refactoring first, then the fix, then the feature.
+3. Stage by file, or by hunk: `git add -p`. In a script, where that cannot be used: write the wanted hunks to a patch file and use `git apply --cached <patch>`.
+4. Check that **this** state works without the rest. Run `bash "<loaded git-workflow-and-versioning skill directory>/scripts/verify-staged" <command> [args]` from the project. It records the tree Git would commit from the index and checks out the full tree in a fresh directory inside the project's `temp/`. Sparse checkout limits and intent-to-add files stay out of the calculation. The script runs the command after export succeeds and cleans up its own directory. Prepare any dependencies there with the project's approved setup.
+5. At the end the tree is as it was, and nothing is left over: `git status`, and `git diff <start>` compared with the diff you began with.
+
+**The message says why.** The diff already says what.
+
+```
+fix: reject e-mail addresses without a domain
+
+Registration accepted "anna@", and the welcome mail then failed for good.
+The check sits in the route, like the one for phone numbers.
+```
+
+First line: imperative, about 70 characters, understandable on its own. Follow the style of the project's history (`git log --oneline -20`); without one, use `feat`, `fix`, `refactor`, `test`, `docs` or `chore`. Never "update", "misc" or "phase 1".
+
+**Before every commit**
+
+```bash
+git diff --staged                  # is this really what should go in?
+git diff --staged -i -G'password|secret|api_key|token' --name-only     # any name listed: look inside
+```
+
+Then run the checks the project asks for. Stage approved paths by name and inspect the index before committing. Include authorized lockfile and migration changes. Keep secrets, local editor settings and generated build output out of commits. When organizing supplied edits into commits, preserve the total change set and verify the final tree against the supplied content. Keep ignore rules as part of the existing repository policy. If a check creates scratch files, use project-local temporary storage and remove your own scratch after verification. To run checks automatically, see `constraint-driven-development`.
+
+## Branches
+
+Keep `main` ready to release. Work on short-lived branches, one purpose each, merged within a few days; half-finished features go behind a switch rather than onto a branch that lives for weeks. A project with another model keeps its own. Names: `feature/…`, `fix/…`, `chore/…`, `refactor/…`, or the project's pattern. Delete a branch after it is merged.
+
+Two things at once: `using-git-worktrees`. A branch is finished: `finishing-a-development-branch`. The text of a pull request: `pr`.
+
+## Merge conflicts
+
+1. See both sides and **why** each was made: `git log --merge -p`, and the request behind them.
+2. Keep both intentions. Never take one side of a whole file unread.
+3. If the two contradict each other, ask. It is a decision and not a text problem.
+4. Look for leftovers: `git diff --check` and a search for `<<<<<<<`. Then run the tests, and only then commit.
+5. Lost? `git merge --abort`, or `git rebase --abort`, returns to the start.
+
+## Finding things in the history
+
+```bash
+git bisect run <command that fails on the bug>       # which commit broke it
+git log -S'functionName' --oneline                   # when was this added or removed
+git blame -L 40,60 src/task.ts                       # who last changed these lines, and in which commit
+git log --oneline <last release>..HEAD               # what is new since then
+```
+
+For output that a script reads, use the stable formats in `references/agent-first-clis.md`.
+
+## Versions
+
+As soon as somebody else uses your code, the version is a promise. `MAJOR.MINOR.PATCH`:
+
+| Part | When |
 |---|---|
-| The user wants dangerous Git commands blocked, not only discouraged | [git-guardrails-claude-code, from Matt Pocock](references/merged/matt-git-guardrails-claude-code/GUIDE.md) |
+| **MAJOR** | Users have to change something |
+| **MINOR** | Something new, and everything old still works |
+| **PATCH** | A repair, and everything else stays the same |
 
-## Overview
+Judge by what users can notice, not by the size of the diff. A "patch" that changes a behaviour they rely on is a major version. In doubt it is a breaking change.
 
-Git is your safety net. Treat commits as save points, branches as sandboxes, and history as documentation. With AI agents generating code at high speed, disciplined version control is the mechanism that keeps changes manageable, reviewable, and reversible.
-
-## When to Use
-
-Always. Every code change flows through git.
-
-## Core Principles
-
-### Trunk-Based Development (Recommended)
-
-Keep `main` always deployable. Work in short-lived feature branches that merge back within 1-3 days. Long-lived development branches are hidden costs — they diverge, create merge conflicts, and delay integration. DORA research consistently shows trunk-based development correlates with high-performing engineering teams.
-
-```
-main ──●──●──●──●──●──●──●──●──●──  (always deployable)
-        ╲      ╱  ╲    ╱
-         ●──●─╱    ●──╱    ← short-lived feature branches (1-3 days)
-```
-
-This is the recommended default. Teams using gitflow or long-lived branches can adapt the principles (atomic commits, small changes, descriptive messages) to their branching model — the commit discipline matters more than the specific branching strategy.
-
-- **Dev branches are costs.** Every day a branch lives, it accumulates merge risk.
-- **Release branches are acceptable.** When you need to stabilize a release while main moves forward.
-- **Feature flags > long branches.** Prefer deploying incomplete work behind flags rather than keeping it on a branch for weeks.
-
-### 1. Commit Early, Commit Often
-
-Each successful increment gets its own commit. Don't accumulate large uncommitted changes.
-
-```
-Work pattern:
-  Implement slice → Test → Verify → Commit → Next slice
-
-Not this:
-  Implement everything → Hope it works → Giant commit
-```
-
-Commits are save points. If the next change breaks something, you can revert to the last known-good state instantly.
-
-### 2. Atomic Commits
-
-Each commit does one logical thing:
-
-```
-# Good: Each commit is self-contained
-git log --oneline
-a1b2c3d Add task creation endpoint with validation
-d4e5f6g Add task creation form component
-h7i8j9k Connect form to API and add loading state
-m1n2o3p Add task creation tests (unit + integration)
-
-# Bad: Everything mixed together
-git log --oneline
-x1y2z3a Add task feature, fix sidebar, update deps, refactor utils
-```
-
-### 3. Descriptive Messages
-
-Commit messages explain the *why*, not just the *what*:
-
-```
-# Good: Explains intent
-feat: add email validation to registration endpoint
-
-Prevents invalid email formats from reaching the database.
-Uses Zod schema validation at the route handler level,
-consistent with existing validation patterns in auth.ts.
-
-# Bad: Describes what's obvious from the diff
-update auth.ts
-```
-
-**Format:**
-```
-<type>: <short description>
-
-<optional body explaining why, not what>
-```
-
-**Types:**
-- `feat` — New feature
-- `fix` — Bug fix
-- `refactor` — Code change that neither fixes a bug nor adds a feature
-- `test` — Adding or updating tests
-- `docs` — Documentation only
-- `chore` — Tooling, dependencies, config
-
-### 4. Keep Concerns Separate
-
-Don't combine formatting changes with behavior changes. Don't combine refactors with features. Each type of change should be a separate commit — and ideally a separate PR:
-
-```
-# Good: Separate concerns
-git commit -m "refactor: extract validation logic to shared utility"
-git commit -m "feat: add phone number validation to registration"
-
-# Bad: Mixed concerns
-git commit -m "refactor validation and add phone number field"
-```
-
-**Separate refactoring from feature work.** A refactoring change and a feature change are two different changes — submit them separately. This makes each change easier to review, revert, and understand in history. Small cleanups (renaming a variable) can be included in a feature commit at reviewer discretion.
-
-### 5. Size Your Changes
-
-Target ~100 lines per commit/PR. Changes over ~1000 lines should be split. See the splitting strategies in `code-review-and-quality` for how to break down large changes.
-
-```
-~100 lines  → Easy to review, easy to revert
-~300 lines  → Acceptable for a single logical change
-~1000 lines → Split into smaller changes
-```
-
-## Branching Strategy
-
-### Feature Branches
-
-```
-main (always deployable)
-  │
-  ├── feature/task-creation    ← One feature per branch
-  ├── feature/user-settings    ← Parallel work
-  └── fix/duplicate-tasks      ← Bug fixes
-```
-
-- Branch from `main` (or the team's default branch)
-- Keep branches short-lived (merge within 1-3 days) — long-lived branches are hidden costs
-- Delete branches after merge
-- Prefer feature flags over long-lived branches for incomplete features
-
-### Branch Naming
-
-```
-feature/<short-description>   → feature/task-creation
-fix/<short-description>       → fix/duplicate-tasks
-chore/<short-description>     → chore/update-deps
-refactor/<short-description>  → refactor/auth-module
-```
-
-## Working with Worktrees
-
-For parallel AI agent work, use git worktrees to run multiple branches simultaneously. `using-git-worktrees` decides where they go and how they are cleaned up; the paths below only show the commands:
-
-```bash
-# Create worktrees on new feature branches
-git worktree add -b feature/task-creation ../project-feature-a
-git worktree add -b feature/user-settings ../project-feature-b
-
-# For an existing branch, pass the path first:
-# git worktree add ../project-feature-a feature/task-creation
-
-# Each worktree is a separate directory with its own branch
-# Agents can work in parallel without interfering
-ls ../
-  project/              ← main branch
-  project-feature-a/    ← task-creation branch
-  project-feature-b/    ← user-settings branch
-
-# When done, merge and clean up
-git worktree remove ../project-feature-a
-```
-
-Benefits:
-- Multiple agents can work on different features simultaneously
-- No branch switching needed (each directory has its own branch)
-- If one experiment fails, remove the worktree, after looking for files that were never committed: they are lost with it
-- Changes are isolated until explicitly merged
-
-## The Save Point Pattern
-
-```
-Agent starts work
-    │
-    ├── Makes a change
-    │   ├── Test passes? → Commit → Continue
-    │   └── Test fails? → Revert to last commit → Investigate
-    │
-    ├── Makes another change
-    │   ├── Test passes? → Commit → Continue
-    │   └── Test fails? → Revert to last commit → Investigate
-    │
-    └── Feature complete → All commits form a clean history
-```
-
-This pattern means you never lose more than one increment of work. If an agent goes off the rails, run `git status` first: when every change it shows is yours, `git reset --hard HEAD` takes you back to the last successful state.
-
-## Change Summaries
-
-After any modification, provide a structured summary. This makes review easier, documents scope discipline, and surfaces unintended changes:
-
-```
-CHANGES MADE:
-- src/routes/tasks.ts: Added validation middleware to POST endpoint
-- src/lib/validation.ts: Added TaskCreateSchema using Zod
-
-THINGS I DIDN'T TOUCH (intentionally):
-- src/routes/auth.ts: Has similar validation gap but out of scope
-- src/middleware/error.ts: Error format could be improved (separate task)
-
-POTENTIAL CONCERNS:
-- The Zod schema is strict — rejects extra fields. Confirm this is desired.
-- Added zod as a dependency (72KB gzipped) — already in package.json
-```
-
-This pattern catches wrong assumptions early and gives reviewers a clear map of the change. The "DIDN'T TOUCH" section is especially important — it shows you exercised scope discipline and didn't go on an unsolicited renovation.
-
-## Pre-Commit Hygiene
-
-For machine-consumed status, diff, and history output, use the stable Git formats and safety boundary in `references/shared/agent-first-clis.md`.
-
-Before every commit:
-
-```bash
-# 1. Check what you're about to commit
-git diff --staged
-
-# 2. Ensure no secrets (lists matching file names only — any output means review them)
-git diff --staged -i -G'password|secret|api_key|token' --name-only
-
-# 3. Run tests
-npm test
-
-# 4. Run linting
-npm run lint
-
-# 5. Run type checking
-npx tsc --noEmit
-```
-
-Automate this with git hooks:
-
-```json
-// package.json (using lint-staged + husky)
-{
-  "lint-staged": {
-    "*.{ts,tsx}": ["eslint --fix", "prettier --write"],
-    "*.{json,md}": ["prettier --write"]
-  }
-}
-```
-
-## Handling Generated Files
-
-- **Commit generated files** only if the project expects them (e.g., `package-lock.json`, Prisma migrations)
-- **Don't commit** build output (`dist/`, `.next/`), environment files (`.env`), or IDE config (`.vscode/settings.json` unless shared)
-- **Have a `.gitignore`** that covers: `node_modules/`, `dist/`, `.env`, `.env.local`, `*.pem`
-
-## Using Git for Debugging
-
-```bash
-# Find which commit introduced a bug
-git bisect start
-git bisect bad HEAD
-git bisect good <known-good-commit>
-# Git checkouts midpoints; run your test at each to narrow down
-
-# View what changed recently
-git log --oneline -20
-git diff HEAD~5..HEAD -- src/
-
-# Find who last changed a specific line
-git blame src/services/task.ts
-
-# Search commit messages for a keyword
-git log --grep="validation" --oneline
-```
-
-## Release & Versioning
-
-Commits are how *you* track change; a **version** is how your *consumers* track it. The moment anything else depends on your code — another team, a published package, a deployed client — "latest on main" stops being a sufficient answer to "what am I running, and is it safe to upgrade?" A version number and a changelog are the contract that answers it.
-
-### Semantic Versioning
-
-For anything with consumers, version `MAJOR.MINOR.PATCH` and let the number carry meaning:
-
-```
-  MAJOR  breaking change — consumers must change their code to upgrade
-  MINOR  new functionality, backward-compatible — safe to upgrade
-  PATCH  bug fix, backward-compatible — safe to upgrade
-```
-
-The number is a promise, so make the code match it. A "patch" that changes behavior consumers relied on is a major change wearing a disguise (Hyrum's Law — see the `api-and-interface-design` skill). When unsure whether a change is breaking, assume it is; a surprise major is far cheaper than a broken consumer.
-
-### Tag the release
-
-A release is an immutable point in history, not a moving branch. Tag it so it can always be reproduced:
+**One source for the number.** Where the project keeps it in a file, that file decides, and the tag gets the same number. Where it does not, derive the version from the tag. File, tag, changelog and built artefact always agree.
 
 ```bash
 git tag -a v1.4.0 -m "Release 1.4.0"
-git push origin v1.4.0
 ```
 
-Where the project keeps its version in a file, that file is the source of truth: tag the commit with the same number. Where it has no version file, derive the version from the tag. Either way the artifact, the tag, and the changelog can never disagree.
+A tag is never moved after it was published. Pushing it can start a release, so it needs a yes.
 
-### Keep a changelog written for humans
+## Changelog
 
-A changelog is not `git log`. It's the curated, consumer-facing answer to "what changed and do I care?" — grouped by `Added / Changed / Fixed / Deprecated / Removed / Security`, newest on top, every entry phrased around user impact, not internal mechanics.
+Written for the people who use it, not a list of commits. Newest first, grouped as Added, Changed, Fixed, Deprecated, Removed, Security. Each entry says what is different **for them**. Write it together with the change.
 
 ```markdown
-## [1.4.0] - 2025-06-12
+## [1.4.0] - 2026-06-12
 ### Added
-- Bulk task import via CSV
+- Import tasks from a CSV file
 ### Fixed
-- Timezone drift in recurring task due dates
+- Due dates of repeating tasks no longer move by a day when the clocks change
 ### Deprecated
-- `GET /v1/tasks/all` — use the paginated `GET /v1/tasks` (removal in 2.0)
+- `GET /v1/tasks/all`. Use `GET /v1/tasks` with paging. It will be removed in 2.0
 ```
 
-Write the entry in the same change that makes the change, while the impact is fresh — not reconstructed from commit archaeology at release time. Breaking changes get a migration note and a deprecation window (follow the `deprecation-and-migration` skill); shipping the actual release is the `shipping-and-launch` skill's job — this section is the versioning contract that feeds it.
+A breaking change also needs a note on how to move over (`deprecation-and-migration`). Releasing to users: `shipping-and-launch`.
 
-## Common Rationalizations
+## After a change, say what you did
 
-| Rationalization | Reality |
+What changed, by file; what you noticed and **left alone**, and why; what worries you. This shows wrong assumptions early.
+
+## Blocking dangerous commands
+
+Rules can be forgotten, hooks cannot.
+
+- **OmniSkillsCraft's guards** (`install.py --guards`) ask before a commit, a push, a delete and other risky steps, in the apps that can run such a hook.
+- **A harder block, for Claude Code only,** refuses every push and every destructive command: [references/git-guardrails.md](references/git-guardrails.md). Adjust its list first.
+
+## Excuses
+
+| Excuse | Reality |
 |---|---|
-| "I'll commit when the feature is done" | One giant commit is impossible to review, debug, or revert. Commit each slice. |
-| "The message doesn't matter" | Messages are documentation. Future you (and future agents) will need to understand what changed and why. |
-| "I'll squash it all later" | Squashing destroys the development narrative. Prefer clean incremental commits from the start. |
-| "Branches add overhead" | Short-lived branches are free and prevent conflicting work from colliding. Long-lived branches are the problem — merge within 1-3 days. |
-| "I'll split this change later" | Large changes are harder to review, riskier to deploy, and harder to revert. Split before submitting, not after. |
-| "I don't need a .gitignore" | Until `.env` with production secrets gets committed. Set it up immediately. |
-| "It's just a small fix, bump the patch" | Check what consumers can observe. A behavior change they relied on is a major, whatever the diff size. |
-| "The changelog is just the commit log" | Commits are for you; the changelog is for consumers, curated by impact. Generating one from raw commits buries what matters. |
-| "We'll write the changelog at release time" | By then the impact is reconstructed from memory and half of it is missing. Write the entry with the change. |
-
-## Red Flags
-
-- Large uncommitted changes accumulating
-- Commit messages like "fix", "update", "misc"
-- Formatting changes mixed with behavior changes
-- No `.gitignore` in the project
-- Committing `node_modules/`, `.env`, or build artifacts
-- Long-lived branches that diverge significantly from main
-- Force-pushing to shared branches
-- A breaking change shipped under a minor or patch version bump
-- A release with no tag, or a version number hand-edited out of sync with the tag
-- A user-facing release with no changelog entry, or a changelog that's just dumped commit messages
-
-## Verification
-
-For every commit:
-
-- [ ] Commit does one logical thing
-- [ ] Message explains the why, follows type conventions
-- [ ] Tests pass before committing
-- [ ] No secrets in the diff
-- [ ] No formatting-only changes mixed with behavior changes
-- [ ] `.gitignore` covers standard exclusions
-
-For every release (anything with consumers):
-
-- [ ] The version bump matches the change: breaking → major, additive → minor, fix → patch
-- [ ] The release is tagged, and the tag, the version file (if there is one) and the changelog agree
-- [ ] The changelog has a curated, human-readable entry grouped by impact for this version
+| "I'll commit when it is finished" | Then it cannot be reviewed, found or undone in parts |
+| "I'll split it later" | It gets harder with every line |
+| "The message does not matter" | It is what you read in a year when it breaks |
+| "Only a small fix, so a patch" | Ask what users notice |
+| "We write the changelog at release time" | By then nobody remembers the effect |
+| "These changes are in the way" | Identify their owner and scope before committing or parking them |

@@ -44,6 +44,7 @@ class Step:
     nested: list = field(default_factory=list)       # the texts of $( ) in its words
     source: str = ""
     from_file: bool = False                          # stands in a script file: its variables are not known here
+    parse_error: str = ""
 
     @property
     def name(self):
@@ -388,8 +389,13 @@ def read(command, ps=False, cwd=None, depth=0, files=None, values=None):
                 pass                                            # only checks the syntax
             elif at is not None:
                 more(args[at + 1] if name in SHELLS and at + 1 < len(args) else " ".join(args[at + 1:]), power)
-            elif coded:
-                more(base64.b64decode(coded).decode("utf-16-le"), True)
+            elif coded is not None:
+                try:
+                    decoded = base64.b64decode("".join(coded.split()), validate=True).decode("utf-16-le")
+                except ValueError:
+                    step.parse_error = "The guard could not read the encoded PowerShell command"
+                else:
+                    more(decoded, True)
             elif step.stdin is not None:
                 more(step.stdin, power)
             elif step.piped:
@@ -417,9 +423,10 @@ def read(command, ps=False, cwd=None, depth=0, files=None, values=None):
             given = " ".join(args[at + 1:at + 2]).replace(",", " ") if at < len(args) else " ".join(a for a in args if a != what and not a.startswith("-"))
             if what:
                 more(quote(what) + " " + given, ps)
-        elif re.sub(r"[\d.]+$", "", name) in INTERPRETERS:
-            at = next((n for n, a in enumerate(args) if re.fullmatch(r"-\w*[cepr]|--eval|--print|eval", a)), None)
-            if at is not None and at + 1 < len(args) and args[at] not in ("-p", "-r"):
+        elif (interpreter := re.sub(r"[\d.]+$", "", name)) in INTERPRETERS:
+            flags = r"-r|--run" if interpreter == "php" else r"-\w*[ce]|-\w+[pr]|--eval|--print|eval"
+            at = next((n for n, a in enumerate(args) if re.fullmatch(flags, a)), None)
+            if at is not None and at + 1 < len(args):
                 scripts.append(args[at + 1])
             elif step.stdin is not None:
                 scripts.append(step.stdin)

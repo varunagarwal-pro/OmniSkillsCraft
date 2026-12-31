@@ -1,21 +1,13 @@
 ---
-description: "Start spec-driven development \u2014 write a structured specification before writing code"
+description: "Write a specification before any code"
 ---
 
-Invoke the spec-driven-development skill.
+Load the `spec-driven-development` skill and follow it.
 
-First check whether SPEC.md already exists in the project root — that decides which flow applies.
+(what the user typed after the command)
 
-**New spec** (no SPEC.md, or the request is unrelated to what it describes): Begin by understanding what the user wants to build. Ask clarifying questions about:
-1. The objective and target users
-2. Core features and acceptance criteria
-3. Tech stack preferences and constraints
-4. Known boundaries (what to always do, ask first about, and never do)
+1. Start with the named spec, the project's configured spec location or tracker, then check `SPEC.md`, `SPEC-*.md` and `spec/SPEC-*.md` in the checkout. Ask which if several could apply. Use a delta spec for a change to an existing spec, a new spec for a new capability, and a capability map before separate module specs.
+2. Never overwrite the spec of other work: use a file name that is free, `SPEC-<name>.md`.
+3. If the design is still open, say so and use `brainstorming` instead: its approved design is the spec.
 
-Then generate a structured spec covering all six core areas: objective, commands, project structure, code style, testing strategy, and boundaries.
-
-If the request bundles several independently testable capabilities, first propose a capability map (module ids, dependency direction, build order) per the skill's Phase 0 and get it approved, then spec each module in dependency order.
-
-Save the spec as SPEC.md in the project root. If SPEC.md already describes other work, do not overwrite it: save the new spec as SPEC-<feature-slug>.md. Confirm with the user before proceeding.
-
-**Delta spec** (SPEC.md exists and this request is a change to what it describes): do not overwrite it — write a delta spec (e.g. SPEC-<change-slug>.md) covering only the change, per the skill's Spec Evolution section, and confirm with the user before proceeding.
+Save it, summarise it, list the open questions, and stop for approval. No plan and no code in this turn.

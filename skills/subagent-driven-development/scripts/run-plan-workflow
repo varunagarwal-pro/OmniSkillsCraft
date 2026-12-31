@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Preserve Bash argument boundaries when calling the shared workflow runtime.
+run_plan_workflow() {
+  local runtime="$here/plan-workflow.py" native_bash="$BASH" python=python3
+  if command -v cygpath >/dev/null 2>&1; then
+    runtime=$(cygpath -m "$runtime")
+    native_bash=$(cygpath -m "$native_bash")
+    python=python
+    export MSYS2_ARG_CONV_EXCL='*'
+  fi
+  command -v "$python" >/dev/null 2>&1 || python=python
+  command -v "$python" >/dev/null 2>&1 || {
+    echo "Plan workflow requires Python 3.9 or newer." >&2
+    return 2
+  }
+  exec "$python" -X utf8 "$runtime" "$native_bash" "$@"
+}

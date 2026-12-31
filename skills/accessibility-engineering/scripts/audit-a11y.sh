@@ -14,7 +14,9 @@ set -e
 SCRIPT_NAME="audit-a11y"
 AXE_VERSION="4.13.0"
 PA11Y_VERSION="9.1.1"
-TEMP_DIR=$(mktemp -d)
+project=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+[ -d "$project/temp" ] || { mkdir -p -- "$project/temp" && printf '*\n' > "$project/temp/.gitignore"; }
+TEMP_DIR=$(mktemp -d "$project/temp/audit-a11y.XXXXXX")
 trap 'rm -rf "$TEMP_DIR"' EXIT
 
 MODE="${1:-}"

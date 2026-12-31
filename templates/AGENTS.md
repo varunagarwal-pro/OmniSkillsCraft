@@ -26,7 +26,7 @@ If a skill conflicts with this file, follow this file. If the conflict matters t
 - Ask before you delete files, change the database schema, add a dependency, deploy, or change anything outside this repository.
 - Commit and push only when asked.
 - Never commit secrets. They belong in <location>, which Git ignores.
-- Put temporary files in `temp/`.
+- Put everything temporary in this project's `temp/` folder, which Git ignores. Never use the temp folder of the system.
 
 ## Proof
 

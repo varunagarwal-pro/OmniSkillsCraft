@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Usage: task-done PLAN_FILE TASK BASE -- COMMAND [ARGS...]
+#        task-done --uncommitted PLAN_FILE TASK BASE -- COMMAND [ARGS...]
+#        task-done --verify-phase PLAN_FILE BASE TASK [TASK ...] -- COMMAND [ARGS...]
+#        task-done --committed PLAN_FILE BASE
+#        task-done --integrated PLAN_FILE TASK REVIEWED_SHA -- COMMAND [ARGS...]
+set -eu
+here=$(cd "$(dirname "$0")/../../subagent-driven-development/scripts" && pwd)
+source "$here/run-plan-workflow"
+run_plan_workflow task-done "$@"

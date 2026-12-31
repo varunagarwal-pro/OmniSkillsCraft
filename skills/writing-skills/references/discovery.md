@@ -179,8 +179,8 @@ wc -w path/to/bootstrap-skill/SKILL.md
 # Every SKILL.md must stay under 20,000 bytes
 wc -c path/to/skill/SKILL.md
 
-# When working inside the Superpowers repository checkout:
-bash tests/skill-size/test-skill-size.sh
+# In an OmniSkillsCraft checkout, run the repository checks
+python scripts/check.py
 ```
 
 **Name by what you DO or core insight:**

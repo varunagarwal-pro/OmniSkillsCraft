@@ -1,20 +1,11 @@
 ---
-description: "Break work into small verifiable tasks with acceptance criteria and dependency ordering"
+description: "Break a spec into small, ordered, verifiable tasks"
 ---
 
-Invoke the writing-plans skill.
+Load the `writing-plans` skill and follow it.
 
-Read the existing spec (SPEC.md or equivalent) and the relevant codebase sections. Then:
+(what the user typed after the command)
 
-1. Enter plan mode — read only, no code changes
-2. Identify the dependency graph between components
-3. Slice work vertically (one complete path per task, not horizontal layers)
-4. Write tasks with acceptance criteria and verification steps
-5. Add checkpoints between phases
-6. Present the plan for human review
+Take the spec the user names. Otherwise use the approved spec already agreed in this conversation, the project's configured spec location or tracker, and then `SPEC.md`, `SPEC-*.md` and `spec/SPEC-*.md` in the checkout. Ignore an implemented spec unless planning a change to it. Several approved specs could be meant: ask which. None exists: say so and offer `/spec`.
 
-Save the plan to tasks/plan.md, with a line `Source spec: <path>` near its top that names the spec it was made from.
-
-Record the task list in one place only. If the project's agent rules or the user designate an issue tracker, create one tracker item per task and keep the plan's Task List section as an ordered index of tracker item IDs or links; otherwise save the list to tasks/todo.md.
-
-If tasks/plan.md or tasks/todo.md already exists with unchecked tasks for different work, stop and ask before writing — never silently overwrite an incomplete plan.
+Save the plan to `tasks/plan.md`, or to `tasks/plan-<feature>.md` when that file holds a different plan, with a `Source spec:` line that names the spec. Write no code. Present the plan and stop for approval.

@@ -1,5 +1,3 @@
 interface:
   display_name: "Handoff"
   short_description: "You end a session and another one must continue"
-policy:
-  allow_implicit_invocation: false

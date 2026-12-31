@@ -1,9 +1,18 @@
 """The guards in guards/: what they must stop, what they must leave alone, and what they do when something breaks."""
-import importlib.util, json, os, shutil, subprocess, sys, tempfile, unittest
+import base64, importlib.util, json, os, shutil, subprocess, sys, tempfile, unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parent.parent
 FAKE = "ghp_" + "k9Xw2Lq7Rt5Vb3Nm8Zc4" + "Hd6Jf1Gs0PyWe9Ua"
+
+
+def local_temp():
+    scratch = ROOT / "temp"
+    scratch.mkdir(exist_ok=True)
+    configured = Path(tempfile.gettempdir()).resolve()
+    return configured if configured.is_relative_to(scratch.resolve()) else scratch
+
 
 ASK = {"git": """git commit -m "x"
 git push
@@ -361,7 +370,7 @@ def commands(text):
 class Guards(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.tmp = tempfile.TemporaryDirectory(dir=ROOT / "temp" if (ROOT / "temp").is_dir() else None)
+        cls.tmp = tempfile.TemporaryDirectory(dir=local_temp())
         cls.project = Path(cls.tmp.name).resolve() / "project"
         cls.home = cls.project / ".agents" / "guards"
         cls.home.mkdir(parents=True)
@@ -391,6 +400,17 @@ class Guards(unittest.TestCase):
             for c in commands(text):
                 with self.subTest(guard=guard, command=c):
                     self.assertIn(guard, [g for g, _, _ in self.judge("Bash", command=c)])
+
+    def test_malformed_encoded_transport_is_reported_by_parser_and_guard(self):
+        malformed = base64.b64encode(b"\x01").decode("ascii")
+        command = f"pwsh -EncodedCommand {malformed}"
+        steps, _ = self.guard.shell.read(command)
+        self.assertTrue(any(s.parse_error for s in steps))
+        self.assertIn("error", [name for name, _, _ in self.judge("Bash", cfg={"remote": {"enabled": False}}, command=command)])
+        result = self.run_guard({"tool_name": "Bash", "tool_input": {"command": command}})
+        self.assertEqual(result["hookSpecificOutput"]["permissionDecision"], "ask")
+        valid = base64.b64encode("Write-Output 'hello'".encode("utf-16-le")).decode("ascii")
+        self.assertEqual(self.judge("Bash", command=f"pwsh -EncodedCommand {valid}"), [])
 
     def test_powershell(self):
         for guard, text in POWERSHELL_ASK.items():
@@ -479,6 +499,50 @@ class Guards(unittest.TestCase):
             path = str(self.project / "AGENTS.md")
             for name in ("\\\\?\\" + path, "\\\\localhost\\" + path[0] + "$" + path[2:]):
                 self.assertTrue(self.judge("Write", file_path=name, content="x"), name)
+
+    def test_rule_exclusions_apply_to_each_path_identity(self):
+        config = {"rules": {"enabled": True, "files": ["**/review-policy.md"], "except": ["**/scratch/**"]}}
+        primary = self.project / "policy" / "review-policy.md"
+        exempt = self.project / "scratch" / "review-policy.md"
+        ordinary = self.project / "scratch" / "notes.md"
+        def decision(path):
+            return [(name, refused) for name, refused, _ in self.judge(
+                "Write", cfg=config, file_path=str(path), content="fixture")]
+
+        self.assertEqual(decision(primary), [("rules", False)])
+        self.assertEqual(decision(exempt), [])
+        self.assertEqual(decision(ordinary), [])
+        with patch.object(Path, "resolve", autospec=True, return_value=primary):
+            self.assertEqual(decision(ordinary), [("rules", False)])
+        with patch.object(Path, "resolve", autospec=True, return_value=exempt):
+            self.assertEqual(decision(primary), [("rules", False)])
+
+    def test_interpreter_parser_reports_inline_text_without_running_it(self):
+        for command, expected in (
+            ('php -r "echo 7;"', ["echo 7;"]),
+            ('php -c "settings.ini" -r "echo 7;"', ["echo 7;"]),
+            ('ruby -e "puts 7"', ["puts 7"]),
+            ('ruby -r "time" script.rb', []),
+        ):
+            with self.subTest(command=command):
+                self.assertEqual(self.guard.shell.read(command, cwd=self.project)[1], expected)
+
+    def test_file_mutation_recognizer_is_specific_to_filesystem_calls(self):
+        # No arguments and never invoke the interpreter. Check the tool decision.
+        for body in ("File.delete()", "Dir.delete()", "FileUtils.rm_f()", "FileUtils.rm_rf()"):
+            with self.subTest(body=body):
+                self.assertIn("delete", [g for g, _, _ in self.judge("Bash", command=f'ruby -e "{body}"')])
+        for body in ("puts File.read()", "cache.delete()", "items.remove()"):
+            with self.subTest(body=body):
+                self.assertEqual(self.judge("Bash", command=f'ruby -e "{body}"'), [])
+
+    def test_archive_classifier_distinguishes_source_removal_from_listing(self):
+        # Classify the operation without naming files or launching an archive tool.
+        found = self.judge("Bash", command="tar --create --remove-files")
+        self.assertIn("delete", [g for g, _, _ in found])
+        self.assertEqual(self.judge("Bash", command="tar -tf temp/bundle.tar"), [])
+        self.assertEqual(self.judge("Bash", command="tar --create -- --remove-files"), [])
+        self.assertEqual(self.judge("Bash", command="echo --remove-files"), [])
 
     def test_refuses(self):
         for c in commands(REFUSE):
@@ -686,7 +750,7 @@ class WindowsPathsInPowerShell(unittest.TestCase):
     """PowerShell separates folders with a backslash on every system, so the guards must read it that way."""
     @classmethod
     def setUpClass(cls):
-        cls.tmp = tempfile.TemporaryDirectory()
+        cls.tmp = tempfile.TemporaryDirectory(dir=local_temp())
         cls.project = Path(cls.tmp.name).resolve() / "project"
         (cls.project / ".agents").mkdir(parents=True)
         cls.guard = load_guard(cls.project, "guard_backslashes")
@@ -717,7 +781,7 @@ class WindowsPathsInPowerShell(unittest.TestCase):
 
 class InstallGuards(unittest.TestCase):
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp())
+        self.tmp = Path(tempfile.mkdtemp(dir=local_temp()))
         self.addCleanup(shutil.rmtree, self.tmp, True)
 
     def install(self, *args):

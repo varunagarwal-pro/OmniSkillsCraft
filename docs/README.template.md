@@ -4,7 +4,7 @@
 
 One set of {{COUNT}} skills for AI coding agents, with one skill for each job.
 
-A **skill** is a folder with a `SKILL.md` file that tells an agent how to do one kind of work well. Several good collections exist, and they overlap: three of them have their own skill for debugging, for example. OmniSkillsCraft compares them, keeps the strongest version as the baseline and adds the best parts of the others.
+A **skill** is a folder with a `SKILL.md` file that tells an agent how to do one kind of work well. Several good collections exist, and they overlap: three of them have their own skill for debugging, for example. OmniSkillsCraft has one skill for each job. Where several collections cover the same job, it is one text written from all of them. Where one collection covers it, that skill is kept.
 
 It is built from [SuperPowers](https://github.com/obra/superpowers) by Jesse Vincent, [Agent Skills](https://github.com/addyosmani/agent-skills) by Addy Osmani, [Skills](https://github.com/mattpocock/skills) by Matt Pocock, and Varun Agarwal's own engineering skills.
 
@@ -18,12 +18,20 @@ It is built from [SuperPowers](https://github.com/obra/superpowers) by Jesse Vin
 
 ## 🚀 Quick start
 
-You need Git and Python 3.11 or newer.
+You need Node.js 18+ (for zero-clone `npx`) and Python 3.11 or newer.
 
+### One-command install & self-update (no manual clone)
+```bash
+npx github:varunagarwal-pro/OmniSkillsCraft install --tool claude --project /path/to/project
+npx github:varunagarwal-pro/OmniSkillsCraft update --project /path/to/project
+```
+
+### Or from a local clone
 ```bash
 git clone https://github.com/varunagarwal-pro/OmniSkillsCraft.git
 cd OmniSkillsCraft
 python scripts/install.py --tool claude --project /path/to/project
+python scripts/install.py --update --project /path/to/project
 ```
 
 Replace `claude` with your agent, then start a new session and ask: *"Which skill should I use to fix a slow page?"*
@@ -51,7 +59,7 @@ Your own `AGENTS.md` stays in charge: it outranks every skill, and the installer
 
 Every installed skill takes a little room in each session, so install only the packs you use. The default is `core,quality,knowledge`. A skill or command that needs another skill brings it along, also from another pack, and the installer names the ones that are only useful beside it.
 
-A **manual-only** skill starts only when you name it. A **guide** (under `references/merged/`) is not a skill of its own: it opens when its skill says so.
+Every skill can start by itself when your request fits, and you can always name one. A skill that has several sources is one text, written from all of them: `recipes/abilities/` says where each part went.
 
 Private and project-specific skills of the maintainer are not part of this repository.
 
@@ -70,7 +78,9 @@ python scripts/install.py --tool claude --project /path/to/project --pack core,w
 |---|---|
 | `--scope user` | Install for all your projects |
 | `--dry-run` | Show what would happen |
-| `--check` | Show what is installed and whether it is complete |
+| `--check` | Show missing and locally changed skills, commands and reviewers. Add `--strict` to fail on changes or missing install fingerprints |
+| `--update` | Refresh the existing managed selection and preserve private skills and local edits. Add `--dry-run` to preview |
+| `--rollback` | Restore the previous copies from the last update in this scope. Add `--dry-run` to preview |
 | `--agents-md` | Create a starter `AGENTS.md` if it is missing. An existing file is never changed |
 | `--profile phase-cadence` | Run tests and commit once for each phase, not after each task |
 | `--protocols` | Also install [11 strict, binding rules](docs/setup/protocols.md) that win over the skills. An existing one is never replaced |
@@ -78,31 +88,30 @@ python scripts/install.py --tool claude --project /path/to/project --pack core,w
 | `--no-profile` | Forget the profile and locks of that folder |
 | `--guards` | Ask you before commits, pushes, deletes, server commands, reading credentials and changes to your rules. See [guards](docs/setup/guards.md) |
 | `--start-note` | Add a short note to every session in Claude Code and Codex that reminds the agent to check its skills. Off unless you ask: see [the setup guide](docs/setup/README.md#the-start-up-note) |
-| `--lock-manual` | Stop manual skills from starting by themselves in Claude Code and Codex |
+| `--lock-manual` | Keeps author-marked skills such as `ea` and `wayfinder` for named invocation in Claude Code, Codex and OpenCode 2.7.0. Off by default. [OpenCode setup](docs/setup/opencode.md#manual-only-skills) |
 | `--private DIR` | Also install your own skills from a folder. One with the same name as a skill here replaces it |
 | `--prune` | Remove skills that are not in this selection |
-| `--link` | Link instead of copy, so that `git pull` updates the skills. Manual skills then keep their lock |
+| `--link` | Link instead of copy, so that `git pull` updates the skills |
 | `--force` | Replace a skill of the same name that was not installed by this script, after a backup |
-| `--uninstall` | Remove the skills, commands, reviewers and protocols that this installer added. Narrow it with `--pack` or `--skill`. The guards and the files created by `--agents-md` stay |
+| `--uninstall` | Remove the skills, commands, reviewers and protocols that this installer added. Narrow it with `--pack` or `--skill`. Add `--purge` to also remove installed guards, start-up note, and their managed hook entries |
 
 ## The skills
 
 | Mark | Meaning |
 |---|---|
-| ⭐ | The baseline: this skill was kept whole and is the main text |
-| ➕ | Its best sections were copied into the skill, and its full text is kept beside it |
-| 📎 | Its full text is kept beside the skill, for special cases |
+| ⭐ | The skill is this one, with small corrections at most |
+| ✍️ | Our text was written from this skill and the others in its row |
 | 📄 | One of its files is used by the skill |
 | — | This collection contributed nothing to the skill |
 | \* | Varun Agarwal's version of someone else's work, credited in [PROVENANCE.md](docs/PROVENANCE.md#varun-agarwals-skills-that-build-on-other-work) |
 
-The names in the last four columns are the original names. The choices come from reading the skills. They have not been measured against each other. The reasons are in [PROVENANCE.md](docs/PROVENANCE.md).
+The names in the last four columns are the original names. The reasons are in [PROVENANCE.md](docs/PROVENANCE.md). The [historical results](evals/results/README.md) compare selected donors on small tasks. The [release campaign](evals/README.md) qualifies the eligible donors, records per-task losses, and checks release-critical outcomes separately.
 
 {{TABLE}}
 
 ## 🔒 Network use
 
-This repository adds no telemetry. Some skills use tools that go online when you run them, for example a browser, an issue tracker or the `react-doctor` scanner, which has its own telemetry settings. The visual brainstorming screen from SuperPowers can load a logo from its author's website, which would reveal the version you use. That is **off** here; `SUPERPOWERS_ENABLE_LOGO=1` turns it on. The scripts in `hooks/` and `guards/` are not active by default.
+This repository adds no telemetry. Some skills use tools that go online when you run them, for example a browser or an issue tracker. The visual brainstorming screen from SuperPowers can load a logo from its author's website, which would reveal the version you use. That is **off** here; `SUPERPOWERS_ENABLE_LOGO=1` turns it on. The scripts in `hooks/` and `guards/` are not active by default.
 
 ## 🗂️ Repository layout
 
@@ -110,10 +119,14 @@ This repository adds no telemetry. Some skills use tools that go online when you
 |---|---|---|
 | `sources/addy`, `sources/matt`, `sources/superpowers` | Upstream copies, not edited | No, `sync.py` does |
 | `sources/own` | Our own skills | Yes |
+| `sources/merged` | The skills written from several sources | Yes |
+| `recipes/abilities` | Where each part of every source went, or why it was left out | Yes |
 | `recipes/skills.toml` | What is merged from where, and why | Yes |
 | `recipes/guide.toml` | One line and one example for each skill | Yes |
 | `guards/` | A check that runs before each tool call | Yes |
 | `evals/triggers.toml` | Requests that must lead to the right skill | Yes |
+| `evals/tasks` | The tasks used to compare the skills | Yes |
+| `evals/results` | What came out, written by `scripts/measure.py` | No |
 | `profiles/`, `templates/`, `docs/setup/` | Options, starter files and setup guides | Yes |
 | `skills/`, `commands/`, `agents/`, `hooks/`, this file | **Generated** by `scripts/build.py` | No |
 

@@ -1,6 +1,6 @@
 # 🧭 Skills guide
 
-![Skills](https://img.shields.io/badge/skills-{{COUNT}}-blue) ![Manual](https://img.shields.io/badge/manual_only-{{MANUAL}}-orange)
+![Skills](https://img.shields.io/badge/skills-{{COUNT}}-blue)
 
 Find the right skill, see what to say, and learn how the skills work together. Read section 1, then jump to what you need.
 
@@ -29,10 +29,7 @@ Use the test-driven-development skill to fix the rounding bug.
 
 Some agents also accept `/test-driven-development`. Often you need not name it at all: describe the job, and the agent chooses.
 
-| Mark | Meaning |
-|:---:|---|
-| 🤖 | The agent may start this skill by itself when the job matches |
-| 🔒 | Manual: the agent is told to wait until you ask for it by name. For a real lock in Claude Code or Codex, install with `--lock-manual` |
+Every skill can start by itself. The few that take over a whole session, such as `wayfinder`, `teach` or `ea`, are offered first: the agent says why one would fit, and you decide. Prefer to start those by name only? Install with `--lock-manual`.
 
 ### Learn these ten first
 
@@ -264,7 +261,7 @@ A skill is advice to the agent, not a lock. For a real barrier, use your agent's
 |---|---|
 | `/name` does nothing | Say "Use the name skill" |
 | The agent cannot find a skill | It may not be installed. Run `python scripts/install.py --check --project /path/to/project` |
-| A 🔒 skill does not start | It waits for you. Ask for it by name |
+| A skill does not start | Name it. If it was installed with `--lock-manual`, some skills wait for their name |
 | The wrong skill starts | Name the one you want, and add "do not use another skill" |
 | A skill makes a small job slow | Say "This is a small change, skip the formal process" |
 | A new skill is not seen | Start a new session |

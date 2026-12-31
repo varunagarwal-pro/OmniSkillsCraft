@@ -5,143 +5,57 @@ description: "Prove it works before saying so. Use when about to claim work is d
 
 # Verification Before Completion
 
-## Start here
-
-- Paste the command and its exact output, with every secret replaced by `<REDACTED>`. Never rewrite it from memory. For long output, quote the lines that matter and the summary line exactly, save the full log to a file and name it.
-- Say what was tested: the commit, or "uncommitted changes on `<commit>`". Evidence from an earlier state does not count.
-- **The repository's test policy wins.** A suite that it leaves to CI, to a later step or to an explicit request is reported as **deferred**, with who runs it, never as passed.
-- With helper agents, the controller runs the final check itself. Reviewers judge the evidence and the diff and do not repeat whole suites.
-- What could not be checked is reported as **UNVERIFIED**, not as done.
-- If the project has a `CONSTRAINTS.md`, run its gates too (`constraint-driven-development`).
-
-**Full guides.** Open one when its line applies, and read it before you go on:
-
-| When | Open |
-|---|---|
-| You write a completion report | [evidence-rules, from Varun Agarwal](references/merged/own-evidence-rules/GUIDE.md) |
-
-## Overview
-
-**Core principle:** Evidence before claims, always.
-
-**Violating the letter of this rule is violating the spirit of this rule.**
-
-## The Iron Law
-
 ```
-NO COMPLETION CLAIMS WITHOUT FRESH VERIFICATION EVIDENCE
+NO CLAIM OF SUCCESS WITHOUT FRESH EVIDENCE
 ```
 
-If you haven't run the verification command in this message, you cannot claim it passes.
+If you have not run the check on the current state, you do not know. "Should work" is a guess, and saying it as a fact is a false report. This holds for every wording: done, fixed, passing, ready, "great!", and for anything that only implies it.
 
-## The Gate Function
+## The gate
 
-```
-BEFORE claiming any status or expressing satisfaction:
+Before you say that something works:
 
-1. IDENTIFY: What command proves this claim?
-2. RUN: Execute the FULL command (fresh, complete)
-3. READ: Full output, check exit code, count failures
-4. VERIFY: Does output confirm the claim?
-   - If NO: State actual status with evidence
-   - If YES: State claim WITH evidence
-5. ONLY THEN: Make the claim
+1. **Name** the command that would prove it.
+2. **Run** it in full, now, on the state you are talking about.
+3. **Read** the whole output: exit code, number of failures, warnings, and how many tests really ran.
+4. **Compare** it with your claim. It does not fit? Report what is true.
+5. **Then** say it, together with the evidence.
 
-Skip any step = lying, not verifying
-```
+A result counts until something it covers changes. After the next edit, run it again; without one, a second run proves nothing new.
 
-## Common Failures
+| Claim | Proof | Not proof |
+|---|---|---|
+| The tests pass | The test command: 0 failures, and the number of tests you expected | An earlier run, "0 tests ran", one file of many |
+| It builds | The build command, exit 0 | A clean linter |
+| The bug is fixed | The original symptom, tried again | The code was changed |
+| The new test protects | It failed without the fix and passes with it | It passes |
+| The requirements are met | Each one, checked in turn against the result | The tests pass |
+| It works for the user | The real thing, used the way they use it: the page, the command, the endpoint | Unit tests |
+| A helper agent did it | Its diff, read by you, and the check, run by you | Its report |
 
-| Claim | Requires | Not Sufficient |
-|-------|----------|----------------|
-| Tests pass | Test command output: 0 failures | Previous run, "should pass" |
-| Linter clean | Linter output: 0 errors | Partial check, extrapolation |
-| Build succeeds | Build command: exit 0 | Linter passing, logs look good |
-| Bug fixed | Test original symptom: passes | Code changed, assumed fixed |
-| Regression test works | Red-green cycle verified | Test passes once |
-| Agent completed | VCS diff shows changes | Agent reports "success" |
-| Requirements met | Line-by-line checklist | Tests passing |
+**With helper agents,** whoever leads runs the final check. Reviewers judge the evidence and the diff; they do not repeat whole suites.
 
-## Red Flags - STOP
+**The repository's test policy decides** which suites run here. One that it leaves to CI, to a later step or to a request is reported as **deferred**, with who runs it, never as passed. A project with a `CONSTRAINTS.md` has its own gates: run those that apply (`constraint-driven-development`).
 
-- Using "should", "probably", "seems to"
-- Expressing satisfaction before verification ("Great!", "Perfect!", "Done!", etc.)
-- About to commit/push/PR without verification
-- Trusting agent success reports
-- Relying on partial verification
-- Thinking "just this once"
-- Tired and wanting work over
-- **ANY wording implying success without having run verification**
+## What a report contains
 
-## Rationalization Prevention
+- The **command** and its **output**, unedited. A long output: the lines that matter and the summary line exactly, with the full log in a file that you name. Every secret is replaced by `<REDACTED>`.
+- **What was tested:** the commit, or "uncommitted changes on `<commit>`".
+- **What was not:** every suite that is deferred, and everything you could not check, marked **UNVERIFIED**. It is never listed as done.
+- **What failed,** also if it was not your doing. A failure that you saw and did not mention is a false report.
+
+When a failure blocks release, put the shortest exact reproduction command and its decisive output in the delivered sign-off, with its exit code if captured. The reader should be able to reproduce the blocker without access to your execution transcript. Use safe placeholders for any confidential inputs.
+
+Every number, file name and result in it comes from a tool call of this session. Do not round, estimate, remember or complete anything. A tool that failed or returned nothing is reported as exactly that.
+
+## Excuses
 
 | Excuse | Reality |
-|--------|---------|
-| "Should work now" | RUN the verification |
-| "I'm confident" | Confidence ≠ evidence |
-| "Just this once" | No exceptions |
-| "Linter passed" | Linter ≠ compiler |
-| "Agent said success" | Verify independently |
-| "I'm tired" | Exhaustion ≠ excuse |
-| "Partial check is enough" | Partial proves nothing |
-| "Different words so rule doesn't apply" | Spirit over letter |
-
-## Key Patterns
-
-**Tests:**
-```
-✅ [Run test command] [See: 34/34 pass] "All tests pass"
-❌ "Should pass now" / "Looks correct"
-```
-
-**Regression tests (TDD Red-Green):**
-```
-✅ Write → Run (pass) → Revert fix → Run (MUST FAIL) → Restore → Run (pass)
-❌ "I've written a regression test" (without red-green verification)
-```
-
-**Build:**
-```
-✅ [Run build] [See: exit 0] "Build passes"
-❌ "Linter passed" (linter doesn't check compilation)
-```
-
-**Requirements:**
-```
-✅ Re-read plan → Create checklist → Verify each → Report gaps or completion
-❌ "Tests pass, phase complete"
-```
-
-**Agent delegation:**
-```
-✅ Agent reports success → Check VCS diff → Verify changes → Report actual state
-❌ Trust agent report
-```
-
-## When To Apply
-
-**ALWAYS before:**
-- ANY variation of success/completion claims
-- ANY expression of satisfaction
-- ANY positive statement about work state
-- Committing, PR creation, task completion
-- Moving to next task
-- Delegating to agents
-
-**Rule applies to:**
-- Exact phrases
-- Paraphrases and synonyms
-- Implications of success
-- ANY communication suggesting completion/correctness
-
-## Every reported fact needs a source
-
-*From Varun Agarwal, `evidence-rules`.*
-
-### Facts come from tool calls
-
-Every number, result, count, file path, test outcome or "it works" statement in a report, task ledger or reply comes from a tool call made in this session, or is labelled `UNVERIFIED` or `UNKNOWN`. Never estimate, round, recall from memory or fill in a value. If a tool returned nothing or failed, say exactly that.
-
-### What a completion report contains
-
-The command that was run, its output unedited except that every secret is replaced by `<REDACTED>`, and a list of everything still `UNVERIFIED`. A task that cannot be verified is reported as `UNVERIFIED`, never as done.
+|---|---|
+| "It should work now" | Run it |
+| "I'm confident" | Confidence is not a result |
+| "The linter passed" | It does not compile and does not run anything |
+| "The agent said it is done" | Look at the diff |
+| "A partial check is enough" | Then claim only that part |
+| "Just this once", "I'm tired" | That is when it goes wrong |
+| "I did not literally say that it passes" | You let them believe it |

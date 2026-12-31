@@ -35,7 +35,7 @@ The installer copies the reviewers that the installed commands need to `.github/
 
 ## Check, update, remove
 
-Installer: `--check --project /path/to/project`, install again, or `--uninstall`.
+Installer: use `--check --project /path/to/project`, [`--update`](README.md#6-update), or `--uninstall`.
 
 Plugin: `copilot plugin update omniskillscraft` and `copilot plugin uninstall omniskillscraft`.
 

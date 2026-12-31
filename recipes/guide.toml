@@ -104,10 +104,6 @@ say = "Use setup-ts-deep-modules in this repository."
 [migrate-to-shoehorn]
 use = "TypeScript tests use `as` to fake types"
 say = "Replace the `as` casts in these tests with shoehorn."
-[react-doctor]
-use = "You want an automatic health check of a React project"
-say = "Run react-doctor and explain the results."
-
 # --- ops
 [ci-cd-and-automation]
 use = "You set up or repair automatic builds, tests and releases"

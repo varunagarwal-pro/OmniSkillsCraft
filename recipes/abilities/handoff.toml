@@ -1,0 +1,8 @@
+# Where every part of the sources of `handoff` went. scripts/check.py stops when a part has no place here.
+# "left out: ..." needs the maintainer's agreement. "skill x" means that x has this job.
+
+[sources."matt/handoff"]
+"@text" = "Write it"
+
+[sources."matt/claude-handoff"]
+"@text" = "Start the next agent at once (Claude Code)"

@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Generate one immutable review candidate for a plan, ticket or phase.
+set -euo pipefail
+
+here=$(cd "$(dirname "$0")" && pwd)
+if [ "${1:-}" = "-C" ]; then
+  [ -d "${2:-}" ] || { echo "bad -C directory: ${2:-}" >&2; exit 2; }
+  cd "$2"
+  shift 2
+fi
+
+if [ $# -lt 3 ]; then
+  echo "usage: review-package [-C DIR] PLAN_FILE|--no-plan BASE HEAD|--uncommitted [OUTFILE] [--preview | --staged PATH | --unstaged PATH | --new PATH ...]" >&2
+  exit 2
+fi
+
+plan=$1
+case "$plan" in [A-Za-z]:\\*) plan=${plan//\\//} ;; esac
+base=$2
+head=$3
+shift 3
+
+# Validate the working tree before resolving the plan or touching an output.
+"${BASH:-bash}" "$here/sdd-repo" --with-commit >/dev/null
+workspace=
+if [ "$plan" != "--no-plan" ] && [ ! -f "$plan" ]; then
+  workspace=$("${BASH:-bash}" "$here/sdd-workspace" "$plan")
+fi
+
+args=(--planned --exact-base)
+if [ "$head" = "--uncommitted" ]; then
+  args+=(--working)
+else
+  args+=(--head "$head")
+fi
+
+if [ "${1:-}" = "--preview" ]; then
+  :
+elif [ $# -gt 0 ] && [[ "$1" != --* ]]; then
+  args+=("$1")
+  shift
+elif [ "$plan" != "--no-plan" ]; then
+  [ -n "$workspace" ] || workspace=$("${BASH:-bash}" "$here/sdd-workspace" "$plan")
+  args+=(--workspace "$workspace")
+else
+  echo "no-plan review needs an OUTFILE" >&2
+  exit 2
+fi
+
+helper="$here/../../code-review-and-quality/scripts/review-input.py"
+[ -f "$helper" ] || { echo "review-package needs the installed code-review-and-quality skill" >&2; exit 2; }
+if command -v python >/dev/null; then
+  exec python "$helper" "$base" "${args[@]}" "$@"
+fi
+exec python3 "$helper" "$base" "${args[@]}" "$@"

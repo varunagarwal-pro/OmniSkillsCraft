@@ -6,11 +6,11 @@ This is the reference. Adapt the patterns to your stack; keep the contract ident
 
 ## Contract
 
-- **Input:** the diff between the merge base and the working tree (added *and* removed lines, plus untracked files). A guard that reads only `git diff` misses new files and staged-but-uncommitted work.
-- **Detects the five Step 6 moves:** a weakened threshold in `CONSTRAINTS.md`, a test made easier (`.skip`, a deleted test file, an assertion removed from a test that stayed), a silenced checker (a new suppression comment), unfinished work (a stub or empty `catch`), a new Exceptions row.
+- **Input:** compare the merge base with both the index and the working tree, including untracked files. An unstaged reversal must not hide a staged regression.
+- **Detects the five Step 6 moves:** a weakened threshold or changed enforcement command or schedule in `CONSTRAINTS.md`, a test made easier (`.skip`, a deleted test file, an assertion removed from a test that stayed), a silenced checker, unfinished code, and a new or changed Exceptions row. Code patterns apply to source files. Policy content uses the policy's table format.
 - **Exit codes:** `0` clean, `1` at least one floor violation (block the change), `2` the guard could not run (no merge base, not a git repo). Never let a `2` read as a `0`.
 - **Reports the rule and the location, never the matched secret value.** Redaction is not optional (Step 4).
-- **Tightening is silent, loosening is loud:** only surfaces moves that lower the bar.
+- **Tightened thresholds and removed exceptions are silent.** Changes to commands, cadence or exceptions require review because the guard cannot establish whether the replacement enforces the same rule.
 
 ## Reference (Node, ~stack-agnostic patterns)
 
@@ -19,6 +19,7 @@ This is the reference. Adapt the patterns to your stack; keep the contract ident
 // floor-guard.mjs — diff-scoped enforcement of the CONSTRAINTS.md floor.
 // Usage: node floor-guard.mjs [--base <ref>]   (default base: origin/main)
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 
 const base = (() => {
   const i = process.argv.indexOf('--base');
@@ -28,7 +29,7 @@ const base = (() => {
 // `git diff --no-index` exits 1 whenever the two sides differ, which is the normal case for a
 // new file, so that output is kept. Any other failure is null, and null never reads as clean.
 const git = (args, { diffExit = false } = {}) => {
-  try { return execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); }
+  try { return execFileSync('git', ['-c', 'core.quotePath=false', ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); }
   catch (e) { return diffExit && e.status === 1 && typeof e.stdout === 'string' ? e.stdout : null; }
 };
 const bail = (msg) => { console.error('floor-guard: ' + msg); process.exit(2); };
@@ -45,16 +46,19 @@ const mergeBase = git(['merge-base', base, 'HEAD'])?.trim();
 if (!mergeBase) bail('no merge base against ' + base);
 
 // Unified diff plus untracked files (git diff alone cannot see new files).
-const tracked = git(['diff', '--unified=0', mergeBase, '--']);
-if (tracked === null) bail('could not diff against ' + mergeBase);
-const untrackedFiles = git(['ls-files', '--others', '--exclude-standard']);
+const diffOptions = ['--no-ext-diff', '--no-renames', '--unified=0'];
+const tracked = git(['diff', ...diffOptions, mergeBase, '--']);
+const staged = git(['diff', '--cached', ...diffOptions, mergeBase, '--']);
+if (tracked === null || staged === null) bail('could not diff against ' + mergeBase);
+const untrackedFiles = git(['ls-files', '--others', '--exclude-standard', '-z']);
 if (untrackedFiles === null) bail('could not list untracked files');
-const untracked = untrackedFiles.split('\n').filter(Boolean).map((f) => {
-  const d = git(['diff', '--no-index', '--unified=0', '/dev/null', f], { diffExit: true });
+const untrackedPaths = untrackedFiles.split('\0').filter(Boolean);
+const untracked = untrackedPaths.map((f) => {
+  const d = git(['diff', '--no-index', ...diffOptions, '--', '/dev/null', f], { diffExit: true });
   if (d === null) bail('could not diff untracked file ' + f);
   return d;
 }).join('\n');
-const diff = tracked + '\n' + untracked;
+const diff = tracked + '\n' + staged + '\n' + untracked;
 
 // Walk the diff. `---` and `+++` are file headers only between a file's `diff` line and its first
 // `@@` hunk; inside a hunk every line is content, so an added `++i` (shown as `+++i`) or a removed
@@ -86,26 +90,28 @@ for (const line of diff.split('\n')) {
 
 // A finding carries the file and line, never the line's text: a suppressed or TODO line is often
 // the one holding a secret-like value, and the report ends up in terminals and agent logs.
-const findings = [];
-const flag = (rule, where) => findings.push({ rule, where });
+const findings = new Map();
+const flag = (rule, where) => findings.set(`${rule}:${where}`, { rule, where });
 const at = (l) => `${l.file}:${l.line}`; // added line, numbered in the new file
 const atBase = (l) => `${l.oldPath}:${l.line} (removed)`; // removed line, named and numbered as in the base
-const isTest = (f) => /\.(test|spec)\.|_test\.|test_/.test(f);
-const isConstraints = (f) => /CONSTRAINTS\.md$/.test(f);
+const isTest = (f) => /\.(test|spec)\.|_test\.|(?:^|\/)test_|(?:^|\/)(?:tests|__tests__)\//.test(f);
+const isConstraints = (f) => /(^|\/)CONSTRAINTS\.md$/.test(f);
+const isSource = (f) => /\.(?:[cm]?[jt]sx?|pyw?|go|rs|java|kt|kts|cs|c|cc|cpp|h|hpp|rb|php|sh|bash|fish|ps1|swift|lua|scala|sql|vue|svelte)$/i.test(f)
+  || /(^|\/)(?:Makefile|Dockerfile)$/.test(f);
 
 // 1. Silenced checker — extend this list for your ecosystem.
 const SUPPRESSIONS = /@ts-ignore|@ts-nocheck|eslint-disable|biome-ignore|# *noqa|# *type: *ignore|istanbul ignore|nosemgrep|gitleaks:allow|Stryker disable/;
 // 4. Unfinished work.
 const STUBS = /throw new (Error|NotImplemented).*[Nn]ot implemented|catch\s*\(\w*\)\s*\{\s*\}|catch\s*\{\s*\}|\bTODO\b|\bpass\s*# *stub/;
 // 2. A test made easier (added skips).
-const SKIPS = /\.(skip|todo)\b|\bxit\(|\bxdescribe\(|@pytest\.mark\.skip|t\.Skip\(/;
+const SKIPS = /\b(?:test|it|describe|suite|context|specify)(?:\.(?:concurrent|describe))?\.(?:skip|todo)\b|\b(?:xit|xdescribe|xtest)\s*\(|\b(?:pytest\.(?:mark\.)?skip\w*|unittest\.skip\w*|self\.skipTest|t\.Skip\w*)\s*\(/;
 
 for (const l of added) {
   const { file, text } = l;
+  if (!isSource(file)) continue;
   if (SUPPRESSIONS.test(text)) flag('silenced-checker', at(l));
   if (STUBS.test(text)) flag('unfinished-work', at(l));
-  if (SKIPS.test(text)) flag('test-made-easier', at(l));
-  if (isConstraints(file) && /^\| *(W|E)\d+ *\|/.test(text)) flag('new-exception', at(l));
+  if (isTest(file) && SKIPS.test(text)) flag('test-made-easier', at(l));
 }
 
 // 2b. A test file deleted, or an assertion removed from a test file that still exists.
@@ -125,13 +131,6 @@ for (const l of removed) {
 // their direction (the first minimum with the first minimum, and so on), so a number added
 // elsewhere in the text does not shift the pairing; a threshold with no counterpart after the
 // edit was removed, and an added one tightens.
-const ruleKey = (t) => {
-  const s = t.trim();
-  if (s.startsWith('|')) return s.split('|').map((c) => c.trim()).filter(Boolean)[0] ?? '';
-  if (/^[-*] /.test(s)) return s.slice(2).split(':')[0].trim();
-  return null; // prose, headings, dates: not a rule
-};
-const isException = (t) => /^\| *(W|E)\d+ *\|/.test(t.trim());
 const MIN_BEFORE = /(>=|>|≥|at least|minimum|\bmin\b|no less than|not fall|not drop)\s*$/;
 const MAX_BEFORE = /(<=|<|≤|at most|maximum|\bmax\b|no more than|under|below|not grow|not exceed)\s*$/;
 const MIN_AFTER = /^\s*\S*\s*(?:\|\s*)?(or more|or higher|must not fall|must not drop)/;
@@ -148,15 +147,7 @@ const thresholds = (t) => {
   }
   return out;
 };
-const removedRules = removed.filter((l) => isConstraints(l.file) && ruleKey(l.text) !== null);
-const addedRules = added.filter((l) => isConstraints(l.file) && ruleKey(l.text) !== null);
-for (const r of removedRules) {
-  const a = addedRules.find((x) => ruleKey(x.text) === ruleKey(r.text));
-  if (!a) {
-    if (!isException(r.text)) flag('rule-removed', atBase(r)); // dropping an exception tightens: silent
-    continue;
-  }
-  const before = thresholds(r.text), after = thresholds(a.text);
+function compareThresholds(before, after) {
   let verdict = null;
   for (const dir of ['min', 'max', null]) {
     const was = before.filter((x) => x.dir === dir), now = after.filter((x) => x.dir === dir);
@@ -170,24 +161,126 @@ for (const r of removedRules) {
       }
     });
   }
-  if (verdict) flag(verdict, `${atBase(r)} -> ${at(a)}`);
+  return verdict;
 }
 
-if (findings.length === 0) { console.log('floor-guard: clean'); process.exit(0); }
-console.error('floor-guard: ' + findings.length + ' floor violation(s):');
-for (const f of findings) console.error(`  [${f.rule}] ${f.where}`);
-if (findings.some((f) => f.rule === 'rule-removed')) {
+// Use complete documents for policy. A zero-context diff cannot identify the table for a
+// new row. Ignore fenced illustrations and distinguish the policy tables by their headings.
+function policy(text, file) {
+  const rules = new Map();
+  const exceptions = [];
+  let section = '', columns = [], fence = '';
+  for (const [i, raw] of text.split('\n').entries()) {
+    const line = raw.trim();
+    const at = `${file}:${i + 1}`;
+    const marker = /^[`~]{3,}/.exec(line)?.[0];
+    if (marker) {
+      if (!fence) fence = marker;
+      else if (line.startsWith(fence) && line.replace(new RegExp('^' + fence[0] + '+'), '') === '') fence = '';
+      continue;
+    }
+    if (fence) continue;
+    if (/^#{1,6}\s/.test(line)) {
+      if (/^#{1,2}\s/.test(line)) {
+        section = line.replace(/^#+\s+/, '').toLowerCase();
+        columns = [];
+      }
+      continue;
+    }
+    if (/^[-*] /.test(line) && section.startsWith('floor')) {
+      const label = line.slice(2).split(':')[0];
+      rules.set(`${section}:${label}`, { text: line, enforcement: [], at });
+      continue;
+    }
+    if (!line.startsWith('|')) continue;
+    const cells = line.slice(1).replace(/\|$/, '').split(/(?<!\\)\|/).map((value) => value.trim());
+    if (cells.every((value) => /^:?-{2,}:?$/.test(value))) continue;
+    const label = cells[0].toLowerCase();
+    if ((section.startsWith('exceptions') && (label === 'id' || label === 'rule'))
+        || /^(what|dimension|metric)$/.test(label)) {
+      columns = cells.map((value) => value.toLowerCase());
+      continue;
+    }
+    if (!columns.length || !label) continue;
+    if (section.startsWith('exceptions')) {
+      exceptions.push({ label, fields: JSON.stringify(cells), at });
+      continue;
+    }
+    if (!/^(floor|enforced|measured)\b/.test(section)) continue;
+    const cell = (name) => cells[columns.indexOf(name)] ?? '';
+    const rule = cell('rule') || [cell('today'), cell('direction')].join(' | ');
+    const enforcement = [cell('checked by'), cell('runs')];
+    rules.set(`${section}:${label}`, { text: rule, enforcement, at });
+  }
+  return { rules, exceptions };
+}
+
+function checkPolicy(file, beforeText, afterText) {
+  const before = policy(beforeText, file), after = policy(afterText, file);
+  for (const [key, former] of before.rules) {
+    const current = after.rules.get(key);
+    if (!current) { flag('rule-removed', `${former.at} (removed)`); continue; }
+    if (former.enforcement.some((value, i) => value !== current.enforcement[i])) {
+      flag('enforcement-changed', current.at);
+    }
+    const priorThresholds = thresholds(former.text), currentThresholds = thresholds(current.text);
+    const verdict = compareThresholds(priorThresholds, currentThresholds);
+    if (verdict) flag(verdict, `${former.at} (base) -> ${current.at}`);
+    else if (priorThresholds.length === 0 && currentThresholds.length === 0 && former.text !== current.text) {
+      flag('rule-changed', current.at);
+    }
+  }
+  // Compare row occurrences, so appending a duplicate waiver still needs review.
+  const oldRows = before.exceptions.map((row) => row.fields);
+  for (const row of after.exceptions) {
+    const i = oldRows.indexOf(row.fields);
+    if (i !== -1) { oldRows.splice(i, 1); continue; }
+    if (before.exceptions.some((old) => old.label === row.label)) {
+      flag('exception-changed', row.at);
+      flag('threshold-changed', row.at); // preserve the finding label used for older expiry changes
+    } else flag('new-exception', row.at);
+  }
+}
+
+for (const cached of [false, true]) {
+  const options = cached ? ['--cached'] : [];
+  const paths = git(['diff', ...options, '--no-renames', '--name-status', '-z', mergeBase, '--']);
+  if (paths === null) bail('could not list policy changes');
+  const tokens = paths.split('\0').filter(Boolean);
+  for (let i = 0; i < tokens.length; i += 2) {
+    const [status, file] = tokens.slice(i, i + 2);
+    if (!isConstraints(file)) continue;
+    const before = status === 'A' ? '' : git(['show', `${mergeBase}:${file}`]);
+    let after = '';
+    if (status !== 'D') {
+      try { after = cached ? git(['show', `:${file}`]) : readFileSync(file, 'utf8'); }
+      catch { bail('could not read changed policy ' + file); }
+    }
+    if (before === null || after === null) bail('could not read changed policy ' + file);
+    checkPolicy(file, before, after);
+  }
+}
+for (const file of untrackedPaths.filter(isConstraints)) {
+  try { checkPolicy(file, '', readFileSync(file, 'utf8')); }
+  catch { bail('could not read untracked policy ' + file); }
+}
+
+if (findings.size === 0) { console.log('floor-guard: clean'); process.exit(0); }
+const violations = [...findings.values()];
+console.error('floor-guard: ' + violations.length + ' floor violation(s):');
+for (const f of violations) console.error(`  [${f.rule}] ${f.where}`);
+if (violations.some((f) => f.rule === 'rule-removed')) {
   console.error('\nA rule-removed finding can also mean the rule\'s label changed: rename a rule in one commit and change its thresholds in another.');
 }
-if (findings.some((f) => f.rule === 'threshold-removed')) {
+if (violations.some((f) => f.rule === 'threshold-removed')) {
   console.error('\nA threshold-removed finding can also mean a number gained or lost its direction words (">= 80%" becoming "80%", or the reverse): compare the two lines before assuming a threshold was deleted.');
 }
-console.error('\nEach is a move that lowers the bar. Fix the code, or route it through a tracked exception.');
+console.error('\nReview changes to policy explicitly. Fix source-code violations or route them through an approved exception.');
 process.exit(1);
 ```
 
 ## Adapting it
 
-- **Patterns are the only stack-specific part.** Add your language's suppression and stub forms to the three regexes; the diff plumbing, the CONSTRAINTS.md checks, and the exit codes stay as-is.
+- **Patterns are stack-specific.** Add your language's extensions and suppression, skip and stub forms. Keep the policy parser and exit codes. In a table command, escape a literal pipe as `\|`.
 - **A `.constraintsignore`** (one glob per line) lets you exempt a path the guard would otherwise flag; check each added line's file against it before flagging, so a genuine exception is a tracked file rather than a loosened rule.
-- **This is a starting point, not a finished tool.** It is deliberately regex-shallow: it catches the cheap-road-to-green moves agents actually make, not a determined human hiding a change. That is the right trade for a check that runs on every diff. Once you outgrow it, move to a real runner (Escalation Path level 3).
+- **This is a starting point, not a finished tool.** It is deliberately regex-shallow: it catches the cheap-road-to-green moves agents actually make, not a determined human hiding a change. That is the right trade for a check that runs on every diff. Move deeper enforcement to the CI stage in [Step 5](../WORKFLOW.md#step-5-put-each-check-where-it-belongs) when this guard is no longer enough.

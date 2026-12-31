@@ -1,0 +1,28 @@
+# Where every part of the sources of `spec-driven-development` went. scripts/check.py stops when a part has no place here.
+# "left out: ..." needs the maintainer's agreement. "skill x" means that x has this job.
+
+[sources."addy/spec-driven-development"]
+"Overview" = "Spec-Driven Development"
+"When to Use" = "Spec-Driven Development"
+"The Gated Workflow" = "Spec-Driven Development"
+"Phase 0: Scope Check" = "Several capabilities: the map first"
+"Phase 1: Specify" = "Step 2: Bring the assumptions out + Step 3: Write it + Step 5: Stop for approval"
+"Phase 2: Plan" = "skill writing-plans"
+"Phase 3: Tasks" = "skill writing-plans"
+"Phase 4: Implement" = "Step 5: Stop for approval"
+"Keeping the Spec Alive" = "While it is being built"
+"Spec Evolution: V1 Scoping and Follow-Up Changes" = "While it is being built"
+"Follow-up changes get a delta spec" = "Changing something that has a spec"
+"Common Rationalizations" = "Excuses"
+"Red Flags" = "Excuses + Step 4: Check it with fresh eyes"
+"Verification" = "Step 4: Check it with fresh eyes"
+
+[sources."matt/to-spec"]
+"Process" = "Step 1: Choose the kind + Step 3: Write it"
+"Problem Statement" = "Step 3: Write it"
+"Solution" = "Step 3: Write it"
+"User Stories" = "Step 3: Write it"
+"Implementation Decisions" = "Step 3: Write it"
+"Testing Decisions" = "Step 3: Write it"
+"Out of Scope" = "Step 3: Write it"
+"Further Notes" = "Step 3: Write it"

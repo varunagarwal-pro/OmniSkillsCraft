@@ -1,8 +1,6 @@
 ---
 name: to-tickets
-description: "Manual-only: use only when the user names this skill or clearly asks for exactly this job. Split a spec, plan, PRD or the current conversation into tickets: thin vertical (tracer-bullet) slices with blocking links between them, published as issues on the project's tracker or as local files."
-disable-model-invocation: true
-triggers: [user]
+description: "Split a spec, plan, PRD or the current conversation into tickets: thin vertical (tracer-bullet) slices with blocking links between them, published as issues on the project's tracker or as local files. Use when the user wants tickets, issues or work items made from something that is agreed."
 ---
 
 # To Tickets

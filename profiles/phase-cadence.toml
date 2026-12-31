@@ -21,26 +21,26 @@ executing-plans = ["subagent-driven-development"]
 
 [extra]
 executing-plans = """
-**Running a plan under this rule:** do not use `scripts/task-start` or `scripts/task-done` (they expect a commit per task). Note each finished task in the progress ledger as `done, uncommitted`. At the end of the phase, after the verification batch, review the work with `bash ../subagent-driven-development/scripts/phase-diff <outfile>`.
+**Running a plan under this rule:** use `plan-status` and `task-start` as described, but do not run a task test yet. Write `Task N: ready, unverified` for each task ready for the phase batch. Verify the exact candidate once with `bash scripts/task-done --verify-phase PLAN_FILE BASE N [N ...] -- <batch command>`, using the phase's starting BASE and naming all tasks the batch covers. Review with `bash ../subagent-driven-development/scripts/phase-diff <outfile> --staged PATH --unstaged PATH --new PATH`, repeating the flags for the approved paths and layers in this phase. Use `--preview` in place of the output to inspect the candidate path list locally. If the candidate changes after verification, verify the revised candidate. After the authorized phase commit, run `bash scripts/task-done --committed PLAN_FILE BASE`. It advances only tasks whose verified candidate exactly matches the commit. If unrelated changes are present, verify and commit the phase in its own clean checkout.
 """
 subagent-driven-development = """
 **Helper agents under this rule:**
 1. Dispatch one implementer per task, one at a time, in the same working tree. Do not use parallel mode. Do not use `scripts/review-package` between tasks: there are no task commits.
-2. Ledger lines say `Task N: done, uncommitted`.
-3. When the phase is written, run the verification batch yourself.
-4. Run `bash scripts/phase-diff <outfile>` and dispatch **one** task reviewer for the whole phase with that file and the batch output.
-5. Fix, re-run the batch, ask for approval, commit once. A whole-branch review may then use `review-package` as usual.
+2. Ledger lines say `Task N: ready, unverified`.
+3. Run the phase batch yourself with `bash ../executing-plans/scripts/task-done --verify-phase PLAN_FILE BASE N [N ...] -- <batch command>`. This captures the actual tree tested for the listed tasks.
+4. Run `bash scripts/phase-diff --preview` locally. Then run `bash scripts/phase-diff <outfile> --staged PATH --unstaged PATH --new PATH`, repeating only the exact paths and layers authorized for this phase. A path marked `--local-only PATH` stays in the coordinating session. Verify the artifact contains only approved evidence and dispatch **one** task reviewer with that file, its SHA-256 and the approved batch output. Require the verdict to cite the SHA-256.
+5. Fix, re-run the batch and review its new candidate, ask for approval, then commit once. Run `bash ../executing-plans/scripts/task-done --committed PLAN_FILE BASE` to promote evidence matching that commit. A whole-branch review may then use `review-package` as usual.
 """
 
 [[replace]]
 skill = "subagent-driven-development"
 file = "implementer-prompt.md"
-old = "    3. Verify implementation works\n    4. Commit your work\n"
+old = "    3. Verify implementation works\n    4. Commit your work: only this task's files, on the branch you were given\n"
 new = "    3. Check your work by reading it; do not run tests or builds\n    4. Do not commit. The controller verifies and commits the whole phase\n"
 [[replace]]
 skill = "subagent-driven-development"
 file = "implementer-prompt.md"
-old = "    While iterating, run the focused test for what you're changing; run the\n    full suite once before committing, not after every edit.\n"
+old = "    While iterating, run the focused test for what you're changing. Before\n    committing, run once what this repository's test policy asks for: [TEST\n    POLICY, for example \"the full suite: npm test\" or \"only tests/api; the\n    full suite runs in CI\"]. Say in your report what did not run.\n"
 new = "    Write the tests the task asks for but do not run them. This rule beats any\n    step in the task brief that says to run tests or commit.\n"
 [[replace]]
 skill = "subagent-driven-development"
@@ -75,15 +75,10 @@ new = "    The controller re-ran the verification batch after the fix and gives 
 [[replace]]
 skill = "writing-plans"
 file = "SKILL.md"
-old = "- \"Run it to make sure it fails\" - step\n- \"Implement the minimal code to make the test pass\" - step\n- \"Run the tests and make sure they pass\" - step\n- \"Commit\" - step\n"
-new = "- \"Implement the minimal code to make the test pass\" - step\n- Tests run and one commit is made at the end of each phase, not inside tasks\n"
-[[replace]]
-skill = "writing-plans"
-file = "SKILL.md"
-old = "- [ ] **Step 2: Run test to verify it fails**\n\nRun: `pytest tests/path/test.py::test_name -v`\nExpected: FAIL because the behaviour is missing, not because of a typo or a broken test\n\n- [ ] **Step 3:"
+old = "- [ ] **Step 2: Run it and watch it fail**\n\nRun: `pytest tests/test_a.py::test_rejects_empty_title -v`\nExpected: FAIL because the behaviour is missing, not because of a typo or a broken test\n\n- [ ] **Step 3:"
 new = "- [ ] **Step 2:"
 [[replace]]
 skill = "writing-plans"
 file = "SKILL.md"
-old = "- [ ] **Step 4: Run test to verify it passes**\n\nRun: `pytest tests/path/test.py::test_name -v`\nExpected: PASS\n\n- [ ] **Step 5: Commit**\n\n```bash\ngit add tests/path/test.py src/path/file.py\ngit commit -m \"add specific feature\"\n```\n"
-new = "No per-task test run or commit. End each phase of the plan with one step that runs the phase's test command and one step that asks for approval to commit.\n"
+old = "- [ ] **Step 4: Run it and watch it pass**\n\nRun: `pytest tests/test_a.py -v`\nExpected: PASS\n\n- [ ] **Step 5: Commit** (where commits are allowed)\n\n```bash\ngit add tests/test_a.py src/a.py\ngit commit -m \"Reject tasks without a title\"\n```\n"
+new = "(No test run and no commit inside a task. End each phase with one step that runs the phase's test command, and one that asks for approval to commit.)\n"

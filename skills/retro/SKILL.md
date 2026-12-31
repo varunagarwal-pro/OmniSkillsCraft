@@ -1,8 +1,6 @@
 ---
 name: retro
-description: "Manual-only: use only when the user names this skill or clearly asks for exactly this job. Hold a retrospective on a coding session: what went wrong, what caused repeated work or mistakes, and which rule or check prevents a repeat."
-disable-model-invocation: true
-triggers: [user]
+description: "Hold a retrospective on a coding session: what went wrong, what caused repeated work or mistakes, and which rule or check prevents a repeat. Use after a session, when the user wants the next one to go better."
 ---
 
 # Retro
@@ -17,7 +15,7 @@ The user has asked for a **retrospective**. You are suggesting improvements to t
 
 ## Steps
 
-1. Call the Skill tool with `writing-skills` for the style guide to steering files.
+1. Load `writing-skills` for the style guide to steering files.
 
 2. Read the primary sources for the session the user specifies. This may mean searching through session logs on this machine. If the user doesn't specify a session, default to the current one.
 

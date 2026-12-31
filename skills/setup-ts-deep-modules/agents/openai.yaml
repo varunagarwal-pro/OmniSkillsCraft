@@ -1,5 +1,3 @@
 interface:
   display_name: "Setup ts deep modules"
   short_description: "A TypeScript project should enforce its module boundaries"
-policy:
-  allow_implicit_invocation: false

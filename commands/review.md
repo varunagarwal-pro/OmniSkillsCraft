@@ -1,17 +1,12 @@
 ---
-description: "Conduct a five-axis code review \u2014 correctness, readability, architecture, security, performance"
+description: "Review a change against its spec and for correctness, readability, architecture, security and performance"
 disable-model-invocation: true
 ---
 
-Invoke the code-review-and-quality skill.
+Load the `code-review-and-quality` skill and follow it.
 
-Review the current changes (staged or recent commits) across all five axes:
+$ARGUMENTS
 
-1. **Correctness** — Does it match the spec? Edge cases handled? Tests adequate?
-2. **Readability** — Clear names? Straightforward logic? Well-organized?
-3. **Architecture** — Follows existing patterns? Clean boundaries? Right abstraction level?
-4. **Security** — Input validated? Secrets safe? Auth checked? (Use security-and-hardening skill)
-5. **Performance** — No N+1 queries? No unbounded ops? (Use performance-optimization skill)
+**What to review:** what the user names. Otherwise, review the committed range against the project's integration target. Preview local filenames in the coordinating session and add only the exact paths and layers authorized for this change. Say which range and layers you reviewed.
 
-Categorize findings as Critical, Required, Optional, or Nit.
-Output a structured review with specific file:line references and fix recommendations.
+Report with the skill's own form: Spec and Standards apart, the severities Critical, Important and Minor, existing problems listed separately, and one verdict. Change nothing.

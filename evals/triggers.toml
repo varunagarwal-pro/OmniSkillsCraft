@@ -446,16 +446,6 @@ held = [
   "Quick and dirty demo to answer whether this layout works",
 ]
 
-[react-doctor]
-prompts = [
-  "Run React Doctor on my changes",
-  "Check this React code for common problems before I commit",
-  "What is the health score of our React app?",
-]
-held = [
-  "I just finished a React component, scan it for issues",
-]
-
 [receiving-code-review]
 prompts = [
   "Go through the review comments on this pull request",

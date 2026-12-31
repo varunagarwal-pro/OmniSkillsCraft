@@ -1,8 +1,6 @@
 ---
 name: wait-what
-description: "Manual-only: use only when the user names this skill or clearly asks for exactly this job. Explain the last message again, more simply and in plain words. Use when the user did not understand, is lost or confused, or asks what that meant."
-disable-model-invocation: true
-triggers: [user]
+description: "Explain the last message again, more simply and in plain words. Use when the user did not understand, is lost or confused, or asks what that meant."
 ---
 
 # Wait what

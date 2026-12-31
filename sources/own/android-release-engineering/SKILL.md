@@ -30,7 +30,7 @@ Users can install an update only if its version code is higher and its signing c
 
 ### Step 2: Bump the version
 
-Change every place that holds the version in one commit. The bundled script finds the usual ones:
+Change every place that holds the version in one commit. With several variants or files, prepare all of them first: the commit that contains every new number is the point from which **all** artefacts are built, tagged and published. The bundled script finds the usual ones:
 
 ```bash
 python scripts/bump_version.py --project <app root> --name 2.4.0 --code 58 --dry-run
@@ -39,7 +39,7 @@ python scripts/bump_version.py --project <app root> --name 2.4.0 --code 58
 
 Keep the list of every place that holds the version (Gradle files, manifest, update metadata, store listing, documentation) in the project's release notes. After the bump, check all of them together before you build.
 
-It updates `gradle.properties`, `app/build.gradle`, `app/build.gradle.kts` and `AndroidManifest.xml` where they contain a literal version, and refuses a code that is not higher than the current one. Search for the old version too: README badges, workflow files and documentation may contain it. Add each such file with `--also <file>`. It replaces the old version **name** wherever it stands in that file, so read the listed lines in the dry run: a library or protocol may have the same number. A version **code** in such a file, for example "Build 57", you change by hand.
+It updates `gradle.properties`, `app/build.gradle`, `app/build.gradle.kts` and `AndroidManifest.xml` where they contain a literal version, and refuses a code that is not higher than the current one. For unsupported syntax such as `versionCode.set(...)`, update the declaration by hand and verify the resolved variant version before building. Search for the old version too: README badges, workflow files and documentation may contain it. Add each such file with `--also <file>`. It replaces the old version **name** wherever it stands in that file, so read the listed lines in the dry run: a library or protocol may have the same number. A version **code** in such a file, for example "Build 57", you change by hand.
 
 ### Step 3: Build
 
@@ -96,7 +96,7 @@ For a store, follow the store's process. For an app that updates from your own s
 
 Publishing reaches real users. Show the version, certificate digest, file hash and target, and get the user's approval first.
 
-**Publish as one transaction.** Upload the APK and its manifest under names that carry the version, check them through the public address (download, hash, certificate), and only then switch what devices read, such as the manifest or a `latest` alias. If any step fails, leave or restore the previous pointer, so that devices never see half a release. Each build variant has its own file, manifest entry and check.
+**Publish as one transaction.** Upload each variant's APK and manifest under immutable versioned names. Download and verify every public APK, file hash, certificate and manifest before changing what devices read. Switch one aggregate manifest or one release alias for all variants. If clients require separate mutable pointers, use a storage or routing transaction that switches them together and can restore their previous values together. If neither switch is available, stage the files, keep the previous release live, and stop pending a coordinated publication path.
 
 ## Common Rationalizations
 

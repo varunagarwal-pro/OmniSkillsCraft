@@ -1,0 +1,20 @@
+# Where every part of the sources of `grilling` went. scripts/check.py stops when a part has no place here.
+# "left out: ..." needs the maintainer's agreement. "skill x" means that x has this job.
+
+[sources."matt/grilling"]
+"@text" = "Rounds"
+
+[sources."addy/interview-me"]
+"Overview" = "Grilling"
+"When to Use" = "Step 1: Choose how to ask"
+"Loading Constraints" = "Grilling"
+"The Process" = "One at a time"
+"Step 4: Restate intent in the user's own words" = "Finish"
+"Step 5: Confirm — explicit yes, not \"whatever you think\"" = "Finish"
+"Step 6: Terminal Turn & Stop Rule (CRITICAL)" = "Finish"
+"Output" = "Finish"
+"Example" = "One at a time"
+"Interaction with Other Skills" = "Finish"
+"Common Rationalizations" = "Red flags + Finish"
+"Red Flags" = "Red flags"
+"Verification" = "Finish"

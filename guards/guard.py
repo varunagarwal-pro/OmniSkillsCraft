@@ -101,35 +101,45 @@ class Call:
         return Path(os.path.normpath((cwd or self.cwd) / path))
 
 
-def names_of(path):
-    """The path as typed and after following links, relative to the project where possible, with forward slashes."""
-    out = []
+def resolved_path(path):
+    """Follow local links without probing network paths."""
     try:
-        followed = path if str(path).startswith(("\\\\", "//")) else path.resolve()       # a network name is not looked up: that can take long
+        return path if str(path).startswith(("\\\\", "//")) else path.resolve()
     except (OSError, RuntimeError):
-        followed = path
-    for p in (path, followed):
-        for base in (ROOT, Path(os.path.normcase(ROOT))):
-            try:
-                out.append(p.relative_to(base).as_posix())
-                break
-            except ValueError:
-                continue
-        else:
-            out.append(p.as_posix())
-    return list(dict.fromkeys(out))
+        return path
 
 
-def matches(path, patterns):
-    names = [n.lower() for n in names_of(path)]
-    whole = [p.as_posix().lower() for p in {path}]
+def project_name(path):
+    for base in (ROOT, Path(os.path.normcase(ROOT))):
+        try:
+            return path.relative_to(base).as_posix()
+        except ValueError:
+            continue
+    return path.as_posix()
+
+
+def names_of(path):
+    """The path as typed and after following links, relative to the project where possible."""
+    return list(dict.fromkeys(project_name(p) for p in (path, resolved_path(path))))
+
+
+def matches(path, patterns, *, follow=True):
+    names = [n.lower() for n in (names_of(path) if follow else [project_name(path)])]
     for pattern in patterns:
         home = pattern.startswith("~")
         pattern = Path(os.path.expanduser(pattern)).as_posix().lower() if home else pattern.lower()
         rx = re.escape(pattern).replace(r"\*\*/", "(?:.*/)?").replace(r"\*\*", ".*").replace(r"\*", "[^/]*").replace(r"\?", "[^/]")
-        if any(re.fullmatch(rx, n) or pattern.endswith("/**") and re.fullmatch(rx.removesuffix("/.*"), n) for n in (whole if home else names)):
+        if any(re.fullmatch(rx, n) or pattern.endswith("/**") and re.fullmatch(rx.removesuffix("/.*"), n)
+               for n in ([path.as_posix().lower()] if home else names)):
             return True
     return False
+
+
+def protected_rule(path, cfg):
+    """An exception to one path identity cannot exempt another identity."""
+    return any(matches(candidate, cfg["files"], follow=False)
+               and not matches(candidate, cfg.get("except", []), follow=False)
+               for candidate in dict.fromkeys((path, resolved_path(path))))
 
 
 class Files:
@@ -284,6 +294,15 @@ def guard_git(call, cfg):
 
 DELETE = {"rm", "rmdir", "rd", "del", "erase", "ri", "remove-item", "rimraf", "shred", "trash"}
 MOVE = {"mv", "move", "mi", "move-item", "ren", "rename-item", "rni", "rename"}
+FILESYSTEM_REMOVE = re.compile(
+    r"\b(?:(?:File|Dir)\s*(?:\.|::)\s*(?:delete|unlink)|"
+    r"FileUtils\s*(?:\.|::)\s*(?:rm(?:_f|_r|_rf)?|remove(?:_file|_dir|_entry(?:_secure)?)?))\b"
+    r"(?:[ \t]*\(|[ \t]+(?=[\w'\"]))"
+)
+INLINE_FILE_CHANGE = re.compile(
+    r"write|open\([^)\n]{0,200}[\"'][wax]|unlink|remove|rename|replace\(|copy|move|rmtree|"
+    + FILESYSTEM_REMOVE.pattern
+)
 PS_TAKES = {"-erroraction", "-ea", "-filter", "-include", "-exclude", "-warningaction", "-stream", "-credential", "-encoding", "-itemtype", "-type", "-value"}
 
 
@@ -308,15 +327,16 @@ def file_words(step):
     return out
 
 
+def archive_removes_sources(name, args):
+    if name not in {"tar", "gtar", "bsdtar"}:
+        return False
+    opts, _, _ = options(args, "-f --file -C --directory -T --files-from")
+    return "--remove-files" in opts
+
+
 def guard_delete(call, cfg):
     files = Files(call)
     temp = Path(tempfile.gettempdir()).resolve()
-
-    def followed(f):                # through links and second names; a network name is not looked up, that can take long
-        try:
-            return f if str(f).startswith(("\\\\", "//")) else f.resolve()
-        except (OSError, RuntimeError):
-            return f
 
     def free(word, cwd, known=True):
         t = word.text
@@ -332,10 +352,10 @@ def guard_delete(call, cfg):
         first = found[0]
         # Whatever this can reach in the project, or around it, is judged by its real place in the project alone:
         # that the project lives under temp, or is reached by another name, frees nothing in it.
-        mine = [r for r in map(followed, found) if r == ROOT or ROOT in r.parents or r in ROOT.parents]
+        mine = [r for r in map(resolved_path, found) if r == ROOT or ROOT in r.parents or r in ROOT.parents]
         if mine:
             return all(r != ROOT and r not in ROOT.parents and matches(r, cfg.get("free", [])) for r in mine)
-        return matches(first, cfg.get("free", [])) or temp in followed(first).parents or t.startswith(("/tmp/", "/var/tmp/")) and ".." not in t
+        return matches(first, cfg.get("free", [])) or temp in resolved_path(first).parents or t.startswith(("/tmp/", "/var/tmp/")) and ".." not in t
     if call.powershell and re.search(r"(?i)\[(?:System\.)?IO\.(?:File|Directory)\]::(?:Delete|Move)\(|\)\.Delete\(", call.command):
         yield False, "This command deletes or moves files"
         return
@@ -346,7 +366,10 @@ def guard_delete(call, cfg):
             if not words and (name in DELETE or name in MOVE):
                 continue
         low = [a.lower() for a in args]
-        if name in DELETE:
+        if archive_removes_sources(name, args):
+            yield False, "This archive operation removes its source files"
+            return
+        if name in DELETE or name == "unlink" and s.piped:      # unlink takes one file, but find and xargs start it for many
             power = name in ("ri", "remove-item") or call.powershell
             many = name in ("rmdir", "rd", "rimraf") or s.piped or "/s" in low or any(re.fullmatch(r"-r|-re\w*(?::\$true)?", a) for a in low) or "--recursive" in low or not power and short(args, "[rR]") or any("*" in w.text or w.text.endswith(("/", "\\")) or w.text == "$()" or w.text.startswith("$") and not w.quoted for w in words)
             risky = [w.text for w in words if not free(w, s.cwd, s.known)]
@@ -371,7 +394,11 @@ def guard_delete(call, cfg):
             yield False, f"This deletes files at its target or source: {s.source[:120]}"
             return
     for text in call.scripts:
-        hits = re.findall(r"\b(?:rmtree|os\.remove|os\.unlink|os\.rename|shutil\.move)\(([^\n]{0,200})|\brm(?:Sync)?\(([^\n]{0,200})|\bPath\(([^\n]{0,200}?)\)\.(?:unlink|rmdir|rename)|()\.unlink\(", text[:100_000])
+        text = text[:100_000]
+        if FILESYSTEM_REMOVE.search(text):
+            yield False, "This script may remove files or directories"
+            return
+        hits = re.findall(r"\b(?:rmtree|os\.remove|os\.unlink|os\.rename|shutil\.move)\(([^\n]{0,200})|\brm(?:Sync)?\(([^\n]{0,200})|\bPath\(([^\n]{0,200}?)\)\.(?:unlink|rmdir|rename)|()\.unlink\(", text)
         for parts in hits:
             given = re.match(r"\s*(?:Path\()?[\"']([^\"'\n]+)[\"']", next((x for x in parts if x), ""))
             if not given or not free(shell.Word(given[1], given[1]), call.cwd):
@@ -503,7 +530,7 @@ def written(s, call, new=False):
         pass
     elif n in MOVE and new and words:
         out += [words[-1], *inside(words[-1], words[:-1], s, call)] if len(words) > 1 else []
-    elif n in WRITES_ALL:
+    elif n in WRITES_ALL or archive_removes_sources(n, s.args):
         out += words
     elif n in ("rsync", "scp") and len(words) > 1:
         out += [words[-1], *inside(words[-1], words[:-1], s, call)]
@@ -523,13 +550,13 @@ def written(s, call, new=False):
 def guard_rules(call, cfg):
     if call.writes:
         for p in call.paths:
-            if matches(call.full(p), cfg["files"]) and not matches(call.full(p), cfg.get("except", [])):
+            if protected_rule(call.full(p), cfg):
                 yield False, f"{names_of(call.full(p))[0]} holds rules that only the user may change. Say exactly what would change"
                 return
     files = Files(call)
     if call.powershell and (m := re.search(r"(?i)::(?:WriteAll\w+|AppendAll\w+|Delete|Move|Copy|Replace|Create\w*|Open\w*)\(([^\n]*)", call.command)):
         for word in re.findall(r"[\"']([^\"'\n]{2,300})[\"']", m[1]):
-            if matches(call.full(word), cfg["files"]):
+            if protected_rule(call.full(word), cfg):
                 yield False, f"This command may change {word}, which holds rules that only the user may change"
                 return
     for s in call.steps:
@@ -538,14 +565,14 @@ def guard_rules(call, cfg):
             targets += [shell.Word(x, x) for t in s.nested for x in re.findall(r"[\w./\\-]*\.\w+", t)]         # Join-Path $PWD 'AGENTS.md'
         for w in targets:
             for f in files.of(w, s.cwd):
-                if matches(f, cfg["files"]) and not matches(f, cfg.get("except", [])):
+                if protected_rule(f, cfg):
                     yield False, f"This command may change {names_of(f)[0]}, which holds rules that only the user may change"
                     return
     for text in call.scripts:
         text = text[:100_000]
-        if re.search(r"write|open\([^)\n]{0,200}[\"'][wax]|unlink|remove|rename|replace\(|copy|move|rmtree", text):
+        if INLINE_FILE_CHANGE.search(text):
             for word in re.findall(r"[\"']([^\"'\n]{2,300})[\"']", text):
-                if matches(call.full(word), cfg["files"]):
+                if protected_rule(call.full(word), cfg):
                     yield False, f"This script may change {word}, which holds rules that only the user may change"
                     return
 
@@ -637,7 +664,9 @@ def guard_tasks(call, cfg):
             if not checker.is_file():
                 yield False, "This marks a task as verified, and the checker named in guards.toml is missing"
                 break
-            with tempfile.TemporaryDirectory() as t:
+            own = f.parent / "temp"                 # never the temp folder of the system
+            own.mkdir(exist_ok=True)
+            with tempfile.TemporaryDirectory(dir=own) as t:
                 copy = Path(t) / "Tasks.md"
                 copy.write_text(line + "\n", encoding="utf-8", newline="\n")
                 r = subprocess.run([sys.executable, str(checker), "--dir", str(f.parent / cfg.get("evidence", "temp/evidence")), "report", "--tasks", str(copy)],
@@ -652,7 +681,7 @@ GUARDS = {"git": guard_git, "rules": guard_rules, "secrets": guard_secrets, "del
 
 def judge(call, cfg):
     """[(guard, refuse?, reason)]"""
-    found = []
+    found = [("error", False, step.parse_error) for step in call.steps if step.parse_error]
     if any("allow" in s.args and any(a.endswith("guard.py") for a in [s.name, *s.args]) for s in call.steps):
         found.append(("self", True, "Only the user may give this permission, in their own terminal"))
     for name, guard in GUARDS.items():

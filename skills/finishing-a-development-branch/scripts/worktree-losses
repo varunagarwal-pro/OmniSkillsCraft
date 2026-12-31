@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# List everything that would be gone for good if a worktree were removed: files that no commit holds, also the ones that
+# Git ignores, and commits that no branch or tag holds. It changes nothing.
+#
+# Usage: worktree-losses WORKTREE
+# Exit: 0 nothing would be lost, 1 something would (it is listed), 2 it could not be checked. Never take 2 for a yes.
+set -euo pipefail
+
+[ $# -eq 1 ] || { echo "usage: worktree-losses WORKTREE" >&2; exit 2; }
+tree=$1
+root=$(git -C "$tree" rev-parse --show-toplevel 2>/dev/null) || { echo "worktree-losses: $tree is no Git worktree" >&2; exit 2; }
+
+export GIT_OPTIONAL_LOCKS=0 LC_ALL=C
+scan() {
+  local output
+  if ! output=$(git -C "$root" "$@" 2>&1) || grep -Eq '^(warning|error|fatal):' <<< "$output"; then
+    printf 'worktree-losses: Git could not scan the whole tree\n%s\n' "$output" >&2
+    return 2
+  fi
+  printf '%s\n' "$output"
+}
+changed=$(scan -c core.fsmonitor=false -c core.untrackedCache=false status --porcelain --untracked-files=all --ignore-submodules=none) || exit 2
+ignored=$(scan ls-files --others --ignored --exclude-standard) || exit 2
+filemode=$(git -C "$root" config --type=bool --default=true --get core.filemode) || exit 2
+
+# Status can intentionally omit tracked paths. Check the actual bytes against the index
+# without changing its flags or running configured clean filters. Absent sparse paths contain no local bytes.
+hidden=$(git -C "$root" ls-files -v --stage -z | (
+  while IFS= read -r -d '' entry; do
+    index=${entry%%$'\t'*}
+    path=${entry#*$'\t'}
+    read -r flag mode oid stage <<< "$index"
+    case "$flag" in [a-z]|S) ;; *) continue ;; esac
+    file=$root/$path
+    parent=$path
+    while [[ "$parent" == */* ]] && [ ! -L "$root/$parent" ]; do
+      parent=${parent%/*}
+      if [ -d "$root/$parent" ] && [ ! -x "$root/$parent" ]; then exit 2; fi
+    done
+    case "$flag" in S|s) [ -e "$file" ] || [ -L "$file" ] || [ -L "$root/$parent" ] || continue ;; esac
+    if [ -L "$root/$parent" ] || [ ! -f "$file" ] || [[ "$mode" != 100* ]]; then
+      printf '%s\n' "$path"
+      continue
+    fi
+    actual=$(git -C "$root" hash-object --no-filters -- "$file") || exit 2
+    if [ "$filemode" = true ] && { { [ "$mode" = 100755 ] && [ ! -x "$file" ]; } || { [ "$mode" = 100644 ] && [ -x "$file" ]; }; }; then
+      printf '%s\n' "$path"
+      continue
+    fi
+    [ "$actual" = "$oid" ] || printf '%s\n' "$path"
+  done
+)) || { echo "worktree-losses: could not check tracked files hidden from Git status" >&2; exit 2; }
+free=""
+if ! git -C "$root" symbolic-ref -q HEAD >/dev/null; then
+  free=$(scan log --oneline HEAD --not --branches --tags --remotes) || exit 2
+fi
+
+found=0
+show() { [ -n "$2" ] || return 0; found=1; echo "$1"; printf '%s\n' "$2" | sed 's/^/  /'; }
+show "Not committed (changed or new):" "$changed"
+show "Tracked paths hidden from Git status with different or unverifiable bytes:" "$hidden"
+show "Commits on no branch and no tag:" "$free"
+
+# An ignored output directory can hold the only copy of data someone put there.
+show "Ignored by Git and stored nowhere else:" "$ignored"
+
+if [ "$found" -eq 1 ]; then exit 1; fi
+echo "Nothing would be lost in $root"

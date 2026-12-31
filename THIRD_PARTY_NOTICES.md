@@ -10,6 +10,4 @@ All other content of `sources/own`, the recipes, the scripts and the documentati
 
 Generated files in `skills/` contain the above, under the same licences. Each skill has a `NOTICE.md` with the licences that apply to it.
 
-`react-doctor` here is an original short skill that runs Million Software's scanner. None of that project's text or code is included, and the scanner has its own licence.
-
 Product names (Claude, Codex, Gemini, Copilot, Cursor, Cloudflare and others) belong to their owners. This project is not affiliated with or endorsed by them.

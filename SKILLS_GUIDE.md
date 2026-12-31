@@ -1,6 +1,6 @@
 # 🧭 Skills guide
 
-![Skills](https://img.shields.io/badge/skills-73-blue) ![Manual](https://img.shields.io/badge/manual_only-15-orange)
+![Skills](https://img.shields.io/badge/skills-72-blue)
 
 Find the right skill, see what to say, and learn how the skills work together. Read section 1, then jump to what you need.
 
@@ -29,10 +29,7 @@ Use the test-driven-development skill to fix the rounding bug.
 
 Some agents also accept `/test-driven-development`. Often you need not name it at all: describe the job, and the agent chooses.
 
-| Mark | Meaning |
-|:---:|---|
-| 🤖 | The agent may start this skill by itself when the job matches |
-| 🔒 | Manual: the agent is told to wait until you ask for it by name. For a real lock in Claude Code or Codex, install with `--lock-manual` |
+Every skill can start by itself. The few that take over a whole session, such as `wayfinder`, `teach` or `ea`, are offered first: the agent says why one would fit, and you decide. Prefer to start those by name only? Install with `--lock-manual`.
 
 ### Learn these ten first
 
@@ -228,130 +225,129 @@ Skills that did the same job have been merged. These remain separate because the
 
 Idea to merged code: design, spec, plan, build, test, debug, review.
 
-| Skill | Start | Use it when | Say this |
-|---|---|---|---|
-| [`brainstorming`](skills/brainstorming/SKILL.md) | 🤖 | You have an idea, clear or vague, and want a design before any code | Let's brainstorm a price alert feature. |
-| [`code-review-and-quality`](skills/code-review-and-quality/SKILL.md) | 🤖 | Code needs a review before it is merged | Review my changes since main. |
-| [`diagnosing-bugs`](skills/diagnosing-bugs/SKILL.md) | 🤖 | Something is broken, slow or fails now and then | Checkout hangs once in 50 runs. Find out why. |
-| [`dispatching-parallel-agents`](skills/dispatching-parallel-agents/SKILL.md) | 🤖 | Several independent problems can be worked on at the same time | These three test files fail for different reasons. Fix them in parallel. |
-| [`doubt-driven-development`](skills/doubt-driven-development/SKILL.md) | 🤖 | A decision is risky or hard to undo, and a second opinion should attack it | Challenge this migration plan before we run it. |
-| [`executing-plans`](skills/executing-plans/SKILL.md) | 🤖 | A written plan is ready and one agent should carry it out | Execute the plan in docs/plan.md. |
-| [`finishing-a-development-branch`](skills/finishing-a-development-branch/SKILL.md) | 🤖 | A branch is complete and must be merged, turned into a pull request or dropped | This branch is done. What now? |
-| [`git-workflow-and-versioning`](skills/git-workflow-and-versioning/SKILL.md) | 🤖 | Commits, branches, conflicts, versions and changelogs | Split these changes into clean commits. |
-| [`grilling`](skills/grilling/SKILL.md) | 🤖 | You want hard questions about a plan, or your request is still unclear | Grill me on my plan to move the database. |
-| [`incremental-implementation`](skills/incremental-implementation/SKILL.md) | 🤖 | A change touches several files and should grow in small working steps | Add the alert endpoint in small steps. |
-| [`pr`](skills/pr/SKILL.md) | 🤖 | You need the text for a pull request | Write the pull request description. |
-| [`receiving-code-review`](skills/receiving-code-review/SKILL.md) | 🤖 | You received review comments and must judge and handle them | Go through the review comments on this pull request. |
-| [`source-driven-development`](skills/source-driven-development/SKILL.md) | 🤖 | Code must follow the current official documentation, not memory | Set up routing the way the official docs describe. |
-| [`spec-driven-development`](skills/spec-driven-development/SKILL.md) | 🤖 | You need a written specification: goals, scope and how to tell it is done | Write a spec for the alert feature. |
-| [`subagent-driven-development`](skills/subagent-driven-development/SKILL.md) | 🤖 | A plan is ready, and a fresh helper agent should build and review each task | Build this plan with subagents. |
-| [`test-driven-development`](skills/test-driven-development/SKILL.md) | 🤖 | You add behaviour or fix a bug, with the failing test first | Fix this rounding bug test-first. |
-| [`using-agent-skills`](skills/using-agent-skills/SKILL.md) | 🤖 | You do not know which skill fits the job | Which skill should I use to add a login page, and in what order? |
-| [`using-git-worktrees`](skills/using-git-worktrees/SKILL.md) | 🤖 | New work needs its own folder and branch, separate from the current one | Start this feature in a separate worktree. |
-| [`verification-before-completion`](skills/verification-before-completion/SKILL.md) | 🤖 | Before anyone says that work is finished, fixed or passing | Prove that this works. |
-| [`writing-plans`](skills/writing-plans/SKILL.md) | 🤖 | A specification is agreed and must become small, ordered tasks | Write a plan for this spec. |
+| Skill | Use it when | Say this |
+|---|---|---|
+| [`brainstorming`](skills/brainstorming/SKILL.md) | You have an idea, clear or vague, and want a design before any code | Let's brainstorm a price alert feature. |
+| [`code-review-and-quality`](skills/code-review-and-quality/SKILL.md) | Code needs a review before it is merged | Review my changes since main. |
+| [`diagnosing-bugs`](skills/diagnosing-bugs/SKILL.md) | Something is broken, slow or fails now and then | Checkout hangs once in 50 runs. Find out why. |
+| [`dispatching-parallel-agents`](skills/dispatching-parallel-agents/SKILL.md) | Several independent problems can be worked on at the same time | These three test files fail for different reasons. Fix them in parallel. |
+| [`doubt-driven-development`](skills/doubt-driven-development/SKILL.md) | A decision is risky or hard to undo, and a second opinion should attack it | Challenge this migration plan before we run it. |
+| [`executing-plans`](skills/executing-plans/SKILL.md) | A written plan is ready and one agent should carry it out | Execute the plan in docs/plan.md. |
+| [`finishing-a-development-branch`](skills/finishing-a-development-branch/SKILL.md) | A branch is complete and must be merged, turned into a pull request or dropped | This branch is done. What now? |
+| [`git-workflow-and-versioning`](skills/git-workflow-and-versioning/SKILL.md) | Commits, branches, conflicts, versions and changelogs | Split these changes into clean commits. |
+| [`grilling`](skills/grilling/SKILL.md) | You want hard questions about a plan, or your request is still unclear | Grill me on my plan to move the database. |
+| [`incremental-implementation`](skills/incremental-implementation/SKILL.md) | A change touches several files and should grow in small working steps | Add the alert endpoint in small steps. |
+| [`pr`](skills/pr/SKILL.md) | You need the text for a pull request | Write the pull request description. |
+| [`receiving-code-review`](skills/receiving-code-review/SKILL.md) | You received review comments and must judge and handle them | Go through the review comments on this pull request. |
+| [`source-driven-development`](skills/source-driven-development/SKILL.md) | Code must follow the current official documentation, not memory | Set up routing the way the official docs describe. |
+| [`spec-driven-development`](skills/spec-driven-development/SKILL.md) | You need a written specification: goals, scope and how to tell it is done | Write a spec for the alert feature. |
+| [`subagent-driven-development`](skills/subagent-driven-development/SKILL.md) | A plan is ready, and a fresh helper agent should build and review each task | Build this plan with subagents. |
+| [`test-driven-development`](skills/test-driven-development/SKILL.md) | You add behaviour or fix a bug, with the failing test first | Fix this rounding bug test-first. |
+| [`using-agent-skills`](skills/using-agent-skills/SKILL.md) | You do not know which skill fits the job | Which skill should I use to add a login page, and in what order? |
+| [`using-git-worktrees`](skills/using-git-worktrees/SKILL.md) | New work needs its own folder and branch, separate from the current one | Start this feature in a separate worktree. |
+| [`verification-before-completion`](skills/verification-before-completion/SKILL.md) | Before anyone says that work is finished, fixed or passing | Prove that this works. |
+| [`writing-plans`](skills/writing-plans/SKILL.md) | A specification is agreed and must become small, ordered tasks | Write a plan for this spec. |
 
 ### quality (7)
 
 Security, performance, accessibility, constraints, simplification.
 
-| Skill | Start | Use it when | Say this |
-|---|---|---|---|
-| [`accessibility-engineering`](skills/accessibility-engineering/SKILL.md) | 🤖 | A web page must work with a keyboard and a screen reader | Audit the sign-up form for accessibility. |
-| [`code-simplification`](skills/code-simplification/SKILL.md) | 🤖 | Code works but is hard to read | Simplify this file without changing what it does. |
-| [`codebase-design`](skills/codebase-design/SKILL.md) | 🤖 | You design a module and want a small interface that hides the details | Design the interface for the data provider module. |
-| [`constraint-driven-development`](skills/constraint-driven-development/SKILL.md) | 🤖 | The project needs a written quality standard that nobody can quietly lower | Set up quality limits for this repository. |
-| [`improve-codebase-architecture`](skills/improve-codebase-architecture/SKILL.md) | 🔒 | You want a report on where the structure of a codebase could improve | Use improve-codebase-architecture on this repository. |
-| [`performance-optimization`](skills/performance-optimization/SKILL.md) | 🤖 | Something is too slow, and you want measurements before changes | Find out why the dashboard loads slowly. |
-| [`security-and-hardening`](skills/security-and-hardening/SKILL.md) | 🤖 | Code handles user input, sign-in, secrets or outside services | Check the login flow for security problems. |
+| Skill | Use it when | Say this |
+|---|---|---|
+| [`accessibility-engineering`](skills/accessibility-engineering/SKILL.md) | A web page must work with a keyboard and a screen reader | Audit the sign-up form for accessibility. |
+| [`code-simplification`](skills/code-simplification/SKILL.md) | Code works but is hard to read | Simplify this file without changing what it does. |
+| [`codebase-design`](skills/codebase-design/SKILL.md) | You design a module and want a small interface that hides the details | Design the interface for the data provider module. |
+| [`constraint-driven-development`](skills/constraint-driven-development/SKILL.md) | The project needs a written quality standard that nobody can quietly lower | Set up quality limits for this repository. |
+| [`improve-codebase-architecture`](skills/improve-codebase-architecture/SKILL.md) | You want a report on where the structure of a codebase could improve | Use improve-codebase-architecture on this repository. |
+| [`performance-optimization`](skills/performance-optimization/SKILL.md) | Something is too slow, and you want measurements before changes | Find out why the dashboard loads slowly. |
+| [`security-and-hardening`](skills/security-and-hardening/SKILL.md) | Code handles user input, sign-in, secrets or outside services | Check the login flow for security problems. |
 
-### web (6)
+### web (5)
 
 Frontend, APIs, browser testing, TypeScript.
 
-| Skill | Start | Use it when | Say this |
-|---|---|---|---|
-| [`api-and-interface-design`](skills/api-and-interface-design/SKILL.md) | 🤖 | You design an API or a boundary between modules | Design the REST API for scans. |
-| [`browser-testing-with-devtools`](skills/browser-testing-with-devtools/SKILL.md) | 🤖 | A page must be checked in a real browser (needs the Chrome DevTools MCP server) | Check the login page in Chrome for errors. |
-| [`frontend-ui-engineering`](skills/frontend-ui-engineering/SKILL.md) | 🤖 | You build or change a web interface | Build the results table. |
-| [`migrate-to-shoehorn`](skills/migrate-to-shoehorn/SKILL.md) | 🤖 | TypeScript tests use `as` to fake types | Replace the `as` casts in these tests with shoehorn. |
-| [`react-doctor`](skills/react-doctor/SKILL.md) | 🤖 | You want an automatic health check of a React project | Run react-doctor and explain the results. |
-| [`setup-ts-deep-modules`](skills/setup-ts-deep-modules/SKILL.md) | 🔒 | A TypeScript project should enforce its module boundaries | Use setup-ts-deep-modules in this repository. |
+| Skill | Use it when | Say this |
+|---|---|---|
+| [`api-and-interface-design`](skills/api-and-interface-design/SKILL.md) | You design an API or a boundary between modules | Design the REST API for scans. |
+| [`browser-testing-with-devtools`](skills/browser-testing-with-devtools/SKILL.md) | A page must be checked in a real browser (needs the Chrome DevTools MCP server) | Check the login page in Chrome for errors. |
+| [`frontend-ui-engineering`](skills/frontend-ui-engineering/SKILL.md) | You build or change a web interface | Build the results table. |
+| [`migrate-to-shoehorn`](skills/migrate-to-shoehorn/SKILL.md) | TypeScript tests use `as` to fake types | Replace the `as` casts in these tests with shoehorn. |
+| [`setup-ts-deep-modules`](skills/setup-ts-deep-modules/SKILL.md) | A TypeScript project should enforce its module boundaries | Use setup-ts-deep-modules in this repository. |
 
 ### ops (5)
 
 CI/CD, shipping, observability, migration.
 
-| Skill | Start | Use it when | Say this |
-|---|---|---|---|
-| [`ci-cd-and-automation`](skills/ci-cd-and-automation/SKILL.md) | 🤖 | You set up or repair automatic builds, tests and releases | Create a CI pipeline for this project. |
-| [`deprecation-and-migration`](skills/deprecation-and-migration/SKILL.md) | 🤖 | An old feature, API or system must be replaced and removed | Plan the removal of the v1 API. |
-| [`fork-maintenance`](skills/fork-maintenance/SKILL.md) | 🤖 | Your customised fork must take in upstream changes without losing anything | Bring the new upstream commits into our fork. |
-| [`observability-and-instrumentation`](skills/observability-and-instrumentation/SKILL.md) | 🤖 | You need logs, metrics and alerts to see what happens in production | Add logging and metrics to the payment service. |
-| [`shipping-and-launch`](skills/shipping-and-launch/SKILL.md) | 🤖 | You are about to release to real users | Take me through the launch checklist. |
+| Skill | Use it when | Say this |
+|---|---|---|
+| [`ci-cd-and-automation`](skills/ci-cd-and-automation/SKILL.md) | You set up or repair automatic builds, tests and releases | Create a CI pipeline for this project. |
+| [`deprecation-and-migration`](skills/deprecation-and-migration/SKILL.md) | An old feature, API or system must be replaced and removed | Plan the removal of the v1 API. |
+| [`fork-maintenance`](skills/fork-maintenance/SKILL.md) | Your customised fork must take in upstream changes without losing anything | Bring the new upstream commits into our fork. |
+| [`observability-and-instrumentation`](skills/observability-and-instrumentation/SKILL.md) | You need logs, metrics and alerts to see what happens in production | Add logging and metrics to the payment service. |
+| [`shipping-and-launch`](skills/shipping-and-launch/SKILL.md) | You are about to release to real users | Take me through the launch checklist. |
 
 ### knowledge (9)
 
 Docs, context, research, handoff, skill writing.
 
-| Skill | Start | Use it when | Say this |
-|---|---|---|---|
-| [`context-engineering`](skills/context-engineering/SKILL.md) | 🤖 | The agent needs the right files and rules, or must read something very large | Set up the context for this project. |
-| [`diagnosing-sessions`](skills/diagnosing-sessions/SKILL.md) | 🤖 | A session went wrong, was slow or cost too much, and you want to know why, from its record | Find out why that session took so long, and show your numbers. |
-| [`documentation-and-adrs`](skills/documentation-and-adrs/SKILL.md) | 🤖 | You write or update documentation, or record why a decision was made | Record why we chose PostgreSQL. |
-| [`domain-modeling`](skills/domain-modeling/SKILL.md) | 🤖 | The project needs agreed terms and a glossary | Define what 'signal' and 'alert' mean in this project. |
-| [`handoff`](skills/handoff/SKILL.md) | 🔒 | You end a session and another one must continue | Use handoff. The next session will build the alert screen. |
-| [`perfect-docs`](skills/perfect-docs/SKILL.md) | 🤖 | A library needs a complete documentation site | Audit our documentation site. |
-| [`research`](skills/research/SKILL.md) | 🤖 | A question needs an answer from reliable sources, saved as a file | Research the rate limits of this API. |
-| [`retro`](skills/retro/SKILL.md) | 🔒 | A session is over and you want the next one to go better | Use retro on this session. |
-| [`writing-skills`](skills/writing-skills/SKILL.md) | 🤖 | You create or improve a skill | Write a skill for our release process. |
+| Skill | Use it when | Say this |
+|---|---|---|
+| [`context-engineering`](skills/context-engineering/SKILL.md) | The agent needs the right files and rules, or must read something very large | Set up the context for this project. |
+| [`diagnosing-sessions`](skills/diagnosing-sessions/SKILL.md) | A session went wrong, was slow or cost too much, and you want to know why, from its record | Find out why that session took so long, and show your numbers. |
+| [`documentation-and-adrs`](skills/documentation-and-adrs/SKILL.md) | You write or update documentation, or record why a decision was made | Record why we chose PostgreSQL. |
+| [`domain-modeling`](skills/domain-modeling/SKILL.md) | The project needs agreed terms and a glossary | Define what 'signal' and 'alert' mean in this project. |
+| [`handoff`](skills/handoff/SKILL.md) | You end a session and another one must continue | Use handoff. The next session will build the alert screen. |
+| [`perfect-docs`](skills/perfect-docs/SKILL.md) | A library needs a complete documentation site | Audit our documentation site. |
+| [`research`](skills/research/SKILL.md) | A question needs an answer from reliable sources, saved as a file | Research the rate limits of this API. |
+| [`retro`](skills/retro/SKILL.md) | A session is over and you want the next one to go better | Use retro on this session. |
+| [`writing-skills`](skills/writing-skills/SKILL.md) | You create or improve a skill | Write a skill for our release process. |
 
 ### extras (13)
 
 Planning on issue trackers, prototypes, learning and writing helpers.
 
-| Skill | Start | Use it when | Say this |
-|---|---|---|---|
-| [`article-writing`](skills/article-writing/SKILL.md) | 🔒 | You want to turn rough notes or ideas into an article | Use article-writing. I have some rough notes on DNS. |
-| [`ea`](skills/ea/SKILL.md) | 🔒 | You want an assistant that manages work for you and remembers what it learns | Use ea. Keep an eye on the nightly builds. |
-| [`loop-me`](skills/loop-me/SKILL.md) | 🔒 | You want to automate a repeated job and need its workflow written down | Use loop-me for my weekly release checklist. |
-| [`prototype`](skills/prototype/SKILL.md) | 🤖 | You want to see or feel an idea before you decide | Prototype two versions of the alert screen. |
-| [`setup-matt-pocock-skills`](skills/setup-matt-pocock-skills/SKILL.md) | 🔒 | Once per repository, before the ticket skills: choose the tracker and labels | Use setup-matt-pocock-skills to configure this repository. |
-| [`software-factory`](skills/software-factory/SKILL.md) | 🔒 | You design a system in which agents do development work | Use software-factory to plan our agent setup. |
-| [`teach`](skills/teach/SKILL.md) | 🔒 | You want to learn a topic over several sessions | Use teach. I want to learn Rust. |
-| [`to-questionnaire`](skills/to-questionnaire/SKILL.md) | 🔒 | Someone else has the answers you need | Use to-questionnaire for the questions to our supplier. |
-| [`to-tickets`](skills/to-tickets/SKILL.md) | 🔒 | A plan must become tickets that show what blocks what | Use to-tickets on this spec. |
-| [`triage`](skills/triage/SKILL.md) | 🔒 | Bug reports and pull requests are waiting to be sorted | Use triage on the open issues. |
-| [`wait-what`](skills/wait-what/SKILL.md) | 🔒 | The agent's last message made no sense to you | Use wait-what. |
-| [`wayfinder`](skills/wayfinder/SKILL.md) | 🔒 | The project is too large and unclear for one session | Use wayfinder. I want to rebuild the whole platform. |
-| [`wizard`](skills/wizard/SKILL.md) | 🤖 | A person must do steps that an agent cannot, such as creating accounts | Create a wizard that guides me through the cloud setup. |
+| Skill | Use it when | Say this |
+|---|---|---|
+| [`article-writing`](skills/article-writing/SKILL.md) | You want to turn rough notes or ideas into an article | Use article-writing. I have some rough notes on DNS. |
+| [`ea`](skills/ea/SKILL.md) | You want an assistant that manages work for you and remembers what it learns | Use ea. Keep an eye on the nightly builds. |
+| [`loop-me`](skills/loop-me/SKILL.md) | You want to automate a repeated job and need its workflow written down | Use loop-me for my weekly release checklist. |
+| [`prototype`](skills/prototype/SKILL.md) | You want to see or feel an idea before you decide | Prototype two versions of the alert screen. |
+| [`setup-matt-pocock-skills`](skills/setup-matt-pocock-skills/SKILL.md) | Once per repository, before the ticket skills: choose the tracker and labels | Use setup-matt-pocock-skills to configure this repository. |
+| [`software-factory`](skills/software-factory/SKILL.md) | You design a system in which agents do development work | Use software-factory to plan our agent setup. |
+| [`teach`](skills/teach/SKILL.md) | You want to learn a topic over several sessions | Use teach. I want to learn Rust. |
+| [`to-questionnaire`](skills/to-questionnaire/SKILL.md) | Someone else has the answers you need | Use to-questionnaire for the questions to our supplier. |
+| [`to-tickets`](skills/to-tickets/SKILL.md) | A plan must become tickets that show what blocks what | Use to-tickets on this spec. |
+| [`triage`](skills/triage/SKILL.md) | Bug reports and pull requests are waiting to be sorted | Use triage on the open issues. |
+| [`wait-what`](skills/wait-what/SKILL.md) | The agent's last message made no sense to you | Use wait-what. |
+| [`wayfinder`](skills/wayfinder/SKILL.md) | The project is too large and unclear for one session | Use wayfinder. I want to rebuild the whole platform. |
+| [`wizard`](skills/wizard/SKILL.md) | A person must do steps that an agent cannot, such as creating accounts | Create a wizard that guides me through the cloud setup. |
 
 ### android (4)
 
 Android, Android TV and Fire TV.
 
-| Skill | Start | Use it when | Say this |
-|---|---|---|---|
-| [`android-release-engineering`](skills/android-release-engineering/SKILL.md) | 🤖 | You version, sign, check and publish an Android app | Prepare the next Android release. |
-| [`android-service-reliability`](skills/android-service-reliability/SKILL.md) | 🤖 | An Android background or VPN service stops or hangs | The VPN service stops overnight. Make it reliable. |
-| [`android-tv-development`](skills/android-tv-development/SKILL.md) | 🤖 | You build an app that is used with a TV remote | Check this screen for remote control navigation. |
-| [`fire-tv-diagnostics`](skills/fire-tv-diagnostics/SKILL.md) | 🤖 | An app misbehaves on a Fire TV device | Collect logs from the Fire TV while the video stalls. |
+| Skill | Use it when | Say this |
+|---|---|---|
+| [`android-release-engineering`](skills/android-release-engineering/SKILL.md) | You version, sign, check and publish an Android app | Prepare the next Android release. |
+| [`android-service-reliability`](skills/android-service-reliability/SKILL.md) | An Android background or VPN service stops or hangs | The VPN service stops overnight. Make it reliable. |
+| [`android-tv-development`](skills/android-tv-development/SKILL.md) | You build an app that is used with a TV remote | Check this screen for remote control navigation. |
+| [`fire-tv-diagnostics`](skills/fire-tv-diagnostics/SKILL.md) | An app misbehaves on a Fire TV device | Collect logs from the Fire TV while the video stalls. |
 
 ### infra (9)
 
 Servers, deployment, DNS, edge, repository governance.
 
-| Skill | Start | Use it when | Say this |
-|---|---|---|---|
-| [`chatops-bot-operations`](skills/chatops-bot-operations/SKILL.md) | 🤖 | You change or release a chat bot that runs server commands | Add a restart command to the Telegram bot. |
-| [`cloudflare-administration`](skills/cloudflare-administration/SKILL.md) | 🤖 | You change DNS, firewall or Workers at Cloudflare | Add a DNS record for the new subdomain. |
-| [`dns-filter-management`](skills/dns-filter-management/SKILL.md) | 🤖 | You maintain a DNS blocklist or an app broke because of one | Find out which blocked domain breaks this app. |
-| [`dns-resolver-configuration`](skills/dns-resolver-configuration/SKILL.md) | 🤖 | The DNS servers built into an app or router change | Add a second DNS-over-HTTPS server to the app. |
-| [`reliable-scripting`](skills/reliable-scripting/SKILL.md) | 🤖 | You write or run a script that changes files or calls other programs | Write a script that renames these images. |
-| [`remote-server-administration`](skills/remote-server-administration/SKILL.md) | 🤖 | You check or change servers over SSH | Check disk space on all servers. |
-| [`service-deployment`](skills/service-deployment/SKILL.md) | 🤖 | You release a service to one or more servers | Deploy the new version of the API. |
-| [`task-tracking`](skills/task-tracking/SKILL.md) | 🤖 | Approved work needs a progress list that stays in the repository | Create Tasks.md for this plan. |
-| [`text-encoding-repair`](skills/text-encoding-repair/SKILL.md) | 🤖 | A file shows garbled characters | Fix the strange characters in this README. |
+| Skill | Use it when | Say this |
+|---|---|---|
+| [`chatops-bot-operations`](skills/chatops-bot-operations/SKILL.md) | You change or release a chat bot that runs server commands | Add a restart command to the Telegram bot. |
+| [`cloudflare-administration`](skills/cloudflare-administration/SKILL.md) | You change DNS, firewall or Workers at Cloudflare | Add a DNS record for the new subdomain. |
+| [`dns-filter-management`](skills/dns-filter-management/SKILL.md) | You maintain a DNS blocklist or an app broke because of one | Find out which blocked domain breaks this app. |
+| [`dns-resolver-configuration`](skills/dns-resolver-configuration/SKILL.md) | The DNS servers built into an app or router change | Add a second DNS-over-HTTPS server to the app. |
+| [`reliable-scripting`](skills/reliable-scripting/SKILL.md) | You write or run a script that changes files or calls other programs | Write a script that renames these images. |
+| [`remote-server-administration`](skills/remote-server-administration/SKILL.md) | You check or change servers over SSH | Check disk space on all servers. |
+| [`service-deployment`](skills/service-deployment/SKILL.md) | You release a service to one or more servers | Deploy the new version of the API. |
+| [`task-tracking`](skills/task-tracking/SKILL.md) | Approved work needs a progress list that stays in the repository | Create Tasks.md for this plan. |
+| [`text-encoding-repair`](skills/text-encoding-repair/SKILL.md) | A file shows garbled characters | Fix the strange characters in this README. |
 
 ## 7. Shortcuts
 
@@ -391,7 +387,7 @@ A skill is advice to the agent, not a lock. For a real barrier, use your agent's
 |---|---|
 | `/name` does nothing | Say "Use the name skill" |
 | The agent cannot find a skill | It may not be installed. Run `python scripts/install.py --check --project /path/to/project` |
-| A 🔒 skill does not start | It waits for you. Ask for it by name |
+| A skill does not start | Name it. If it was installed with `--lock-manual`, some skills wait for their name |
 | The wrong skill starts | Name the one you want, and add "do not use another skill" |
 | A skill makes a small job slow | Say "This is a small change, skip the formal process" |
 | A new skill is not seen | Start a new session |
@@ -426,78 +422,77 @@ More help is in the [setup guide](docs/setup/README.md#-troubleshooting).
 | Skill | Pack | No. in the README table |
 |---|---|---|
 | [`accessibility-engineering`](skills/accessibility-engineering/SKILL.md) | quality | 21 |
-| [`android-release-engineering`](skills/android-release-engineering/SKILL.md) | android | 61 |
-| [`android-service-reliability`](skills/android-service-reliability/SKILL.md) | android | 62 |
-| [`android-tv-development`](skills/android-tv-development/SKILL.md) | android | 63 |
+| [`android-release-engineering`](skills/android-release-engineering/SKILL.md) | android | 60 |
+| [`android-service-reliability`](skills/android-service-reliability/SKILL.md) | android | 61 |
+| [`android-tv-development`](skills/android-tv-development/SKILL.md) | android | 62 |
 | [`api-and-interface-design`](skills/api-and-interface-design/SKILL.md) | web | 28 |
-| [`article-writing`](skills/article-writing/SKILL.md) | extras | 48 |
+| [`article-writing`](skills/article-writing/SKILL.md) | extras | 47 |
 | [`brainstorming`](skills/brainstorming/SKILL.md) | core | 1 |
 | [`browser-testing-with-devtools`](skills/browser-testing-with-devtools/SKILL.md) | web | 29 |
-| [`chatops-bot-operations`](skills/chatops-bot-operations/SKILL.md) | infra | 65 |
-| [`ci-cd-and-automation`](skills/ci-cd-and-automation/SKILL.md) | ops | 34 |
-| [`cloudflare-administration`](skills/cloudflare-administration/SKILL.md) | infra | 66 |
+| [`chatops-bot-operations`](skills/chatops-bot-operations/SKILL.md) | infra | 64 |
+| [`ci-cd-and-automation`](skills/ci-cd-and-automation/SKILL.md) | ops | 33 |
+| [`cloudflare-administration`](skills/cloudflare-administration/SKILL.md) | infra | 65 |
 | [`code-review-and-quality`](skills/code-review-and-quality/SKILL.md) | core | 2 |
 | [`code-simplification`](skills/code-simplification/SKILL.md) | quality | 22 |
 | [`codebase-design`](skills/codebase-design/SKILL.md) | quality | 23 |
 | [`constraint-driven-development`](skills/constraint-driven-development/SKILL.md) | quality | 24 |
-| [`context-engineering`](skills/context-engineering/SKILL.md) | knowledge | 39 |
-| [`deprecation-and-migration`](skills/deprecation-and-migration/SKILL.md) | ops | 35 |
+| [`context-engineering`](skills/context-engineering/SKILL.md) | knowledge | 38 |
+| [`deprecation-and-migration`](skills/deprecation-and-migration/SKILL.md) | ops | 34 |
 | [`diagnosing-bugs`](skills/diagnosing-bugs/SKILL.md) | core | 3 |
-| [`diagnosing-sessions`](skills/diagnosing-sessions/SKILL.md) | knowledge | 40 |
+| [`diagnosing-sessions`](skills/diagnosing-sessions/SKILL.md) | knowledge | 39 |
 | [`dispatching-parallel-agents`](skills/dispatching-parallel-agents/SKILL.md) | core | 4 |
-| [`dns-filter-management`](skills/dns-filter-management/SKILL.md) | infra | 67 |
-| [`dns-resolver-configuration`](skills/dns-resolver-configuration/SKILL.md) | infra | 68 |
-| [`documentation-and-adrs`](skills/documentation-and-adrs/SKILL.md) | knowledge | 41 |
-| [`domain-modeling`](skills/domain-modeling/SKILL.md) | knowledge | 42 |
+| [`dns-filter-management`](skills/dns-filter-management/SKILL.md) | infra | 66 |
+| [`dns-resolver-configuration`](skills/dns-resolver-configuration/SKILL.md) | infra | 67 |
+| [`documentation-and-adrs`](skills/documentation-and-adrs/SKILL.md) | knowledge | 40 |
+| [`domain-modeling`](skills/domain-modeling/SKILL.md) | knowledge | 41 |
 | [`doubt-driven-development`](skills/doubt-driven-development/SKILL.md) | core | 5 |
-| [`ea`](skills/ea/SKILL.md) | extras | 49 |
+| [`ea`](skills/ea/SKILL.md) | extras | 48 |
 | [`executing-plans`](skills/executing-plans/SKILL.md) | core | 6 |
 | [`finishing-a-development-branch`](skills/finishing-a-development-branch/SKILL.md) | core | 7 |
-| [`fire-tv-diagnostics`](skills/fire-tv-diagnostics/SKILL.md) | android | 64 |
-| [`fork-maintenance`](skills/fork-maintenance/SKILL.md) | ops | 36 |
+| [`fire-tv-diagnostics`](skills/fire-tv-diagnostics/SKILL.md) | android | 63 |
+| [`fork-maintenance`](skills/fork-maintenance/SKILL.md) | ops | 35 |
 | [`frontend-ui-engineering`](skills/frontend-ui-engineering/SKILL.md) | web | 30 |
 | [`git-workflow-and-versioning`](skills/git-workflow-and-versioning/SKILL.md) | core | 8 |
 | [`grilling`](skills/grilling/SKILL.md) | core | 9 |
-| [`handoff`](skills/handoff/SKILL.md) | knowledge | 43 |
+| [`handoff`](skills/handoff/SKILL.md) | knowledge | 42 |
 | [`improve-codebase-architecture`](skills/improve-codebase-architecture/SKILL.md) | quality | 25 |
 | [`incremental-implementation`](skills/incremental-implementation/SKILL.md) | core | 10 |
-| [`loop-me`](skills/loop-me/SKILL.md) | extras | 50 |
+| [`loop-me`](skills/loop-me/SKILL.md) | extras | 49 |
 | [`migrate-to-shoehorn`](skills/migrate-to-shoehorn/SKILL.md) | web | 31 |
-| [`observability-and-instrumentation`](skills/observability-and-instrumentation/SKILL.md) | ops | 37 |
-| [`perfect-docs`](skills/perfect-docs/SKILL.md) | knowledge | 44 |
+| [`observability-and-instrumentation`](skills/observability-and-instrumentation/SKILL.md) | ops | 36 |
+| [`perfect-docs`](skills/perfect-docs/SKILL.md) | knowledge | 43 |
 | [`performance-optimization`](skills/performance-optimization/SKILL.md) | quality | 26 |
 | [`pr`](skills/pr/SKILL.md) | core | 11 |
-| [`prototype`](skills/prototype/SKILL.md) | extras | 51 |
-| [`react-doctor`](skills/react-doctor/SKILL.md) | web | 32 |
+| [`prototype`](skills/prototype/SKILL.md) | extras | 50 |
 | [`receiving-code-review`](skills/receiving-code-review/SKILL.md) | core | 12 |
-| [`reliable-scripting`](skills/reliable-scripting/SKILL.md) | infra | 69 |
-| [`remote-server-administration`](skills/remote-server-administration/SKILL.md) | infra | 70 |
-| [`research`](skills/research/SKILL.md) | knowledge | 45 |
-| [`retro`](skills/retro/SKILL.md) | knowledge | 46 |
+| [`reliable-scripting`](skills/reliable-scripting/SKILL.md) | infra | 68 |
+| [`remote-server-administration`](skills/remote-server-administration/SKILL.md) | infra | 69 |
+| [`research`](skills/research/SKILL.md) | knowledge | 44 |
+| [`retro`](skills/retro/SKILL.md) | knowledge | 45 |
 | [`security-and-hardening`](skills/security-and-hardening/SKILL.md) | quality | 27 |
-| [`service-deployment`](skills/service-deployment/SKILL.md) | infra | 71 |
-| [`setup-matt-pocock-skills`](skills/setup-matt-pocock-skills/SKILL.md) | extras | 52 |
-| [`setup-ts-deep-modules`](skills/setup-ts-deep-modules/SKILL.md) | web | 33 |
-| [`shipping-and-launch`](skills/shipping-and-launch/SKILL.md) | ops | 38 |
-| [`software-factory`](skills/software-factory/SKILL.md) | extras | 53 |
+| [`service-deployment`](skills/service-deployment/SKILL.md) | infra | 70 |
+| [`setup-matt-pocock-skills`](skills/setup-matt-pocock-skills/SKILL.md) | extras | 51 |
+| [`setup-ts-deep-modules`](skills/setup-ts-deep-modules/SKILL.md) | web | 32 |
+| [`shipping-and-launch`](skills/shipping-and-launch/SKILL.md) | ops | 37 |
+| [`software-factory`](skills/software-factory/SKILL.md) | extras | 52 |
 | [`source-driven-development`](skills/source-driven-development/SKILL.md) | core | 13 |
 | [`spec-driven-development`](skills/spec-driven-development/SKILL.md) | core | 14 |
 | [`subagent-driven-development`](skills/subagent-driven-development/SKILL.md) | core | 15 |
-| [`task-tracking`](skills/task-tracking/SKILL.md) | infra | 72 |
-| [`teach`](skills/teach/SKILL.md) | extras | 54 |
+| [`task-tracking`](skills/task-tracking/SKILL.md) | infra | 71 |
+| [`teach`](skills/teach/SKILL.md) | extras | 53 |
 | [`test-driven-development`](skills/test-driven-development/SKILL.md) | core | 16 |
-| [`text-encoding-repair`](skills/text-encoding-repair/SKILL.md) | infra | 73 |
-| [`to-questionnaire`](skills/to-questionnaire/SKILL.md) | extras | 55 |
-| [`to-tickets`](skills/to-tickets/SKILL.md) | extras | 56 |
-| [`triage`](skills/triage/SKILL.md) | extras | 57 |
+| [`text-encoding-repair`](skills/text-encoding-repair/SKILL.md) | infra | 72 |
+| [`to-questionnaire`](skills/to-questionnaire/SKILL.md) | extras | 54 |
+| [`to-tickets`](skills/to-tickets/SKILL.md) | extras | 55 |
+| [`triage`](skills/triage/SKILL.md) | extras | 56 |
 | [`using-agent-skills`](skills/using-agent-skills/SKILL.md) | core | 17 |
 | [`using-git-worktrees`](skills/using-git-worktrees/SKILL.md) | core | 18 |
 | [`verification-before-completion`](skills/verification-before-completion/SKILL.md) | core | 19 |
-| [`wait-what`](skills/wait-what/SKILL.md) | extras | 58 |
-| [`wayfinder`](skills/wayfinder/SKILL.md) | extras | 59 |
-| [`wizard`](skills/wizard/SKILL.md) | extras | 60 |
+| [`wait-what`](skills/wait-what/SKILL.md) | extras | 57 |
+| [`wayfinder`](skills/wayfinder/SKILL.md) | extras | 58 |
+| [`wizard`](skills/wizard/SKILL.md) | extras | 59 |
 | [`writing-plans`](skills/writing-plans/SKILL.md) | core | 20 |
-| [`writing-skills`](skills/writing-skills/SKILL.md) | knowledge | 47 |
+| [`writing-skills`](skills/writing-skills/SKILL.md) | knowledge | 46 |
 
 ## Old names
 
@@ -506,6 +501,7 @@ Skills from the source collections that are now part of another skill:
 | If you know it as | From | It is now part of |
 |---|---|---|
 | `ask-matt` | Matt Pocock | `using-agent-skills` |
+| `chief-of-staff` | Varun Agarwal | `ea` |
 | `claude-handoff` | Matt Pocock | `handoff` |
 | `code-review` | Matt Pocock | `code-review-and-quality` |
 | `debugging-and-error-recovery` | Addy Osmani | `diagnosing-bugs` |

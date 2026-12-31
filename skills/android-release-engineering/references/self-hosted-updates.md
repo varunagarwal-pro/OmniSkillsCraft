@@ -20,6 +20,8 @@ The script records the size and SHA-256 of the exact file you give it. If the in
 
 Keep the previous APK online.
 
+For several variants, verify every immutable APK and manifest first, then switch a single aggregate index or release alias. Keep the prior index and artifacts for rollback. If existing clients need separate live manifests, use a transaction in the serving layer that makes all pointer changes visible together and can restore the previous set. A separate rename per variant cannot provide that guarantee. Keep the old release live if there is no coordinated switch.
+
 ## Rules for the app
 
 - Download over HTTPS only.

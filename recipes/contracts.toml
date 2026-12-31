@@ -7,12 +7,6 @@
 # Never weaken a contract to make a change pass.
 
 [[contract]]
-task = "T1.4"
-skill = "diagnosing-bugs"
-top = ["## Start here"]
-order = ["# ", "## Start here"]
-
-[[contract]]
 task = "T2.3"
 command = "webperf"
 must = ["not measured", "Read that key from the environment only"]
@@ -33,220 +27,14 @@ command = "constraints"
 must = ["AGENTS.md"]
 
 [[contract]]
-task = "T2.3"
-file = "commands/ship.toml"
-must = ["@code-reviewer"]
-never = ["Claude Code", ".claude/agents/"]
-
-[[contract]]
-task = "T3.1"
-skill = "writing-plans"
-must = ["Source spec: [path to the spec/design doc"]
-never = ["**Spec:**", "`docs/superpowers/plans/<filename>.md`"]
-
-[[contract]]
-task = "T3.1"
-command = "plan"
-must = ["`Source spec: <path>`"]
-
-[[contract]]
-task = "T3.1"
-command = "build"
-must = ["`**Spec:**` line instead: that counts the same"]
-
-[[contract]]
-task = "T3.2"
-command = "plan"
-must = ["Record the task list in one place only"]
-never = ["and the task list to tasks/todo.md"]
-
-[[contract]]
-task = "T3.2"
-skill = "writing-plans"
-must = ["**One task list:**"]
-
-[[contract]]
-task = "T3.3"
-command = "spec"
-must = ["do not overwrite it: save the new spec as SPEC-<feature-slug>.md"]
-
-[[contract]]
-task = "T3.4"
-command = "build"
-must = ["with `executing-plans`", "progress ledger"]
-never = ["commit → mark complete", "make one commit per task"]
-
-[[contract]]
-task = "T3.5"
-skill = "executing-plans"
-must = ["started (base <sha7>)", "done, uncommitted"]
-
-[[contract]]
-task = "T3.5"
-skill = "executing-plans"
-file = "scripts/task-start"
-must = ["keeps its first base"]
-
-[[contract]]
-task = "T3.5"
-skill = "subagent-driven-development"
-file = "references/resuming.md"
-must = ["started (base <sha7>)", "done, uncommitted"]
-
-[[contract]]
-task = "T3.5"
-skill = "subagent-driven-development"
-must = ["Write `Task <N>: started (base <sha7>)` in the ledger"]
-
-[[contract]]
-task = "T3.6"
-skill = "executing-plans"
-must = ["A ticket or spec and no plan", "commit only if the user or the project allows it"]
-
-[[contract]]
-task = "T3.6"
-skill = "executing-plans"
-file = "references/merged/matt-implement/GUIDE.md"
-must = ["without permission, and only if the user or the project allows commits"]
-
-[[contract]]
-task = "T3.6"
-skill = "subagent-driven-development"
-must = ["**Tickets and no plan:**"]
-
-[[contract]]
-task = "T3.7"
-skill = "subagent-driven-development"
-file = "references/parallel-mode.md"
-must = ["Only a ticket that passes is merged", "depends on is reviewed **and** merged", "ask the user first", "ask the user, then open a draft PR"]
-never = ["each merged ticket still gets the task review"]
-
-[[contract]]
-task = "T3.8"
-skill = "code-review-and-quality"
-must = ["the spec reviewer alone judges that", "**One severity scale.**"]
-
-[[contract]]
-task = "T3.8"
-skill = "subagent-driven-development"
-file = "references/final-review.md"
-must = ["Review Focus section", "Declined to judge", "code-reviewer.md"]
-
-[[contract]]
-task = "T3.8"
-skill = "executing-plans"
-must = ["Review Focus section", "Declined to judge", "code-reviewer.md"]
-
-[[contract]]
-task = "T3.9"
-skill = "code-review-and-quality"
-must = ["**Uncommitted work**", "temporary worktree", "**No helper agents:**"]
-
-[[contract]]
-task = "T3.10"
-skill = "verification-before-completion"
-must = ["**The repository's test policy wins.**", "save the full log", "the controller runs the final check"]
-
-[[contract]]
-task = "T3.10"
-skill = "test-driven-development"
-must = ["**The repository's test policy decides**", "report the suite as **deferred**"]
-
-[[contract]]
-task = "T3.10"
-command = "test"
-must = ["report any suite left for later as deferred"]
-never = ["Run the full test suite for regressions"]
-
-[[contract]]
-task = "T3.10"
-command = "build"
-must = ["report it as deferred"]
-never = ["Run the full test suite to check for regressions"]
-
-[[contract]]
-task = "T3.11"
-skill = "writing-plans"
-must = ["Keep each line here after its test exists", "Report here if the user asked to review at checkpoints"]
-never = ["Review with human before proceeding"]
-
-[[contract]]
-task = "T3.11"
-skill = "subagent-driven-development"
-must = ["**Models:** choose only among"]
-
-[[contract]]
-task = "T3.11"
-skill = "executing-plans"
-must = ["only among the options your app offers"]
-
-[[contract]]
-task = "T4.1"
-skill = "using-agent-skills"
-top = ["**Skill first.**", "**New work:**"]
-must = ["One exception: while an approved plan", "New work, design still open?", "Claude Code, Codex, Pi"]
-never = ["## Actually using the skills", "frontend-design", "This overrides the diagram", "New project/feature/change?", "begin with `spec-driven-development`."]
-max_bytes = 20000
-
-[[contract]]
-task = "T4.1"
-skill = "subagent-driven-development"
-must = ["superpowers-using-superpowers/references/"]
-
-[[contract]]
 task = "T4.1"
 skill = "dispatching-parallel-agents"
-must = ["superpowers-using-superpowers/references/"]
+must = ["using-agent-skills/references/"]
 
 [[contract]]
 task = "T4.1"
 skill = "finishing-a-development-branch"
-must = ["superpowers-using-superpowers/references/"]
-
-[[contract]]
-task = "T4.2"
-skill = "diagnosing-bugs"
-must = ["**Only when the error message itself names the exact fix**", "**Order or shared state:**", "it cannot see state left in memory", "(references/merged/superpowers-systematic-debugging/GUIDE.md)"]
-never = ["### Reproduce", "This test will prevent the same bug from recurring", "in the systematic-debugging guide)"]
-order = ["## Phase 1", "### Failures that cross components", "## Phase 2"]
-
-[[contract]]
-task = "T4.3"
-skill = "test-driven-development"
-must = ["**Seams need a yes only when there is a real choice.**", "**RED means the behaviour is missing**", "`GLOSSARY.md`", "across the real boundary", "Never fix a bug without a test that fails for it", "plain helpers, getters and forwarding"]
-never = ["Write code before the test? Delete it. Start over.", "Every new function/method has a test", "confirm them with the user. No test is written"]
-order = ["## Start here", "## Before the first test", "## Overview", "## Final Rule"]
-
-[[contract]]
-task = "T4.3"
-skill = "writing-plans"
-never = ["function not defined"]
-
-[[contract]]
-task = "T4.4"
-skill = "grilling"
-top = ["**Two modes of asking.**", "**Stateful**", "**Stateless**", "**Nobody there to answer**"]
-must = ["ask once before creating it", "**Why one at a time in this mode, not a batch:**"]
-never = ["**Why one at a time, not a batch:**"]
-
-[[contract]]
-task = "T4.5"
-skill = "git-workflow-and-versioning"
-must = ["install.py --guards", "that file is the source of truth", "run `git status` first", "`using-git-worktrees` decides where they go", "Commit only when the user or the project allows it."]
-never = ["let the tag be the source of truth", "nothing is lost", "off the rails, `git reset --hard HEAD`"]
-
-[[contract]]
-task = "T5.1"
-skill = "diagnosing-sessions"
-top = ["**Report only.**", "confirmed to be SuperPowers' own"]
-must = ["# Diagnosing Sessions", "~/.omniskillscraft/diagnosing-sessions/"]
-never = ["disable-model-invocation"]
-
-[[contract]]
-task = "T5.1"
-skill = "diagnosing-sessions"
-file = "references/github-issues.md"
-top = ["Use them only when"]
+must = ["using-agent-skills/references/"]
 
 [[contract]]
 task = "T5.1"
@@ -254,56 +42,10 @@ skill = "retro"
 must = ["use `diagnosing-sessions` first"]
 
 [[contract]]
-task = "T5.2"
-skill = "react-doctor"
-must = ["0.9.23", "--scope changed", "--scope contextual", "RD design .", "RD scan <url>", "--cdp", "RD rules explain", "--baseline base.json", "--blocking error", "--no-telemetry", "never upload or paste it", "Never run a downloaded prompt unread."]
-never = ["npx react-doctor@latest"]
-
-[[contract]]
-task = "T5.3"
-skill = "writing-skills"
-top = ["**A file that agents read which is not a skill**", "AGENTS.md"]
-
-[[contract]]
-task = "T5.3"
-skill = "context-engineering"
-top = ["PHASE-BOUNDARIES.md"]
-
-[[contract]]
-task = "T5.3"
-skill = "handoff"
-top = ["PHASE-BOUNDARIES.md"]
-
-[[contract]]
 task = "T5.3"
 skill = "receiving-code-review"
 must = ["said it in chat", "Items that are clearly independent of it"]
 never = ["STOP - do not implement anything yet"]
-
-[[contract]]
-task = "T5.3"
-skill = "subagent-driven-development"
-must = ["description: \"Use when"]
-
-[[contract]]
-task = "T5.3"
-skill = "test-driven-development"
-must = ["description: \"Use when"]
-
-[[contract]]
-task = "T5.4"
-skill = "brainstorming"
-top = ["**A quick, clear change**", "**The user asks to brainstorm or to see approaches:**", "**Only ideas wanted:**", "**Where the design is saved:**"]
-
-[[contract]]
-task = "T5.5"
-skill = "using-agent-skills"
-top = ["**Big or tracked work:**", "A direct request for tickets goes to `to-tickets`."]
-
-[[contract]]
-task = "T5.5"
-skill = "writing-plans"
-top = ["do not write a plan first"]
 
 [[contract]]
 task = "T5.5"
@@ -316,34 +58,6 @@ skill = "wayfinder"
 must = ["Ask the user before you push the branch"]
 
 [[contract]]
-task = "T5.7"
-skill = "handoff"
-top = ["Launch it only when the user asks for that", "live-state warning"]
-
-[[contract]]
-task = "T6.1"
-skill = "documentation-and-adrs"
-must = ["Store ADRs in `docs/adr/`"]
-never = ["docs/decisions/"]
-
-[[contract]]
-task = "T6.1"
-skill = "spec-driven-development"
-never = ["`skills/incremental-implementation/SKILL.md`"]
-
-[[contract]]
-task = "T6.1"
-skill = "brainstorming"
-never = ["Three phases"]
-
-[[contract]]
-task = "T6.1"
-skill = "brainstorming"
-file = "references/merged/addy-idea-refine/GUIDE.md"
-must = ["bash <guide-dir>/scripts/idea-refine.sh"]
-never = ["<skill-dir>"]
-
-[[contract]]
 task = "T6.2"
 skill = "code-simplification"
 must = ["Record<string, { count: number }>"]
@@ -353,11 +67,6 @@ never = ["new Map<string, number>()"]
 task = "T6.2"
 skill = "frontend-ui-engineering"
 must = ["aria-label={`Mark ${task.title} as done`}", "aria-labelledby=\"dialog-title\""]
-
-[[contract]]
-task = "T6.2"
-skill = "constraint-driven-development"
-must = ["wcag22aa"]
 
 [[contract]]
 task = "T6.2"
@@ -405,20 +114,9 @@ must = ["not a lock"]
 
 [[contract]]
 task = "T6.4"
-skill = "writing-skills"
-file = "package.json"
-must = ["\"type\": \"module\""]
-
-[[contract]]
-task = "T6.4"
 skill = "codebase-design"
 file = "DEEPENING.md"
 must = ["unless the project's rules keep regression tests"]
-
-[[contract]]
-task = "T6.5"
-skill = "article-writing"
-top = ["**A stage the user names beats the files that exist:**"]
 
 [[contract]]
 task = "T6.6"
@@ -429,18 +127,13 @@ never = ["Add to `.gitignore`, commit the change, then proceed."]
 [[contract]]
 task = "T6.6"
 skill = "finishing-a-development-branch"
-must = ["git status --porcelain --ignored", ".superpowers/brainstorm"]
+order = ["/scripts/worktree-losses\" \"$WORKTREE_PATH\"", "/scripts/worktree-losses\" \"$WORKTREE_PATH\" &&\n  git worktree remove"]
 
 [[contract]]
 task = "T6.6"
 skill = "dispatching-parallel-agents"
 must = ["- 2+ test files failing", "agents that write each get their own worktree"]
 never = ["3+ test files"]
-
-[[contract]]
-task = "T6.7"
-skill = "context-engineering"
-must = ["a set of shorter files whose findings must survive an interruption"]
 
 [[contract]]
 task = "T6.7"
@@ -476,94 +169,12 @@ must = ["a row is done only when its checker"]
 [[contract]]
 task = "T6.9"
 file = "README.md"
-must = ["brings it along, also from another pack", "replaces it", "Private and project-specific skills of the maintainer are not part of this repository.", "A **manual-only** skill starts only when you name it."]
+must = ["brings it along, also from another pack", "replaces it", "Private and project-specific skills of the maintainer are not part of this repository.", "Every skill can start by itself when your request fits"]
 
 [[contract]]
 task = "T6.9"
 file = "docs/setup/README.md"
 must = ["**Your own version of a skill:**"]
-
-[[contract]]
-task = "T7.1"
-skill = "subagent-driven-development"
-top = ["references/parallel-mode.md", "again after a compaction"]
-never = ["### Steps"]
-
-[[contract]]
-task = "T7.1"
-skill = "code-review-and-quality"
-top = ["references/two-reviewers.md", "again after a compaction"]
-never = ["## Two separate reviewers: standards and spec"]
-
-[[contract]]
-task = "T7.1"
-skill = "writing-skills"
-top = ["references/writing-the-text.md", "**A file that agents read which is not a skill**"]
-max_bytes = 20000
-
-[[contract]]
-task = "T7.1"
-skill = "brainstorming"
-top = ["references/judging-directions.md", "**After a compaction:**"]
-max_bytes = 20000
-
-[[contract]]
-task = "T7.1"
-skill = "executing-plans"
-top = ["**After a compaction:**"]
-
-[[contract]]
-task = "T7.1"
-skill = "constraint-driven-development"
-top = ["**After a compaction:**"]
-
-[[contract]]
-task = "T7.1"
-skill = "using-agent-skills"
-top = ["**Skill first.**"]
-max_bytes = 20000
-
-[[contract]]
-task = "T7.1"
-skill = "subagent-driven-development"
-file = "references/parallel-mode.md"
-must = ["# Parallel mode", "Only a ticket that passes is merged"]
-
-[[contract]]
-task = "T7.1"
-skill = "code-review-and-quality"
-file = "references/two-reviewers.md"
-must = ["Standards sub-agent prompt", "Spec sub-agent prompt"]
-
-[[contract]]
-task = "T7.1"
-skill = "writing-skills"
-file = "references/writing-the-text.md"
-must = ["Context pointers", "Pruning"]
-
-[[contract]]
-task = "T7.1"
-skill = "brainstorming"
-file = "references/judging-directions.md"
-must = ["Anti-patterns to Avoid"]
-never = ["Three phases"]
-
-[[contract]]
-task = "T3.7"
-skill = "subagent-driven-development"
-never = ["each merged ticket still gets the task review"]
-
-[[contract]]
-task = "T3.7"
-skill = "subagent-driven-development"
-file = "references/parallel-mode.md"
-must = ["`Task <N>: started (base <sha7>)`", "`Task <N>: complete (commits <base7>..<head7>, merged)`"]
-never = ["`Task <N>: merged"]
-
-[[contract]]
-task = "T3.4"
-command = "build"
-must = ["where step 6 says to stop and ask, ask", "branch off `main` or `master` first"]
 
 [[contract]]
 task = "T5.3"

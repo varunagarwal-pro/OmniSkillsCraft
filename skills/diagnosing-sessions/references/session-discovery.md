@@ -9,14 +9,17 @@ documentation, or bounded filesystem inspection. Measure files before reading
 their content and follow context-safety.md. Inspect archives or indexes when the
 environment points to them. A supplied usable path does not need another search.
 
-Confirm identity using the available session id, working directory, timestamps,
-and matching conversation content. Recency alone is not confirmation. Distinguish
-the requested session from its children and unrelated candidates. Ask for a
-missing identifying fact when the available evidence cannot distinguish them.
+Confirm identity using the session ID, working directory and timestamps.
+If necessary, compare conversation content privately. Confirm the result using
+metadata. Never quote the raw first prompt. Use a paraphrase or redact any
+necessary excerpt before sharing or writing it. Recency alone is not confirmation.
+Distinguish the requested session from its children and unrelated candidates.
+Ask for a missing identifying fact when the evidence cannot distinguish them.
 
 For each filesystem source, obtain its full absolute path from the environment,
 with home-directory shorthand and variables expanded. Use that same path in the
-case record and in the discovery answer you give your human partner.
+case record or in-session brief. Give the user only the identifying
+metadata and paths they need. Redact sensitive path components before sharing or writing excerpts.
 
 Establish the record meanings needed for the requested investigation from
 observed records or documentation. Distinguish human messages from injected
@@ -26,6 +29,6 @@ infer a format from another harness or turn a missing field into a zero.
 
 Record the exact sources, relevant field meanings, supporting record locations,
 associated sessions, rejected plausible candidates, and unresolved information
-in the case file. Subsequent readers use that record rather than repeating
-discovery. If history is missing, inaccessible, or ambiguous, state the specific
+in the case file, or in a read-only in-message brief for a report-only
+request. Subsequent readers use that record rather than repeating discovery. If history is missing, inaccessible, or ambiguous, state the specific
 limitation and ask for the missing path, export, or identifying detail.

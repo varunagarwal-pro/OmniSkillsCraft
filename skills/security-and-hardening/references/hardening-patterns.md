@@ -2,11 +2,11 @@
 
 Code patterns and decision aids for the `security-and-hardening` skill. The skill states each rule; this file shows one concrete implementation of it. Open the section you need when you reach that code — it is not meant to be read top to bottom.
 
-Shared checklists (threat modeling, pre-commit checks, security headers, CORS, the package-manager matrix, install-script gate, and the OWASP quick-reference tables) live in `../references/shared/security-checklist.md`.
+Shared checklists (threat modeling, pre-commit checks, security headers, CORS, the package-manager matrix, install-script gate, and the OWASP quick-reference tables) live in the [security checklist](security-checklist.md).
 
 ## OWASP Top 10 Prevention Patterns
 
-These are prevention patterns, not a ranking. For the 2025 ordering, see the quick-reference table in `../references/shared/security-checklist.md#owasp-top-10-quick-reference`.
+These are prevention patterns, not a ranking. For the 2025 ordering, see the [OWASP quick reference](security-checklist.md#owasp-top-10-quick-reference).
 
 ### Injection
 
@@ -145,13 +145,13 @@ if (!API_KEY) throw new Error('STRIPE_API_KEY not configured');
 
 Any time the server fetches a URL the user influenced — webhooks, "import from URL", image proxies, link previews — an attacker can aim it at internal services (cloud metadata, `localhost`, private IPs).
 
-**Incomplete example — URL pre-validation only.** The checks below reject disallowed URLs and addresses at validation time, but do not bind the later connection to those addresses. Do not copy this as a complete SSRF defense.
+- **Fixed destinations:** use a host and port allowlist for the trusted services the feature needs.
+- **Customer-supplied public URLs:** when public URLs are a requirement, validate public HTTPS destinations and any restrictions the feature promises. For both cases, check every IPv4 and IPv6 result. Refuse failed or empty DNS results and any result with a private, reserved or otherwise non-public address. Normalize IPv4-mapped IPv6 addresses before classification. Use an enforcing transport and retain network egress controls.
+
+**Incomplete fixed-destination example — URL pre-validation only.** These checks reject disallowed addresses at validation time without binding the later connection to those addresses. See the connection and TLS requirements after the example.
 
 ```typescript
-// BAD: fetch whatever the user gives you
-await fetch(req.body.webhookUrl);
-
-// PARTIAL: allowlist scheme + host, reject private/reserved IPs before connecting
+// PARTIAL: pre-validation for a fixed set of hosts
 import { lookup } from 'node:dns/promises';
 import ipaddr from 'ipaddr.js';
 
@@ -231,7 +231,7 @@ function validateUpload(file: UploadedFile) {
 
 A delete, move, or overwrite is only as safe as the value that names its target. Reading that value from the kernel, a job payload, or a sibling service proves where it *arrived from*, not who *wrote* it — another process's command line is as attacker-controlled as a form field. A shape check ("absolute path, at least one directory deep") proves well-formedness and gets mistaken for authorization; that is how a cleanup routine deletes the root instead of the leaf.
 
-Before a destructive call, require all three: the resolved target sits under an **allowlisted root** (compare after resolving symlinks, never on the raw string); it is at least one level **below** that root, so a root is never itself the target; and it carries **evidence that it is yours**, read *before* the operation and before any teardown that removes it — otherwise "absent" and "not mine" are indistinguishable. On refusal, log the rejected target and stop: a cleanup that falls back to a broader default path is the failure this guards against. Worked example in `../references/shared/security-checklist.md#destructive-path-operations`.
+Before a destructive call, require all three: the resolved target sits under an **allowlisted root** (compare after resolving symlinks, never on the raw string); it is at least one level **below** that root, so a root is never itself the target; and it carries **evidence that it is yours**, read *before* the operation and before any teardown that removes it — otherwise "absent" and "not mine" are indistinguishable. On refusal, log the rejected target and stop: a cleanup that falls back to a broader default path is the failure this guards against. See the [destructive-path worked example](security-checklist.md#destructive-path-operations).
 
 Two limits, because the check reads stronger than it is. A marker inside the tree is self-attestation — anything that can write there can write the marker — so the expected owner has to come from authenticated state, and the marker needs integrity protection (restrictive ownership, or a MAC) before it counts as authorization. And resolving a path and then operating on the *name* is a check/use race wherever an untrusted process can swap an ancestor: on a shared volume, hold the target by descriptor and use no-follow, beneath-the-root operations, or make sure the hierarchy cannot change for the duration.
 

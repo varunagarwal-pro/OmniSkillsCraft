@@ -1,22 +1,19 @@
 # GitHub issues
 
-These commands search and file in SuperPowers' own repository. Use them only when
-the report concerns a SuperPowers skill; for any other collection, use its tracker.
-
 Use `gh` when it is installed and authenticated; it handles auth, rate
 limits, and JSON. Fall back to the public API with curl, then to a URL
 your partner opens.
 
 ## Search
 
-Build `<terms>` only from superpowers skill names, harness names, and
+Build `<terms>` only from skill names, harness names, and
 generic symptom or error words — never include paths, repository or
 project names, branch names, identifiers, or raw transcript tokens,
 because search queries reach GitHub before draft approval (and appear in
 `searched: <...>`).
 
 ```bash
-gh search issues --repo obra/superpowers --limit 10 "<terms>" \
+gh search issues --repo <owner/repo> --limit 10 "<terms>" \
   --json number,state,title --jq '.[] | "\(.number)\t\(.state)\t\(.title)"'
 ```
 
@@ -24,17 +21,17 @@ Without `gh` (unauthenticated, 10 requests a minute):
 
 ```bash
 curl -s -H "Accept: application/vnd.github+json" \
-  "https://api.github.com/search/issues?q=repo:obra/superpowers+is:issue+<url-encoded terms>&per_page=10" \
+  "https://api.github.com/search/issues?q=repo:<owner/repo>+is:issue+<url-encoded terms>&per_page=10" \
   | jq -r '.items[] | "\(.number)\t\(.state)\t\(.title)"'
 ```
 
-Without curl, hand over `https://github.com/obra/superpowers/issues?q=<terms>`.
+Without curl, hand over `https://github.com/<owner/repo>/issues?q=<terms>`.
 
 ## Scrub
 
 Scrub every issue or comment draft yourself, per
 `references/redaction-policy.md`, before it is written to the workspace or
-shown. `PUBLIC_REPOS` is `obra/superpowers` plus any repository your
+shown. `PUBLIC_REPOS` is `<owner/repo>` plus any repository your
 partner says is public; `PROPRIETARY` is the terms they name as
 proprietary, which may be none. Unless they already told you, list the
 repository, project, product, client and company names in the draft, and
@@ -67,7 +64,7 @@ scrubbed draft to the workspace, and show your human partner the exact
 text for approval. After approval:
 
 ```bash
-gh issue create --repo obra/superpowers --title "<title>" --body-file <path> \
+gh issue create --repo <owner/repo> --title "<title>" --body-file <path> \
   --label bug --label automated-issue-report
 ```
 
@@ -80,7 +77,7 @@ Without `gh`, hand over a prefilled link on the `bug_report.md` template,
 which applies the `bug` label for any reporter:
 
 ```
-https://github.com/obra/superpowers/issues/new?template=bug_report.md&title=<url-encoded title>&body=<url-encoded body>
+https://github.com/<owner/repo>/issues/new?template=bug_report.md&title=<url-encoded title>&body=<url-encoded body>
 ```
 
 GitHub rejects URLs over about 8,000 characters; past that, send the link
@@ -105,10 +102,10 @@ to the workspace as its own file, and show your human partner the exact
 text for approval. After approval:
 
 ```bash
-gh issue comment <number> --repo obra/superpowers --body-file <path>
+gh issue comment <number> --repo <owner/repo> --body-file <path>
 ```
 
 `gh` cannot attach files to comments either; if a bundle exists, give your
 partner its path to attach through the browser. Without `gh`, hand over
-`https://github.com/obra/superpowers/issues/<number>` and tell your
+`https://github.com/<owner/repo>/issues/<number>` and tell your
 partner to paste the scrubbed draft from the file.

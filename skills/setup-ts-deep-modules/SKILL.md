@@ -1,15 +1,13 @@
 ---
 name: setup-ts-deep-modules
-description: "Manual-only: use only when the user names this skill or clearly asks for exactly this job. Enforce module boundaries in a TypeScript repo with dependency-cruiser: other packages may import only the entry-point files, and the internals stay hidden in subfolders."
-disable-model-invocation: true
-triggers: [user]
+description: "Enforce module boundaries in a TypeScript repo with dependency-cruiser: other packages may import only the entry-point files, and the internals stay hidden in subfolders. Use when imports reach into the inside of other packages, or when the user wants module boundaries checked by a tool."
 ---
 
 # Setup TS Deep Modules
 
 Make every package in this repo a **deep module**: a lot of behaviour behind a small interface. A package's public surface is its **entry points** (the files at the package root), and everything in its subfolders is hidden. This skill installs [dependency-cruiser](https://github.com/sverweij/dependency-cruiser) and the rules that make the entry points the only way in, then proves the rules bite.
 
-For the vocabulary (deep module, interface, seam, depth), call the Skill tool with "codebase-design" and use its language throughout.
+For the vocabulary (deep module, interface, seam, depth), load the skill "codebase-design" and use its language throughout.
 
 ## The shape this enforces
 

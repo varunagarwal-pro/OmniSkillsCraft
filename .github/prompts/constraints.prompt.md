@@ -4,7 +4,7 @@ description: "Define and enforce this project's quality bar \u2014 interview, sa
 
 Invoke the constraint-driven-development skill.
 
-$ARGUMENTS
+(what the user typed after the command)
 
 Default behaviour with no arguments: set up constraints for this repository.
 

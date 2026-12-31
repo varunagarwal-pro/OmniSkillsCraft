@@ -1,0 +1,29 @@
+# Where every part of the sources of `subagent-driven-development` went. scripts/check.py stops when a part has no place here.
+# "left out: ..." needs the maintainer's agreement. "skill x" means that x has this job.
+
+[sources."superpowers/subagent-driven-development"]
+"When to Use" = "Subagent-Driven Development"
+"The Process" = "left out: a diagram of the steps that stand in the text"
+"Setup" = "Step 1: Set up"
+"Model Selection" = "Choosing models"
+"The Task Loop" = "Step 2: The task loop + Waiting"
+"Final Review" = "Step 3: The final review"
+"Common Rationalizations" = "Excuses"
+"@file implementer-prompt.md" = "implementer-prompt.md"
+"@file re-review-prompt.md" = "re-review-prompt.md"
+"@file task-reviewer-prompt.md" = "task-reviewer-prompt.md"
+"@file references/batching.md" = "2.1 Send the builder"
+"@file references/branch-guard.md" = "Rules for the whole run"
+"@file references/cannot-verify.md" = "2.3 Review the task"
+"@file references/final-review.md" = "references/final-review.md"
+"@file references/fix-loop.md" = "references/fix-loop.md"
+"@file references/handling-reports.md" = "2.2 Read its answer"
+"@file references/preflight.md" = "Step 1: Set up"
+"@file references/resuming.md" = "Step 1: Set up"
+"@file scripts/review-package" = "scripts/review-package"
+"@file scripts/sdd-repo" = "scripts/sdd-repo"
+"@file scripts/sdd-workspace" = "scripts/sdd-workspace"
+"@file scripts/task-brief" = "scripts/task-brief"
+
+[sources."matt/implement-spec"]
+"Steps" = "references/parallel-mode.md"

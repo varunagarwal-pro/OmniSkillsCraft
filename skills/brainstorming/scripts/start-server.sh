@@ -7,7 +7,7 @@
 #
 # Options:
 #   --project-dir <path>  Store session files under <path>/.omniskillscraft/brainstorm/
-#                         instead of /tmp. Files persist after server stops.
+#                         instead of temp/ in the project. Files persist after server stops.
 #   --host <bind-host>    Host/interface to bind (default: 127.0.0.1).
 #                         Use 0.0.0.0 in remote/containerized environments.
 #   --url-host <host>     Hostname shown in returned URL JSON.
@@ -138,24 +138,38 @@ fi
 # keep everything this script and the server create owner-only.
 umask 077
 
+check_state_dir() {
+  local project="$1" relative="$2" tracked
+  if [[ -L "$project/${relative%%/*}" || -L "$project/$relative" ||
+        -L "$project/$relative/.last-token" || -L "$project/$relative/.last-port" ]] ||
+     ! git -C "$project" check-ignore -q -- "$relative/" ||
+     ! tracked=$(git -C "$project" ls-files -- "$relative") || [[ -n "$tracked" ]]; then
+    printf '%s\n' '{"error":"Session state requires an ignored, untracked directory inside the project. Check the project ignore rules before starting the companion."}' >&2
+    exit 1
+  fi
+}
+
 # Generate unique session directory
 SESSION_ID="$$-$(date +%s)"
 
 if [[ -n "$PROJECT_DIR" ]]; then
   # Make the project dir absolute now: the script cds into its own directory
   # before starting the server, which would re-root a relative path there.
-  # mkdir -p keeps the existing behavior of creating a missing project dir.
-  if ! PROJECT_DIR="$(mkdir -p -- "$PROJECT_DIR" && CDPATH='' cd -- "$PROJECT_DIR" && pwd)"; then
-    echo "{\"error\": \"Cannot create or enter --project-dir\"}"
+  if ! PROJECT_DIR="$(CDPATH='' cd -- "$PROJECT_DIR" && pwd -P)"; then
+    echo "{\"error\": \"Cannot enter --project-dir\"}"
     exit 1
   fi
+  check_state_dir "$PROJECT_DIR" .omniskillscraft/brainstorm
   SESSION_DIR="${PROJECT_DIR}/.omniskillscraft/brainstorm/${SESSION_ID}"
   # Persist the bound port and key per project so a restart reuses them and an
   # already-open browser tab reconnects to the same URL with a valid cookie.
   export BRAINSTORM_PORT_FILE="${PROJECT_DIR}/.omniskillscraft/brainstorm/.last-port"
   export BRAINSTORM_TOKEN_FILE="${PROJECT_DIR}/.omniskillscraft/brainstorm/.last-token"
 else
-  SESSION_DIR="/tmp/brainstorm-${SESSION_ID}"
+  project=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+  check_state_dir "$project" temp
+  unset BRAINSTORM_PORT_FILE BRAINSTORM_TOKEN_FILE
+  SESSION_DIR="$project/temp/brainstorm-${SESSION_ID}"
 fi
 
 STATE_DIR="${SESSION_DIR}/state"
@@ -164,7 +178,11 @@ LOG_FILE="${STATE_DIR}/server.log"
 SERVER_ID_FILE="${STATE_DIR}/server-instance-id"
 
 # Create fresh session directory with content and state peers
-mkdir -p "${SESSION_DIR}/content" "$STATE_DIR"
+if ! mkdir -p -- "${SESSION_DIR%/*}" || ! mkdir -- "$SESSION_DIR" ||
+   ! mkdir -- "${SESSION_DIR}/content" "$STATE_DIR"; then
+  printf '%s\n' '{"error":"Could not create a fresh companion session directory."}' >&2
+  exit 1
+fi
 
 SERVER_ID=""
 if [[ -r /dev/urandom ]]; then

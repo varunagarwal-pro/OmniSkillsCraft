@@ -1,0 +1,43 @@
+# Where every part of the sources of `code-review-and-quality` went. scripts/check.py stops when a part has no place here.
+# "left out: ..." needs the maintainer's agreement. "skill x" means that x has this job.
+
+[sources."addy/code-review-and-quality"]
+"Overview" = "Code Review and Quality"
+"When to Use" = "Step 1: Choose who reviews"
+"The Five-Axis Review" = "Step 4: Read the change"
+"Structural Remedies" = "Step 6: Report"
+"Change Sizing" = "Step 4: Read the change"
+"Change Descriptions" = "left out: how to write commit and pull request texts is the job of git-workflow-and-versioning and pr"
+"Review Process" = "Step 3: Understand before you judge"
+"Step 3: Review the Implementation" = "Step 4: Read the change"
+"Step 4: Categorize Findings" = "Step 5: Test every finding before you report it + Step 6: Report"
+"Step 5: Verify the Verification" = "Step 2: Fix what you are reviewing + Step 6: Report"
+"Multi-Model Review Pattern" = "Step 1: Choose who reviews"
+"Dead Code Hygiene" = "Step 7: After the review"
+"Review Speed" = "Step 7: After the review"
+"Handling Disagreements" = "Step 7: After the review"
+"Honesty in Review" = "Step 6: Report"
+"Dependency Discipline" = "references/dependencies.md"
+"The Review Checklist" = "Step 4: Read the change + Before you finish"
+"See Also" = "Step 4: Read the change"
+"Common Rationalizations" = "Excuses"
+"Red Flags" = "Excuses + Before you finish"
+"Verification" = "Before you finish"
+
+[sources."matt/code-review"]
+"Process" = "references/two-reviewers.md"
+"1. Pin the fixed point" = "Step 2: Fix what you are reviewing + references/two-reviewers.md"
+"Why two axes" = "Code Review and Quality"
+
+[sources."superpowers/requesting-code-review"]
+"When to Request Review" = "Step 1: Choose who reviews"
+"How to Request" = "Step 1: Choose who reviews + code-reviewer.md"
+"Common Rationalizations" = "Excuses"
+"Red Flags" = "Step 7: After the review"
+"@file code-reviewer.md" = "code-reviewer.md"
+
+[sources."own/review-governance"]
+"Independent review" = "Step 1: Choose who reviews"
+"No stand-ins in production code" = "Step 4: Read the change"
+"Destructive actions default to a dry run" = "Step 4: Read the change"
+"Long reports go to a file" = "Step 6: Report"

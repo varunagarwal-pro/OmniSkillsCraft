@@ -1,20 +1,14 @@
 ---
-description: "Run TDD workflow \u2014 write failing tests, implement, verify. For bugs, use the Prove-It pattern."
+description: "Build or fix something test-first, or add tests to what exists"
 disable-model-invocation: true
 ---
 
-Invoke the test-driven-development skill.
+Load the `test-driven-development` skill and follow it.
 
-For new features:
-1. Write tests that describe the expected behavior (they should FAIL)
-2. Implement the code to make them pass
-3. Refactor while keeping tests green
+$ARGUMENTS
 
-For bug fixes (Prove-It pattern):
-1. Write a test that reproduces the bug (must FAIL)
-2. Confirm the test fails
-3. Implement the fix
-4. Confirm the test passes
-5. Run the suite that the repository's test policy calls for here, and report any suite left for later as deferred
+- **New behaviour:** one failing test, the least code that passes it, tidy up, next.
+- **A bug:** a test that reproduces the report and fails, then the fix. If the cause is unknown, start with `diagnosing-bugs`.
+- **Tests for code that exists:** they pass at once, so prove that they can fail: change the code briefly in a copy, watch the test catch it, and change it back.
 
-For browser-related issues, also invoke browser-testing-with-devtools to verify with Chrome DevTools MCP.
+Show the failing and the passing output, with the commands. For anything in a browser, check the running page too, with `browser-testing-with-devtools`.

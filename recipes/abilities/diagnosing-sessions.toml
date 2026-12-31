@@ -1,0 +1,28 @@
+# Where every part of the sources of `diagnosing-sessions` went. scripts/check.py stops when a part has no place here.
+# "left out: ..." needs the maintainer's agreement. "skill x" means that x has this job.
+
+[sources."superpowers/diagnosing-superpowers"]
+"Overview" = "Diagnosing Sessions"
+"Workflow" = "Step 1: What is the question? + Step 2: Find the session + Step 3: Analyse + Step 4: Report + Step 5: Only when they ask"
+"Quick reference" = "Step 2: Find the session"
+"Hard rules" = "Diagnosing Sessions + Step 3: Analyse + Step 5: Only when they ask"
+"Red Flags" = "Stop when you think"
+"@file prompts/analyst-common.md" = "prompts/analyst-common.md"
+"@file prompts/cost-and-time.md" = "prompts/cost-and-time.md"
+"@file prompts/plan-adherence.md" = "prompts/plan-adherence.md"
+"@file prompts/quality-evidence.md" = "prompts/quality-evidence.md"
+"@file prompts/repeated-work.md" = "prompts/repeated-work.md"
+"@file prompts/request-conflicts.md" = "prompts/request-conflicts.md"
+"@file prompts/scrub-audit.md" = "prompts/scrub-audit.md"
+"@file prompts/scrub.md" = "prompts/scrub.md"
+"@file prompts/similar-session.md" = "prompts/similar-session.md"
+"@file prompts/skill-timeline.md" = "prompts/skill-timeline.md"
+"@file prompts/stumbles.md" = "prompts/stumbles.md"
+"@file references/context-safety.md" = "references/context-safety.md"
+"@file references/github-issues.md" = "references/github-issues.md"
+"@file references/redaction-policy.md" = "references/redaction-policy.md"
+"@file references/session-discovery.md" = "references/session-discovery.md"
+"@file templates/bundle-README.md" = "templates/bundle-README.md"
+"@file templates/case.md" = "templates/case.md"
+"@file templates/issue.md" = "templates/issue.md"
+"@file templates/report.md" = "templates/report.md"

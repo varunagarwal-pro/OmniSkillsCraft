@@ -9,7 +9,7 @@ description: "Finish a development branch: check it, then merge it, open a PR, k
 
 **Core principle:** Verify tests → Detect environment → Present options → Execute choice → Clean up.
 
-If your app's worktree or agent tools differ from this text, read its note in `../using-agent-skills/references/merged/superpowers-using-superpowers/references/` first.
+If your app's worktree or agent tools differ from this text, read its note in `../using-agent-skills/references/` first.
 
 **Announce at start:** "I'm using the finishing-a-development-branch skill to complete this work."
 
@@ -30,7 +30,7 @@ end your turn with the file list and the question.
 
 ## Step 1: Verify Tests
 
-Run the project's full test suite (`npm test` / `cargo test` / `pytest` / `go test ./...`).
+Run the checks that the repository asks for before an integration, with its own commands: the full test suite, unless its policy leaves that to CI or to a request. A suite that is left to CI is named as **deferred** in the menu of Step 4, never as passed.
 
 **If tests fail**, report the failures and stop — the menu comes after a green suite:
 
@@ -52,33 +52,24 @@ GIT_COMMON=$(cd "$(git rev-parse --git-common-dir)" 2>/dev/null && pwd -P)
 WORKTREE_PATH=$(git rev-parse --show-toplevel)
 ```
 
-If `GIT_DIR != GIT_COMMON`, list files that exist only in this worktree:
+If `GIT_DIR != GIT_COMMON`, list what exists only in this worktree.
+Set `FINISHING_SKILL_DIR` to the absolute directory of the installed skill
+you are reading, and keep its value through Step 6:
 
 ```bash
-git status --porcelain -uall
+bash "${FINISHING_SKILL_DIR:?set the installed skill directory}/scripts/worktree-losses" "$WORKTREE_PATH"
 ```
 
-If it prints anything, the worktree cannot be cleaned up until your human
-partner decides what happens to those files (see Step 6). Tests and the
-chosen integration can still go ahead.
-
-Superpowers' own plan workspaces and persisted brainstorm sessions ignore
-themselves, so `git status` omits them and Step 6's `git worktree remove`
-deletes them without refusing. From the top of the worktree, check for
-surviving directories there too:
-
-```bash
-find .omniskillscraft/sdd .omniskillscraft/brainstorm -mindepth 1 -maxdepth 1 -type d 2>/dev/null || true
-```
-
-Each printed directory (an unfinished or sibling plan workspace, or a
-persisted `--project-dir` brainstorm session) counts alongside the
-`git status` listing above and stops cleanup until your human partner
-decides (see Step 6).
-
-Look too for what an earlier SuperPowers install left (`.superpowers/sdd`,
-`.superpowers/brainstorm`), and for ignored files: `git status --porcelain --ignored`.
-Build output can go. A local note, an environment file or data cannot: show it and ask.
+It names files that were never committed, every ignored file (including
+individual files in output folders such as `dist/` or `node_modules/`), and
+tracked paths hidden by index flags when their local data differs or cannot safely be compared. It also checks
+local state such as
+a note, an environment file, or a plan's workspace under `.omniskillscraft/`
+or `.superpowers/`. It also names commits that no branch holds.
+Exit 1: the worktree cannot be cleaned up
+until your human partner decides what happens to them (see Step 6). Tests
+and the chosen integration can still go ahead. Exit 2: it could not look,
+so do not clean up.
 
 This determines which menu to show and how cleanup works:
 
@@ -216,22 +207,19 @@ Step 2, from before that directory change.
 
 **If `GIT_DIR == GIT_COMMON`:** Normal repo, no worktree to clean up. Done.
 
-**If `WORKTREE_PATH` is under `.worktrees/` or `worktrees/`, or under the worktree directory your instructions declare:** Superpowers
-created this worktree — we own cleanup:
+**If `WORKTREE_PATH` is under `.worktrees/` or `worktrees/`, or under the worktree directory your instructions declare:** these
+skills created this worktree — we own cleanup:
 
-Run the block below only when both Step 2 checks, re-run against
-`"$WORKTREE_PATH"` (`git -C "$WORKTREE_PATH" status --porcelain -uall` and
-`find "$WORKTREE_PATH/.omniskillscraft/sdd" "$WORKTREE_PATH/.omniskillscraft/brainstorm" -mindepth 1 -maxdepth 1 -type d 2>/dev/null || true`),
-print nothing (`git worktree remove` deletes `.omniskillscraft/` without
-refusing):
+Things may have changed since Step 2, so ask again, in the same command as
+the removal. It runs only when nothing would be lost:
 
 ```bash
-git worktree remove "$WORKTREE_PATH"
-git worktree prune  # Self-healing: clean up any stale registrations
+bash "${FINISHING_SKILL_DIR:?set the installed skill directory}/scripts/worktree-losses" "$WORKTREE_PATH" &&
+  git worktree remove "$WORKTREE_PATH" &&
+  git worktree prune  # Self-healing: clean up any stale registrations
 ```
 
-**If removal is refused** (`contains modified or untracked files`), or
-Step 2 listed files: the worktree holds files that exist nowhere else —
+**If the script lists something, or removal is refused** (`contains modified or untracked files`): the worktree holds files that exist nowhere else —
 uncommitted plans, notes, or scratch work. Stop cleanup here. Leave the
 worktree, its files, and its branch exactly as they are, and ask:
 
@@ -257,7 +245,7 @@ files as recoverable.
 Directories under `.omniskillscraft/` are local scratch and mockups, not
 branch commits — move them into `<main repo root>`, delete them, or leave
 the worktree as it is; never commit or force-add (`git add -f`) them.
-Once both Step 2 checks print nothing, remove the worktree.
+Once the script finds nothing, remove the worktree.
 
 **Otherwise:** The host environment owns this workspace — leave it in
 place. If your platform provides a workspace-exit tool, use it.

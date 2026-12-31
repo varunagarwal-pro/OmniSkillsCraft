@@ -1,24 +1,24 @@
 # Session diagnosis: <session-id>
 
-Report path: ~/.omniskillscraft/diagnosing-sessions/<session-id>/report.md
+Report path: <requested path>, or <project>/temp/diagnosing-sessions/<session-id>/report.md
 Written: <ISO timestamp>
 
 ## 1. Problem statement (REQUIRED)
 
-<Copied from the case file.>
+<From the case record or in-session notes, with sensitive details removed.>
 
 ## 2. Triage verdict (REQUIRED)
 
 <What the evidence shows happened around the reported problem. Prose, with
 `path:line` after every claim. State confidence: high / medium / low, and
-what would raise it. No statement about what superpowers should do.>
+what would raise it. No statement about what the skills should do.>
 
 ## 3. Environment (REQUIRED)
 
 - OS:
 - Harness and version:
 - Models seen:
-- Superpowers install root / version / git sha:
+- Skills install root / version / git sha:
 - Skill files read or injected (sha1 table from the case file):
 - Other plugins, extensions, MCP servers:
 - Instruction files present (paths only):
@@ -36,8 +36,9 @@ Rejected candidates: <id — path — why>, or "none".
 
 ## 5. Timeline (REQUIRED)
 
-One row per human-typed prompt. Events column lists skills invoked,
-subagents dispatched, compaction, errors, resumes, aborts.
+One row per human-typed prompt. Paraphrase requests and redact sensitive
+details in all rows and excerpts before saving. Events column lists skills
+invoked, subagents dispatched, compaction, errors, resumes and aborts.
 
 | Turn | Line | Time | Request (one line) | Events |
 |---|---|---|---|---|
@@ -62,7 +63,7 @@ A dimension with nothing to report says `none found — checked: <what was check
 ### 6.7 Cost and time
 ### 6.8 Other plugins and skills used
 
-## 7. Superpowers involvement (REQUIRED)
+## 7. Skill involvement (REQUIRED)
 
 not indicated | possible | likely
 

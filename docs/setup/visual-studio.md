@@ -40,4 +40,4 @@ If the file has no effect, open **Tools**, **Options**, **GitHub**, **Copilot**,
 
 ## Check, update, remove
 
-Use `--check --project <folder>`, install again, or `--uninstall`.
+Use `--check --project <folder>`, [`--update`](README.md#6-update), or `--uninstall`.

@@ -42,6 +42,3 @@ must = ["utf-8"]
 
 [task-tracking]
 must = ["Tasks.md", "approved", "blocked"]
-
-[react-doctor]
-must = ["react-doctor"]

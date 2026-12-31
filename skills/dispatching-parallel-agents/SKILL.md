@@ -13,7 +13,7 @@ When you have multiple unrelated failures (different test files, different subsy
 
 **Core principle:** Dispatch one agent per independent problem domain. Let them work concurrently.
 
-If your app's agent tool differs from this text, read its note in `../using-agent-skills/references/merged/superpowers-using-superpowers/references/` first.
+If your app's agent tool differs from this text, read its note in `../using-agent-skills/references/` first.
 
 ## When to Use
 
@@ -84,7 +84,7 @@ Multiple dispatch calls in one response = parallel execution. One per response =
 When agents return:
 - Read each summary
 - Verify fixes don't conflict
-- Run full test suite
+- Run the tests that the repository asks for on the combined result
 - Integrate all changes
 
 ## Agent Prompt Structure
@@ -166,5 +166,5 @@ Agent 3 → Fix tool-approval-race-conditions.test.ts
 After agents return:
 1. **Review each summary** - Understand what changed
 2. **Check for conflicts** - Did agents edit same code?
-3. **Run full suite** - Verify all fixes work together
+3. **Test the combined result** - the full suite, unless the repository leaves it to CI (then say that it is deferred)
 4. **Spot check** - Agents can make systematic errors

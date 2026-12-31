@@ -25,6 +25,7 @@ node_modules/
 __pycache__/
 *.swap-new
 *.swap-old
+*.swap-lock/
 *.pyc
 
 # What a guard remembers (its log and copies of rule files)

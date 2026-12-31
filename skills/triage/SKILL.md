@@ -1,8 +1,6 @@
 ---
 name: triage
-description: "Manual-only: use only when the user names this skill or clearly asks for exactly this job. Triage incoming issues, bug reports and external pull requests: check, label and prioritise them, ask for missing details, and write a brief for those that are ready for an agent."
-disable-model-invocation: true
-triggers: [user]
+description: "Triage incoming issues, bug reports and external pull requests: check, label and prioritise them, ask for missing details, and write a brief for those that are ready for an agent. Use when reports or requests from others are waiting to be sorted."
 ---
 
 # Triage
@@ -80,7 +78,7 @@ Show counts and a one-line summary per item. Let the maintainer pick.
 
 3. **Verify the claim.** Before any grilling, check that the claim holds up. For a bug, reproduce it from the reporter's steps. For a PR, confirm the diff does what it claims: check it out, run the relevant tests or commands. Report what happened: confirmed (with code path), failed, or insufficient detail (a strong `needs-info` signal). A confirmed verification makes a much stronger agent brief.
 
-4. **Grill (if needed).** If the request needs fleshing out, call the Skill tool twice, for "grilling" and "domain-modeling", and grill it into shape a round of questions at a time, sharpening domain terms and updating `GLOSSARY.md`/ADRs inline as decisions land.
+4. **Grill (if needed).** If the request needs fleshing out, load `grilling` and `domain-modeling`. Work a round of questions at a time, sharpening domain terms and updating `GLOSSARY.md` and ADRs as decisions land.
 
 5. **Apply the outcome:**
    - `ready-for-agent`: post an agent brief comment ([AGENT-BRIEF.md](AGENT-BRIEF.md)).

@@ -1,0 +1,37 @@
+# Where every part of the sources of `brainstorming` went. scripts/check.py stops when a part has no place here.
+# "left out: ..." needs the maintainer's agreement. "skill x" means that x has this job.
+
+[sources."superpowers/brainstorming"]
+"First: What Do You Actually Know?" = "Step 1: What do you already know?"
+"Look Before You Ask" = "Step 2: Look before you ask"
+"Your First Message" = "Step 3: Your first message"
+"The Conversation" = "Step 4: The conversation + Step 5: Lay out the approaches"
+"Play It Back" = "Step 4: The conversation"
+"Size the Work" = "Step 5: Lay out the approaches"
+"The Written Design" = "Step 6: Write the design down"
+"Red Flags" = "Red flags"
+"Visual Companion" = "Step 4: The conversation + visual-companion.md"
+"@file builder-check-prompt.md" = "builder-check-prompt.md"
+"@file visual-companion.md" = "visual-companion.md"
+"@file scripts/frame-template.html" = "scripts/frame-template.html"
+"@file scripts/helper.js" = "scripts/helper.js"
+"@file scripts/server.cjs" = "scripts/server.cjs"
+"@file scripts/start-server.sh" = "scripts/start-server.sh"
+"@file scripts/stop-server.sh" = "scripts/stop-server.sh"
+
+[sources."addy/idea-refine"]
+"Overview" = "left out: says the same as the skill as a whole, in general words"
+"When to Use" = "Step 1: What do you already know?"
+"How It Works" = "Finding directions"
+"Usage" = "left out: a script that creates one folder; the skill offers to save the page itself"
+"Output" = "Finding directions"
+"Detailed Instructions" = "Finding directions"
+"Philosophy" = "left out: slogans (simplicity, focus) without a step; the steps ask for the smallest version and for what is not done"
+"Tone" = "Finding directions"
+"Common Rationalizations" = "Finding directions + Red flags"
+"Red Flags" = "Finding directions"
+"Verification" = "Finding directions"
+"@file examples.md" = "references/worked-experiments.md"
+"@file scripts/idea-refine.sh" = "left out: it only creates docs/ideas"
+"@file frameworks.md" = "references/frameworks.md"
+"@file refinement-criteria.md" = "references/refinement-criteria.md"

@@ -20,4 +20,4 @@ Keep them in `AGENTS.md`, or in Windsurf's own rules. Do not paste whole skills 
 
 ## Check, update, remove
 
-Use `--check --project /path/to/project`, install again, or `--uninstall`.
+Use `--check --project /path/to/project`, [`--update`](README.md#6-update), or `--uninstall`.

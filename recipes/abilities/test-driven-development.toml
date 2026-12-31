@@ -1,0 +1,41 @@
+# Where every part of the sources of `test-driven-development` went. scripts/check.py stops when a part has no place here.
+# "left out: ..." needs the maintainer's agreement. "skill x" means that x has this job.
+
+[sources."superpowers/test-driven-development"]
+"Overview" = "Test-Driven Development"
+"When to Use" = "Test-Driven Development"
+"The Iron Law" = "The Iron Law"
+"Red-Green-Refactor" = "Step 3: The loop"
+"Good Tests" = "What makes a test worth keeping"
+"Common Rationalizations" = "Excuses"
+"Red Flags - STOP and Start Over" = "Excuses"
+"Example: Bug Fix" = "Fixing a bug"
+"Verification Checklist" = "Before you call it done"
+"When Stuck" = "When stuck"
+"Debugging Integration" = "Fixing a bug"
+"Final Rule" = "The Iron Law"
+"@file writing-good-tests.md" = "writing-good-tests.md"
+
+[sources."matt/tdd"]
+"What a good test is" = "What makes a test worth keeping"
+"Seams: where tests go" = "Step 1: Before the first test"
+"Anti-patterns" = "What makes a test worth keeping + Step 3: The loop"
+"Rules of the loop" = "Step 3: The loop"
+"@file mocking.md" = "mocking.md"
+"@file tests.md" = "What makes a test worth keeping + writing-good-tests.md"
+
+[sources."addy/test-driven-development"]
+"Overview" = "left out: says the same as the skill as a whole, in general words"
+"When to Use" = "Test-Driven Development"
+"Discover the Stack First" = "Step 1: Before the first test"
+"The TDD Cycle" = "Step 3: The loop"
+"The Prove-It Pattern (Bug Fixes)" = "Fixing a bug"
+"The Test Pyramid" = "Step 2: Choose the kind of test"
+"Writing Good Tests" = "What makes a test worth keeping"
+"Test Anti-Patterns to Avoid" = "What makes a test worth keeping"
+"Browser Testing with DevTools" = "skill browser-testing-with-devtools"
+"When to Use Subagents for Testing" = "Fixing a bug"
+"See Also" = "What makes a test worth keeping"
+"Common Rationalizations" = "Excuses"
+"Red Flags" = "Excuses + Before you call it done"
+"Verification" = "Before you call it done"

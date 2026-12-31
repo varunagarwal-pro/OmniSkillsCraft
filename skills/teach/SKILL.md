@@ -1,9 +1,7 @@
 ---
 name: teach
-description: "Manual-only: use only when the user names this skill or clearly asks for exactly this job. Be the user's teacher: explain and practise a subject, a language or a concept in lessons over several sessions, within this workspace. Use when the user wants to learn something."
+description: "Be the user's teacher: explain and practise a subject, a language or a concept in lessons over several sessions, within this workspace. Use when the user wants to learn something."
 argument-hint: "What would you like to learn about?"
-disable-model-invocation: true
-triggers: [user]
 ---
 
 # Teach

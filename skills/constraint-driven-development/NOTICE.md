@@ -5,7 +5,7 @@ This skill is part of [OmniSkillsCraft](https://github.com/varunagarwal-pro/Omni
 - Addy Osmani: `constraint-driven-development`
 - Varun Agarwal: `setup-pre-commit`, based on work by Matt Pocock, no longer in his collection, changed since
 
-The files were combined and edited. The licences below apply to the respective parts.
+Its text was written new from these sources, by Varun Agarwal. Other files were copied and edited. The licences below apply to the respective parts.
 
 ---
 

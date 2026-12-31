@@ -1,8 +1,9 @@
 # ADR Format
 
-ADRs live in `docs/adr/` and use sequential numbering: `0001-slug.md`, `0002-slug.md`, etc.
-
-Create the `docs/adr/` directory lazily: only when the first ADR is needed.
+This example illustrates the fallback convention. For an existing project,
+follow Decision records in the `documentation-and-adrs` skill and keep its
+existing ADR directory, file format and numbering. Only when no convention
+exists, create `docs/adr/` lazily using names such as `0001-slug.md`.
 
 ## Template
 
@@ -23,11 +24,12 @@ Only include these when they add genuine value. Most ADRs won't need them.
 
 ## When a decision changes
 
-The code says _what_ the app does, and stays the source of truth for it. An ADR adds _why_. When the code moves on from an ADR, write a new ADR for the new decision, list the old approach in its Considered Options ("we did this, and dropped it, because..."), and mark the old ADR as superseded by the new one. Do not delete ADRs without the user's approval.
+The code says _what_ the app does, and stays the source of truth for it. An ADR adds _why_. When the code moves on from an ADR, write a new ADR for the new decision, list the old approach in its Considered Options ("we did this, and dropped it, because..."), and mark the old ADR as superseded by the new one. Preserve old records.
 
 ## Numbering
 
-Scan `docs/adr/` for the highest existing number and increment by one.
+Use the active ADR directory and its numbering rules. With the fallback
+convention, increment the highest existing number by one.
 
 ## When to offer an ADR
 

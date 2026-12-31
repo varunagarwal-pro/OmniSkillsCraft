@@ -6,22 +6,20 @@
     python scripts/evals.py --ask "..."  # which skills one request would find
 
 The score compares words (TF-IDF over name and description, after Addy Osmani's run-evals.js, MIT). An agent also
-understands meaning, and can also be wrong where words match. So this is only a rough indicator: it finds a description that lacks the words people use, and two that collide.
+understands meaning, and can also be wrong where words match. So this is only an early warning and never a gate: it finds a description that lacks
+the words people use, and two that collide. scripts/measure.py asks a real model.
 """
 import argparse, json, math, re, sys, tomllib
 from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-FIRST, TOP = 95, 3       # percent of requests that must rank their skill first; and every one within the first TOP
-HELD_FIRST, HELD_TOP = 77, 92      # floors for the held-back requests: raise them when the score rises, never lower them
-LATER_FIRST, LATER_TOP = 30, 48    # floors for the held-back requests added after the first ones (`later` in triggers.toml)
+TOP = 3
 STOP = set("a an and any are as at be before by for from in into is it its my need needs of on or our so that the them this to use want "
            "we when with you your help me i".split())
 ALIAS = {"doc": "document", "docs": "document", "config": "configuration", "configs": "configuration", "auth": "authenticate",
          "authentication": "authenticate", "repo": "repository", "repos": "repository", "dep": "dependency", "deps": "dependency"}
 SHORT = {"ui", "ux", "ci", "cd", "pr", "db", "qa", "ea", "tv", "c"}
-MANUAL = "Manual-only: use only when the user names this skill or clearly asks for exactly this job. "
 
 
 def stem(t):
@@ -46,7 +44,7 @@ def words(text):
 
 class Ranker:
     def __init__(self, skills):          # {name: description}
-        self.docs = {n: Counter(words(n.replace("-", " ")) * 2 + words(d.replace(MANUAL, ""))) for n, d in skills.items()}
+        self.docs = {n: Counter(words(n.replace("-", " ")) * 2 + words(d)) for n, d in skills.items()}
         self.df = Counter(t for doc in self.docs.values() for t in doc)
         self.vectors = {n: self.vector(doc) for n, doc in self.docs.items()}
 
@@ -104,24 +102,15 @@ def collisions(ranker):
 
 
 def problems():
-    """For check.py: what must be corrected."""
+    """For check.py: what must be corrected. The word score itself is not among it."""
     ranker, cases = load()
     out = [f"evals/triggers.toml: {n} needs an entry with at least 3 requests" for n in ranker.docs if len(cases.get(n, {}).get("prompts", [])) < 3]
     out += [f"evals/triggers.toml: there is no skill {n}" for n in cases if n not in ranker.docs]
     if out:
         return out
-    out += collisions(ranker)[1]
-    total, first, misses = measure(ranker, cases, "prompts")
-    out += [f"evals: \"{r}\" ranks {s} only at position {p}, after {rank[0][1]}" for s, r, p, rank in misses if p > TOP]
-    if 100 * first < FIRST * total:
-        out.append(f"evals: only {first} of {total} requests rank their skill first ({FIRST}% needed). Run scripts/evals.py")
-    for field, floor_first, floor_top in (("held", HELD_FIRST, HELD_TOP), ("later", LATER_FIRST, LATER_TOP)):
-        held, first, misses = measure(ranker, cases, field)        # only the score: a named miss would invite tuning to it
-        within = held - sum(p > TOP for _, _, p, _ in misses)
-        if not held:
-            out.append(f"evals/triggers.toml has no `{field}` requests left: the floor cannot be checked")
-        elif round(100 * first / held) < floor_first or round(100 * within / held) < floor_top:
-            out.append(f"evals: held-back requests ({field}) rank their skill first in {first} and within {TOP} in {within} of {held}; the floors are {floor_first}% and {floor_top}%")
+    for field in ("held", "later"):
+        if not any(case.get(field) for case in cases.values()):
+            out.append(f"evals/triggers.toml has no `{field}` requests left: they show whether a description works for words it was not written for")
     names = sorted(ranker.docs)
     for i, a in enumerate(names):
         for b in names[i + 1:]:

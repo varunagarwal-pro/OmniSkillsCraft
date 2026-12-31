@@ -1,7 +1,7 @@
-# Superpowers session diagnosis bundle
+# Session diagnosis bundle
 
 Session: <session-id>
-Harness: <name> <version> (<provenance label>)    Superpowers: <version> (<sha or "not a checkout">; <provenance label>)
+Harness: <name> <version> (<provenance label>)    Skills: <collection and version> (<sha or "not a checkout">; <provenance label>)
 Redaction level: skeleton | evidence | full
 Built: <ISO timestamp>
 
@@ -12,21 +12,21 @@ location.
 
 ## What this is
 
-A scrubbed record of a coding-agent session that had superpowers installed
+A scrubbed record of a coding-agent session that had these skills installed
 and went wrong. It lets an agent or person who was not present decide
-whether superpowers contributed and, if so, what to change. The report
+whether a skill contributed and, if so, what to change. The report
 inside states what happened with `path:line` evidence. By design it
-contains no diagnosis of superpowers and no proposed fix; that is the
+contains no diagnosis of a skill and no proposed fix; that is the
 reader's job.
 
 ## Files
 
 - `report.md` — the diagnosis report (problem statement, verdict,
   environment, sessions, timeline, findings, involvement, coverage notes).
-- `case.md` — the case file the analysts worked from.
+- `case.md` — a sanitized case summary, built from the case file or brief only for the requested bundle.
 - `environment.json` — machine-readable copy of the environment section.
 - `timeline.md` — the per-turn timeline.
-- `findings/<dimension>.md` — raw analyst findings per dimension.
+- `findings/<dimension>.md` — sanitized analyst findings per dimension.
 - `transcripts/<session-id>.md` — condensed per-turn rendering of each
   examined session (never the raw JSONL). Tool-result bodies by level:
 
@@ -53,7 +53,7 @@ always refers to the same original value within this bundle.
 
 ## Producer instructions
 
-Completed bundles replace these instructions with actual results.
+Prepare each export from the original read-only evidence. Apply the redaction policy before writing any bytes to disk. Keep raw excerpts and the replacement map in working context only. For full bundles, redact every retained tool result before writing it. If you cannot safely sanitize a passage, withhold it and document the unavailable evidence without quoting the passage. Use an independent privacy audit before finalizing the sanitized directory. An interruption leaves an incomplete bundle, which is never packed. Completed bundles replace these instructions with actual results.
 
 After scrubbing, check every material exported finding using only this bundle:
 resolve its citation to an included transcript/source marker, read the cited

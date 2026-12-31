@@ -16,7 +16,8 @@ try {
   if (tool === 'semgrep') {
     if (!Array.isArray(report?.results) || !Array.isArray(report.errors)
         || report.errors.length || !Array.isArray(report.paths?.scanned)
-        || !report.paths.scanned.length) {
+        || !report.paths.scanned.length
+        || report.paths.scanned.some(path => typeof path !== 'string' || !path.trim())) {
       throw new Error('Incomplete scan');
     }
     levels = report.results.map(finding => finding?.extra?.severity);

@@ -6,6 +6,7 @@ Which upstream skill goes into which OmniSkillsCraft skill, and what to do when 
 
 | Mark | Meaning |
 |---|---|
+| ✍️ Written from it | Ours is one new text, written from this and other sources. A list says where each part went |
 | ⭐ Baseline | The whole upstream skill is the main text of ours |
 | ➕ Sections | The named sections are copied into our text word for word, and the full skill is kept in `references/merged/` |
 | 📎 Guide | The full skill is kept in `references/merged/` and our text points to it |
@@ -19,27 +20,35 @@ Version 1.3.2, commit `558baad362af1352fb24c7998d758ba15ed8d581`, taken on 2026-
 
 | Upstream skill | Goes into | Part it plays | What is taken | When it changes |
 |---|---|---|---|---|
-| `ask-matt` | `using-agent-skills` | 📎 Guide | Full text kept beside the skill | Copied again. Move a part into `using-agent-skills` only if it beats the baseline |
-| `claude-handoff` | `handoff` | 📎 Guide | Full text kept beside the skill | Copied again. Move a part into `handoff` only if it beats the baseline |
-| `code-review` | `code-review-and-quality` | ➕ Sections | Process; Why two axes | Named sections are copied again. Check whether a new section deserves a place in `code-review-and-quality` |
+| `ask-matt` | `using-agent-skills` | ✍️ Written from it | Its abilities, see `recipes/abilities/using-agent-skills.toml`. Copied: `PHASE-BOUNDARIES.md` | Read the diff. A new ability gets a place in `sources/merged/using-agent-skills/`, or a reason why not. Copied files are taken over by the build |
+| `claude-handoff` | `handoff` | ✍️ Written from it | Its abilities, see `recipes/abilities/handoff.toml` | Read the diff. A new ability gets a place in `sources/merged/handoff/`, or a reason why not. Copied files are taken over by the build |
+| `code-review` | `code-review-and-quality` | ✍️ Written from it | Its abilities, see `recipes/abilities/code-review-and-quality.toml` | Read the diff. A new ability gets a place in `sources/merged/code-review-and-quality/`, or a reason why not. Copied files are taken over by the build |
 | `codebase-design` | `codebase-design` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
 | `codebase-design` | `codebase-design` | 🩹 Edit | One small edit in `DEEPENING.md` | If the build reports drift, see whether the edit is still needed |
-| `diagnosing-bugs` | `diagnosing-bugs` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `diagnosing-bugs` |
-| `diagnosing-bugs` | `diagnosing-bugs` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
-| `diagnosing-bugs` | `diagnosing-bugs` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
-| `domain-modeling` | `documentation-and-adrs` | ➕ Sections | When to offer an ADR | Named sections are copied again. Check whether a new section deserves a place in `documentation-and-adrs` |
+| `diagnosing-bugs` | `diagnosing-bugs` | ✍️ Written from it | Its abilities, see `recipes/abilities/diagnosing-bugs.toml` | Read the diff. A new ability gets a place in `sources/merged/diagnosing-bugs/`, or a reason why not. Copied files are taken over by the build |
+| `domain-modeling` | `documentation-and-adrs` | ✍️ Written from it | Its abilities, see `recipes/abilities/documentation-and-adrs.toml` | Read the diff. A new ability gets a place in `sources/merged/documentation-and-adrs/`, or a reason why not. Copied files are taken over by the build |
 | `domain-modeling` | `domain-modeling` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
+| `domain-modeling` | `domain-modeling` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `domain-modeling` | `domain-modeling` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `domain-modeling` | `domain-modeling` | 🩹 Edit | One small edit in `ADR-FORMAT.md` | If the build reports drift, see whether the edit is still needed |
+| `domain-modeling` | `domain-modeling` | 🩹 Edit | One small edit in `ADR-FORMAT.md` | If the build reports drift, see whether the edit is still needed |
 | `domain-modeling` | `domain-modeling` | 🩹 Edit | One small edit in `ADR-FORMAT.md` | If the build reports drift, see whether the edit is still needed |
 | `ea` | `ea` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `ea` |
-| `git-guardrails-claude-code` | `git-workflow-and-versioning` | 📎 Guide | Full text kept beside the skill | Copied again. Move a part into `git-workflow-and-versioning` only if it beats the baseline |
+| `ea` | `ea` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `ea` | `ea` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `git-guardrails-claude-code` | `git-workflow-and-versioning` | ✍️ Written from it | Its abilities, see `recipes/abilities/git-workflow-and-versioning.toml`. Copied: `SKILL.md`, `scripts/block-dangerous-git.sh` | Read the diff. A new ability gets a place in `sources/merged/git-workflow-and-versioning/`, or a reason why not. Copied files are taken over by the build |
 | `grill-me` | — | ⛔ Not used | It has a single line, which starts `grilling`. | Ignore, unless the reason no longer holds |
 | `grill-with-docs` | — | ⛔ Not used | It has a single line, which starts `grilling` and `domain-modeling`. The rules of `grilling` say when to do so. | Ignore, unless the reason no longer holds |
-| `grilling` | `grilling` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `grilling` |
-| `grilling` | `grilling` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
-| `handoff` | `handoff` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `handoff` |
-| `implement` | `executing-plans` | 📎 Guide | Full text kept beside the skill | Copied again. Move a part into `executing-plans` only if it beats the baseline |
-| `implement-spec` | `subagent-driven-development` | ➕ Sections | Steps | Named sections are copied again. Check whether a new section deserves a place in `subagent-driven-development` |
+| `grilling` | `grilling` | ✍️ Written from it | Its abilities, see `recipes/abilities/grilling.toml` | Read the diff. A new ability gets a place in `sources/merged/grilling/`, or a reason why not. Copied files are taken over by the build |
+| `handoff` | `handoff` | ✍️ Written from it | Its abilities, see `recipes/abilities/handoff.toml` | Read the diff. A new ability gets a place in `sources/merged/handoff/`, or a reason why not. Copied files are taken over by the build |
+| `implement` | `executing-plans` | ✍️ Written from it | Its abilities, see `recipes/abilities/executing-plans.toml` | Read the diff. A new ability gets a place in `sources/merged/executing-plans/`, or a reason why not. Copied files are taken over by the build |
+| `implement-spec` | `subagent-driven-development` | ✍️ Written from it | Its abilities, see `recipes/abilities/subagent-driven-development.toml` | Read the diff. A new ability gets a place in `sources/merged/subagent-driven-development/`, or a reason why not. Copied files are taken over by the build |
 | `improve-codebase-architecture` | `improve-codebase-architecture` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
+| `improve-codebase-architecture` | `improve-codebase-architecture` | 🩹 Edit | One small edit in `HTML-REPORT.md` | If the build reports drift, see whether the edit is still needed |
+| `improve-codebase-architecture` | `improve-codebase-architecture` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `improve-codebase-architecture` | `improve-codebase-architecture` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `improve-codebase-architecture` | `improve-codebase-architecture` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `improve-codebase-architecture` | `improve-codebase-architecture` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
 | `loop-me` | `loop-me` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
 | `migrate-to-shoehorn` | `migrate-to-shoehorn` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
 | `migrate-to-shoehorn` | `migrate-to-shoehorn` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
@@ -52,6 +61,7 @@ Version 1.3.2, commit `558baad362af1352fb24c7998d758ba15ed8d581`, taken on 2026-
 | `research` | `research` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
 | `research` | `research` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
 | `retro` | `retro` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `retro` |
+| `retro` | `retro` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
 | `scaffold-exercises` | — | ⛔ Not used | It creates folders for one author's course repositories and has no general use. | Ignore, unless the reason no longer holds |
 | `setup-matt-pocock-skills` | `setup-matt-pocock-skills` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
 | `setup-matt-pocock-skills` | `setup-matt-pocock-skills` | 🩹 Edit | One small edit in `issue-tracker-local.md` | If the build reports drift, see whether the edit is still needed |
@@ -62,21 +72,31 @@ Version 1.3.2, commit `558baad362af1352fb24c7998d758ba15ed8d581`, taken on 2026-
 | `setup-ts-deep-modules` | `setup-ts-deep-modules` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
 | `setup-ts-deep-modules` | `setup-ts-deep-modules` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
 | `software-factory` | `software-factory` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
-| `tdd` | `test-driven-development` | ➕ Sections | Seams: where tests go; Anti-patterns; When to Mock | Named sections are copied again. Check whether a new section deserves a place in `test-driven-development` |
+| `tdd` | `test-driven-development` | ✍️ Written from it | Its abilities, see `recipes/abilities/test-driven-development.toml`. Copied: `mocking.md` | Read the diff. A new ability gets a place in `sources/merged/test-driven-development/`, or a reason why not. Copied files are taken over by the build |
 | `teach` | `teach` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
 | `to-questionnaire` | `to-questionnaire` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
-| `to-spec` | `spec-driven-development` | 📎 Guide | Full text kept beside the skill | Copied again. Move a part into `spec-driven-development` only if it beats the baseline |
-| `to-tickets` | `writing-plans` | ➕ Sections | 3. Draft vertical slices | Named sections are copied again. Check whether a new section deserves a place in `writing-plans` |
+| `to-spec` | `spec-driven-development` | ✍️ Written from it | Its abilities, see `recipes/abilities/spec-driven-development.toml` | Read the diff. A new ability gets a place in `sources/merged/spec-driven-development/`, or a reason why not. Copied files are taken over by the build |
+| `to-tickets` | `writing-plans` | ✍️ Written from it | Its abilities, see `recipes/abilities/writing-plans.toml` | Read the diff. A new ability gets a place in `sources/merged/writing-plans/`, or a reason why not. Copied files are taken over by the build |
 | `to-tickets` | `to-tickets` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
 | `triage` | `triage` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `triage` |
+| `triage` | `triage` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
 | `wait-what` | `wait-what` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
 | `wayfinder` | `wayfinder` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
 | `wayfinder` | `wayfinder` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `wayfinder` | `wayfinder` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `wayfinder` | `wayfinder` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `wayfinder` | `wayfinder` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `wayfinder` | `wayfinder` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `wayfinder` | `wayfinder` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `wayfinder` | `wayfinder` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `wayfinder` | `wayfinder` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `wayfinder` | `wayfinder` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
 | `wizard` | `wizard` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
-| `writing-beats` | `article-writing` | ➕ Sections | What is a beat; Ending the journey | Named sections are copied again. Check whether a new section deserves a place in `article-writing` |
-| `writing-for-agents` | `writing-skills` | ➕ Sections | Context pointers; Information hierarchy; Steps and completion criteria; When to split; Pruning | Named sections are copied again. Check whether a new section deserves a place in `writing-skills` |
-| `writing-fragments` | `article-writing` | ➕ Sections | What is a fragment; File format | Named sections are copied again. Check whether a new section deserves a place in `article-writing` |
-| `writing-shape` | `article-writing` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `article-writing` |
+| `wizard` | `wizard` | 🩹 Edit | One small edit in `template.sh` | If the build reports drift, see whether the edit is still needed |
+| `writing-beats` | `article-writing` | ✍️ Written from it | Its abilities, see `recipes/abilities/article-writing.toml` | Read the diff. A new ability gets a place in `sources/merged/article-writing/`, or a reason why not. Copied files are taken over by the build |
+| `writing-for-agents` | `writing-skills` | ✍️ Written from it | Its abilities, see `recipes/abilities/writing-skills.toml`. Copied: `SKILL.md`, `SKILL-MECHANICS.md` | Read the diff. A new ability gets a place in `sources/merged/writing-skills/`, or a reason why not. Copied files are taken over by the build |
+| `writing-fragments` | `article-writing` | ✍️ Written from it | Its abilities, see `recipes/abilities/article-writing.toml` | Read the diff. A new ability gets a place in `sources/merged/article-writing/`, or a reason why not. Copied files are taken over by the build |
+| `writing-shape` | `article-writing` | ✍️ Written from it | Its abilities, see `recipes/abilities/article-writing.toml` | Read the diff. A new ability gets a place in `sources/merged/article-writing/`, or a reason why not. Copied files are taken over by the build |
 
 ## Addy Osmani: addyosmani/agent-skills
 
@@ -85,23 +105,27 @@ Version 0.6.21, commit `702dac3bb2282d8c88c003acb15070e21331cd08`, taken on 2026
 | Upstream skill | Goes into | Part it plays | What is taken | When it changes |
 |---|---|---|---|---|
 | `accessibility-engineering` | `accessibility-engineering` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
+| `accessibility-engineering` | `accessibility-engineering` | 🩹 Edit | One small edit in `scripts/audit-a11y.sh` | If the build reports drift, see whether the edit is still needed |
 | `api-and-interface-design` | `api-and-interface-design` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
 | `browser-testing-with-devtools` | `browser-testing-with-devtools` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
 | `browser-testing-with-devtools` | `browser-testing-with-devtools` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
 | `ci-cd-and-automation` | `ci-cd-and-automation` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
-| `code-review-and-quality` | `code-review-and-quality` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `code-review-and-quality` |
-| `code-review-and-quality` | `code-review-and-quality` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `code-review-and-quality` | `code-review-and-quality` | ✍️ Written from it | Its abilities, see `recipes/abilities/code-review-and-quality.toml` | Read the diff. A new ability gets a place in `sources/merged/code-review-and-quality/`, or a reason why not. Copied files are taken over by the build |
+| `code-review-and-quality` | `code-review-and-quality` | 🩹 Edit | One small edit in `code-reviewer.md` | If the build reports drift, see whether the edit is still needed |
+| `code-review-and-quality` | `code-review-and-quality` | 🩹 Edit | One small edit in `code-reviewer.md` | If the build reports drift, see whether the edit is still needed |
+| `code-review-and-quality` | `code-review-and-quality` | 🩹 Edit | One small edit in `code-reviewer.md` | If the build reports drift, see whether the edit is still needed |
 | `code-simplification` | `code-simplification` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
 | `code-simplification` | `code-simplification` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
-| `constraint-driven-development` | `constraint-driven-development` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `constraint-driven-development` |
-| `constraint-driven-development` | `constraint-driven-development` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
-| `context-engineering` | `context-engineering` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `context-engineering` |
-| `debugging-and-error-recovery` | `diagnosing-bugs` | ➕ Sections | Error-Specific Patterns; Treating Error Output as Untrusted Data; The Stop-the-Line Rule | Named sections are copied again. Check whether a new section deserves a place in `diagnosing-bugs` |
+| `constraint-driven-development` | `constraint-driven-development` | ✍️ Written from it | Its abilities, see `recipes/abilities/constraint-driven-development.toml`. Copied: `scripts/quality-gate.mjs` | Read the diff. A new ability gets a place in `sources/merged/constraint-driven-development/`, or a reason why not. Copied files are taken over by the build |
+| `constraint-driven-development` | `constraint-driven-development` | 🩹 Edit | One small edit in `scripts/quality-gate.mjs` | If the build reports drift, see whether the edit is still needed |
+| `context-engineering` | `context-engineering` | ✍️ Written from it | Its abilities, see `recipes/abilities/context-engineering.toml` | Read the diff. A new ability gets a place in `sources/merged/context-engineering/`, or a reason why not. Copied files are taken over by the build |
+| `debugging-and-error-recovery` | `diagnosing-bugs` | ✍️ Written from it | Its abilities, see `recipes/abilities/diagnosing-bugs.toml`. Copied: `references/shared/agent-first-clis.md` | Read the diff. A new ability gets a place in `sources/merged/diagnosing-bugs/`, or a reason why not. Copied files are taken over by the build |
 | `deprecation-and-migration` | `deprecation-and-migration` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
-| `documentation-and-adrs` | `documentation-and-adrs` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `documentation-and-adrs` |
-| `documentation-and-adrs` | `documentation-and-adrs` | 🩹 Edit | One small edit in `references/merged/matt-domain-modeling/ADR-FORMAT.md` | If the build reports drift, see whether the edit is still needed |
-| `documentation-and-adrs` | `documentation-and-adrs` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `documentation-and-adrs` | `documentation-and-adrs` | ✍️ Written from it | Its abilities, see `recipes/abilities/documentation-and-adrs.toml` | Read the diff. A new ability gets a place in `sources/merged/documentation-and-adrs/`, or a reason why not. Copied files are taken over by the build |
 | `doubt-driven-development` | `doubt-driven-development` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
+| `doubt-driven-development` | `doubt-driven-development` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `doubt-driven-development` | `doubt-driven-development` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `doubt-driven-development` | `doubt-driven-development` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
 | `doubt-driven-development` | `doubt-driven-development` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
 | `frontend-ui-engineering` | `frontend-ui-engineering` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
 | `frontend-ui-engineering` | `frontend-ui-engineering` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
@@ -109,32 +133,35 @@ Version 0.6.21, commit `702dac3bb2282d8c88c003acb15070e21331cd08`, taken on 2026
 | `frontend-ui-engineering` | `frontend-ui-engineering` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
 | `frontend-ui-engineering` | `frontend-ui-engineering` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
 | `frontend-ui-engineering` | `frontend-ui-engineering` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
-| `git-workflow-and-versioning` | `git-workflow-and-versioning` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `git-workflow-and-versioning` |
-| `git-workflow-and-versioning` | `git-workflow-and-versioning` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
-| `git-workflow-and-versioning` | `git-workflow-and-versioning` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
-| `git-workflow-and-versioning` | `git-workflow-and-versioning` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
-| `git-workflow-and-versioning` | `git-workflow-and-versioning` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
-| `git-workflow-and-versioning` | `git-workflow-and-versioning` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
-| `git-workflow-and-versioning` | `git-workflow-and-versioning` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
-| `idea-refine` | `brainstorming` | ➕ Sections | Philosophy; Anti-patterns to Avoid | Named sections are copied again. Check whether a new section deserves a place in `brainstorming` |
-| `incremental-implementation` | `incremental-implementation` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `incremental-implementation` |
-| `interview-me` | `grilling` | ➕ Sections | The Process | Named sections are copied again. Check whether a new section deserves a place in `grilling` |
+| `git-workflow-and-versioning` | `git-workflow-and-versioning` | ✍️ Written from it | Its abilities, see `recipes/abilities/git-workflow-and-versioning.toml` | Read the diff. A new ability gets a place in `sources/merged/git-workflow-and-versioning/`, or a reason why not. Copied files are taken over by the build |
+| `idea-refine` | `brainstorming` | ✍️ Written from it | Its abilities, see `recipes/abilities/brainstorming.toml`. Copied: `frameworks.md`, `refinement-criteria.md` | Read the diff. A new ability gets a place in `sources/merged/brainstorming/`, or a reason why not. Copied files are taken over by the build |
+| `incremental-implementation` | `incremental-implementation` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
+| `incremental-implementation` | `incremental-implementation` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `incremental-implementation` | `incremental-implementation` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `incremental-implementation` | `incremental-implementation` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `incremental-implementation` | `incremental-implementation` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `incremental-implementation` | `incremental-implementation` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `incremental-implementation` | `incremental-implementation` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `interview-me` | `grilling` | ✍️ Written from it | Its abilities, see `recipes/abilities/grilling.toml` | Read the diff. A new ability gets a place in `sources/merged/grilling/`, or a reason why not. Copied files are taken over by the build |
 | `observability-and-instrumentation` | `observability-and-instrumentation` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
 | `performance-optimization` | `performance-optimization` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
-| `planning-and-task-breakdown` | `writing-plans` | ➕ Sections | Task Sizing Guidelines; Parallelization Opportunities; Step 2: Identify the Dependency Graph; Step 3: Slice Vertically; Step 5: Order and Checkpoint | Named sections are copied again. Check whether a new section deserves a place in `writing-plans` |
-| `security-and-hardening` | `security-and-hardening` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `security-and-hardening` |
+| `performance-optimization` | `performance-optimization` | 🩹 Edit | One small edit in `references/optimization-patterns.md` | If the build reports drift, see whether the edit is still needed |
+| `performance-optimization` | `performance-optimization` | 🩹 Edit | One small edit in `references/optimization-patterns.md` | If the build reports drift, see whether the edit is still needed |
+| `planning-and-task-breakdown` | `writing-plans` | ✍️ Written from it | Its abilities, see `recipes/abilities/writing-plans.toml` | Read the diff. A new ability gets a place in `sources/merged/writing-plans/`, or a reason why not. Copied files are taken over by the build |
+| `security-and-hardening` | `security-and-hardening` | ✍️ Written from it | Its abilities, see `recipes/abilities/security-and-hardening.toml`. Copied: `references/hardening-patterns.md` | Read the diff. A new ability gets a place in `sources/merged/security-and-hardening/`, or a reason why not. Copied files are taken over by the build |
+| `security-and-hardening` | `security-and-hardening` | 🩹 Edit | One small edit in `references/hardening-patterns.md` | If the build reports drift, see whether the edit is still needed |
+| `security-and-hardening` | `security-and-hardening` | 🩹 Edit | One small edit in `references/hardening-patterns.md` | If the build reports drift, see whether the edit is still needed |
+| `security-and-hardening` | `security-and-hardening` | 🩹 Edit | One small edit in `references/hardening-patterns.md` | If the build reports drift, see whether the edit is still needed |
+| `security-and-hardening` | `security-and-hardening` | 🩹 Edit | One small edit in `references/hardening-patterns.md` | If the build reports drift, see whether the edit is still needed |
 | `shipping-and-launch` | `shipping-and-launch` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
 | `shipping-and-launch` | `shipping-and-launch` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
 | `source-driven-development` | `source-driven-development` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
-| `spec-driven-development` | `spec-driven-development` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `spec-driven-development` |
-| `spec-driven-development` | `spec-driven-development` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
-| `test-driven-development` | `test-driven-development` | ➕ Sections | Discover the Stack First | Named sections are copied again. Check whether a new section deserves a place in `test-driven-development` |
-| `using-agent-skills` | `using-agent-skills` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `using-agent-skills` |
-| `using-agent-skills` | `using-agent-skills` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
-| `using-agent-skills` | `using-agent-skills` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
-| `using-agent-skills` | `using-agent-skills` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
-| `using-agent-skills` | `using-agent-skills` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
-| `using-agent-skills` | `using-agent-skills` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `spec-driven-development` | `spec-driven-development` | ✍️ Written from it | Its abilities, see `recipes/abilities/spec-driven-development.toml` | Read the diff. A new ability gets a place in `sources/merged/spec-driven-development/`, or a reason why not. Copied files are taken over by the build |
+| `test-driven-development` | `test-driven-development` | ✍️ Written from it | Its abilities, see `recipes/abilities/test-driven-development.toml` | Read the diff. A new ability gets a place in `sources/merged/test-driven-development/`, or a reason why not. Copied files are taken over by the build |
+| `using-agent-skills` | `using-agent-skills` | ✍️ Written from it | Its abilities, see `recipes/abilities/using-agent-skills.toml` | Read the diff. A new ability gets a place in `sources/merged/using-agent-skills/`, or a reason why not. Copied files are taken over by the build |
+| `using-agent-skills` | `using-agent-skills` | 🩹 Edit | One small edit in `references/hermes-tools.md` | If the build reports drift, see whether the edit is still needed |
+| `using-agent-skills` | `using-agent-skills` | 🩹 Edit | One small edit in `references/pi-tools.md` | If the build reports drift, see whether the edit is still needed |
+| `using-agent-skills` | `using-agent-skills` | 🩹 Edit | One small edit in `references/codex-tools.md` | If the build reports drift, see whether the edit is still needed |
 
 ## SuperPowers: obra/superpowers
 
@@ -142,62 +169,93 @@ Version 7.1.0, commit `522986dabe61efd8bee711a6ffe30df679cf6195`, taken on 2026-
 
 | Upstream skill | Goes into | Part it plays | What is taken | When it changes |
 |---|---|---|---|---|
-| `brainstorming` | `brainstorming` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `brainstorming` |
-| `brainstorming` | `spec-driven-development` | 📄 File | `builder-check-prompt.md` | Copied again. Check that the skill still refers to it correctly |
+| `brainstorming` | `brainstorming` | ✍️ Written from it | Its abilities, see `recipes/abilities/brainstorming.toml`. Copied: `builder-check-prompt.md`, `visual-companion.md`, `scripts/frame-template.html`, `scripts/helper.js`, `scripts/server.cjs`, `scripts/start-server.sh`, `scripts/stop-server.sh` | Read the diff. A new ability gets a place in `sources/merged/brainstorming/`, or a reason why not. Copied files are taken over by the build |
 | `brainstorming` | `brainstorming` | 🩹 Edit | One small edit in `scripts/server.cjs` | If the build reports drift, see whether the edit is still needed |
-| `brainstorming` | `brainstorming` | 🩹 Edit | One small edit in `references/judging-directions.md` | If the build reports drift, see whether the edit is still needed |
-| `brainstorming` | `brainstorming` | 🩹 Edit | One small edit in `references/merged/addy-idea-refine/GUIDE.md` | If the build reports drift, see whether the edit is still needed |
-| `diagnosing-superpowers` | `diagnosing-sessions` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `diagnosing-sessions` |
-| `diagnosing-superpowers` | `diagnosing-sessions` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
-| `diagnosing-superpowers` | `diagnosing-sessions` | 🩹 Edit | One small edit in `references/github-issues.md` | If the build reports drift, see whether the edit is still needed |
+| `brainstorming` | `brainstorming` | 🩹 Edit | One small edit in `visual-companion.md` | If the build reports drift, see whether the edit is still needed |
+| `brainstorming` | `brainstorming` | 🩹 Edit | One small edit in `visual-companion.md` | If the build reports drift, see whether the edit is still needed |
+| `brainstorming` | `brainstorming` | 🩹 Edit | One small edit in `scripts/start-server.sh` | If the build reports drift, see whether the edit is still needed |
+| `brainstorming` | `brainstorming` | 🩹 Edit | One small edit in `scripts/start-server.sh` | If the build reports drift, see whether the edit is still needed |
+| `brainstorming` | `brainstorming` | 🩹 Edit | One small edit in `scripts/start-server.sh` | If the build reports drift, see whether the edit is still needed |
+| `brainstorming` | `brainstorming` | 🩹 Edit | One small edit in `scripts/start-server.sh` | If the build reports drift, see whether the edit is still needed |
+| `brainstorming` | `brainstorming` | 🩹 Edit | One small edit in `scripts/start-server.sh` | If the build reports drift, see whether the edit is still needed |
+| `brainstorming` | `brainstorming` | 🩹 Edit | One small edit in `scripts/stop-server.sh` | If the build reports drift, see whether the edit is still needed |
+| `brainstorming` | `brainstorming` | 🩹 Edit | One small edit in `scripts/stop-server.sh` | If the build reports drift, see whether the edit is still needed |
+| `brainstorming` | `brainstorming` | 🩹 Edit | One small edit in `scripts/server.cjs` | If the build reports drift, see whether the edit is still needed |
+| `brainstorming` | `brainstorming` | 🩹 Edit | One small edit in `visual-companion.md` | If the build reports drift, see whether the edit is still needed |
+| `brainstorming` | `brainstorming` | 🩹 Edit | One small edit in `visual-companion.md` | If the build reports drift, see whether the edit is still needed |
+| `brainstorming` | `brainstorming` | 🩹 Edit | One small edit in `visual-companion.md` | If the build reports drift, see whether the edit is still needed |
+| `diagnosing-superpowers` | `diagnosing-sessions` | ✍️ Written from it | Its abilities, see `recipes/abilities/diagnosing-sessions.toml`. Copied: `prompts/analyst-common.md`, `prompts/cost-and-time.md`, `prompts/plan-adherence.md`, `prompts/quality-evidence.md`, `prompts/repeated-work.md`, `prompts/request-conflicts.md`, `prompts/scrub-audit.md`, `prompts/similar-session.md`, `prompts/skill-timeline.md`, `prompts/stumbles.md`, `references/context-safety.md`, `references/github-issues.md`, `references/redaction-policy.md`, `references/session-discovery.md`, `templates/bundle-README.md`, `templates/case.md`, `templates/issue.md`, `templates/report.md` | Read the diff. A new ability gets a place in `sources/merged/diagnosing-sessions/`, or a reason why not. Copied files are taken over by the build |
+| `diagnosing-superpowers` | `diagnosing-sessions` | 🩹 Edit | One small edit in `references/session-discovery.md` | If the build reports drift, see whether the edit is still needed |
+| `diagnosing-superpowers` | `diagnosing-sessions` | 🩹 Edit | One small edit in `references/session-discovery.md` | If the build reports drift, see whether the edit is still needed |
+| `diagnosing-superpowers` | `diagnosing-sessions` | 🩹 Edit | One small edit in `references/session-discovery.md` | If the build reports drift, see whether the edit is still needed |
+| `diagnosing-superpowers` | `diagnosing-sessions` | 🩹 Edit | One small edit in `prompts/analyst-common.md` | If the build reports drift, see whether the edit is still needed |
+| `diagnosing-superpowers` | `diagnosing-sessions` | 🩹 Edit | One small edit in `prompts/analyst-common.md` | If the build reports drift, see whether the edit is still needed |
+| `diagnosing-superpowers` | `diagnosing-sessions` | 🩹 Edit | One small edit in `prompts/similar-session.md` | If the build reports drift, see whether the edit is still needed |
+| `diagnosing-superpowers` | `diagnosing-sessions` | 🩹 Edit | One small edit in `prompts/similar-session.md` | If the build reports drift, see whether the edit is still needed |
+| `diagnosing-superpowers` | `diagnosing-sessions` | 🩹 Edit | One small edit in `prompts/similar-session.md` | If the build reports drift, see whether the edit is still needed |
+| `diagnosing-superpowers` | `diagnosing-sessions` | 🩹 Edit | One small edit in `templates/case.md` | If the build reports drift, see whether the edit is still needed |
+| `diagnosing-superpowers` | `diagnosing-sessions` | 🩹 Edit | One small edit in `templates/case.md` | If the build reports drift, see whether the edit is still needed |
+| `diagnosing-superpowers` | `diagnosing-sessions` | 🩹 Edit | One small edit in `templates/report.md` | If the build reports drift, see whether the edit is still needed |
+| `diagnosing-superpowers` | `diagnosing-sessions` | 🩹 Edit | One small edit in `templates/report.md` | If the build reports drift, see whether the edit is still needed |
+| `diagnosing-superpowers` | `diagnosing-sessions` | 🩹 Edit | One small edit in `templates/report.md` | If the build reports drift, see whether the edit is still needed |
+| `diagnosing-superpowers` | `diagnosing-sessions` | 🩹 Edit | One small edit in `templates/bundle-README.md` | If the build reports drift, see whether the edit is still needed |
+| `diagnosing-superpowers` | `diagnosing-sessions` | 🩹 Edit | One small edit in `templates/bundle-README.md` | If the build reports drift, see whether the edit is still needed |
+| `diagnosing-superpowers` | `diagnosing-sessions` | 🩹 Edit | One small edit in `templates/bundle-README.md` | If the build reports drift, see whether the edit is still needed |
 | `dispatching-parallel-agents` | `dispatching-parallel-agents` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
 | `dispatching-parallel-agents` | `dispatching-parallel-agents` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
 | `dispatching-parallel-agents` | `dispatching-parallel-agents` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
 | `dispatching-parallel-agents` | `dispatching-parallel-agents` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
-| `executing-plans` | `executing-plans` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `executing-plans` |
-| `executing-plans` | `executing-plans` | 🩹 Edit | One small edit in `references/merged/matt-implement/GUIDE.md` | If the build reports drift, see whether the edit is still needed |
-| `executing-plans` | `executing-plans` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
-| `executing-plans` | `executing-plans` | 🩹 Edit | One small edit in `scripts/task-start` | If the build reports drift, see whether the edit is still needed |
+| `dispatching-parallel-agents` | `dispatching-parallel-agents` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `dispatching-parallel-agents` | `dispatching-parallel-agents` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `executing-plans` | `executing-plans` | ✍️ Written from it | Its abilities, see `recipes/abilities/executing-plans.toml` | Read the diff. A new ability gets a place in `sources/merged/executing-plans/`, or a reason why not. Copied files are taken over by the build |
 | `finishing-a-development-branch` | `finishing-a-development-branch` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
+| `finishing-a-development-branch` | `finishing-a-development-branch` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `finishing-a-development-branch` | `finishing-a-development-branch` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `finishing-a-development-branch` | `finishing-a-development-branch` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `finishing-a-development-branch` | `finishing-a-development-branch` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `finishing-a-development-branch` | `finishing-a-development-branch` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `finishing-a-development-branch` | `finishing-a-development-branch` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
 | `finishing-a-development-branch` | `finishing-a-development-branch` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
 | `finishing-a-development-branch` | `finishing-a-development-branch` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
 | `receiving-code-review` | `receiving-code-review` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
 | `receiving-code-review` | `receiving-code-review` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
 | `receiving-code-review` | `receiving-code-review` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
 | `receiving-code-review` | `receiving-code-review` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
-| `requesting-code-review` | `code-review-and-quality` | 📎 Guide | Full text kept beside the skill | Copied again. Move a part into `code-review-and-quality` only if it beats the baseline |
-| `requesting-code-review` | `code-review-and-quality` | 📄 File | `code-reviewer.md` | Copied again. Check that the skill still refers to it correctly |
-| `subagent-driven-development` | `subagent-driven-development` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `subagent-driven-development` |
-| `subagent-driven-development` | `subagent-driven-development` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
-| `subagent-driven-development` | `subagent-driven-development` | 🩹 Edit | One small edit in `references/resuming.md` | If the build reports drift, see whether the edit is still needed |
-| `subagent-driven-development` | `subagent-driven-development` | 🩹 Edit | One small edit in `references/parallel-mode.md` | If the build reports drift, see whether the edit is still needed |
-| `subagent-driven-development` | `subagent-driven-development` | 🩹 Edit | One small edit in `references/parallel-mode.md` | If the build reports drift, see whether the edit is still needed |
-| `subagent-driven-development` | `subagent-driven-development` | 🩹 Edit | One small edit in `references/parallel-mode.md` | If the build reports drift, see whether the edit is still needed |
-| `subagent-driven-development` | `subagent-driven-development` | 🩹 Edit | One small edit in `references/parallel-mode.md` | If the build reports drift, see whether the edit is still needed |
-| `subagent-driven-development` | `subagent-driven-development` | 🩹 Edit | One small edit in `references/parallel-mode.md` | If the build reports drift, see whether the edit is still needed |
-| `subagent-driven-development` | `subagent-driven-development` | 🩹 Edit | One small edit in `references/final-review.md` | If the build reports drift, see whether the edit is still needed |
-| `systematic-debugging` | `diagnosing-bugs` | ➕ Sections | Red Flags - STOP and Follow Process; Common Rationalizations | Named sections are copied again. Check whether a new section deserves a place in `diagnosing-bugs` |
-| `test-driven-development` | `test-driven-development` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `test-driven-development` |
-| `test-driven-development` | `test-driven-development` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
-| `test-driven-development` | `test-driven-development` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
-| `test-driven-development` | `test-driven-development` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
-| `test-driven-development` | `test-driven-development` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
-| `test-driven-development` | `test-driven-development` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
-| `test-driven-development` | `test-driven-development` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
-| `test-driven-development` | `test-driven-development` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `requesting-code-review` | `code-review-and-quality` | ✍️ Written from it | Its abilities, see `recipes/abilities/code-review-and-quality.toml`. Copied: `code-reviewer.md` | Read the diff. A new ability gets a place in `sources/merged/code-review-and-quality/`, or a reason why not. Copied files are taken over by the build |
+| `subagent-driven-development` | `subagent-driven-development` | ✍️ Written from it | Its abilities, see `recipes/abilities/subagent-driven-development.toml`. Copied: `implementer-prompt.md`, `task-reviewer-prompt.md`, `re-review-prompt.md`, `scripts/sdd-repo`, `scripts/sdd-workspace`, `scripts/task-brief` | Read the diff. A new ability gets a place in `sources/merged/subagent-driven-development/`, or a reason why not. Copied files are taken over by the build |
+| `subagent-driven-development` | `subagent-driven-development` | 🩹 Edit | One small edit in `scripts/sdd-workspace` | If the build reports drift, see whether the edit is still needed |
+| `subagent-driven-development` | `subagent-driven-development` | 🩹 Edit | One small edit in `scripts/sdd-workspace` | If the build reports drift, see whether the edit is still needed |
+| `subagent-driven-development` | `subagent-driven-development` | 🩹 Edit | One small edit in `scripts/task-brief` | If the build reports drift, see whether the edit is still needed |
+| `subagent-driven-development` | `subagent-driven-development` | 🩹 Edit | One small edit in `scripts/task-brief` | If the build reports drift, see whether the edit is still needed |
+| `subagent-driven-development` | `subagent-driven-development` | 🩹 Edit | One small edit in `scripts/task-brief` | If the build reports drift, see whether the edit is still needed |
+| `subagent-driven-development` | `subagent-driven-development` | 🩹 Edit | One small edit in `implementer-prompt.md` | If the build reports drift, see whether the edit is still needed |
+| `subagent-driven-development` | `subagent-driven-development` | 🩹 Edit | One small edit in `task-reviewer-prompt.md` | If the build reports drift, see whether the edit is still needed |
+| `subagent-driven-development` | `subagent-driven-development` | 🩹 Edit | One small edit in `task-reviewer-prompt.md` | If the build reports drift, see whether the edit is still needed |
+| `subagent-driven-development` | `subagent-driven-development` | 🩹 Edit | One small edit in `re-review-prompt.md` | If the build reports drift, see whether the edit is still needed |
+| `subagent-driven-development` | `subagent-driven-development` | 🩹 Edit | One small edit in `re-review-prompt.md` | If the build reports drift, see whether the edit is still needed |
+| `subagent-driven-development` | `subagent-driven-development` | 🩹 Edit | One small edit in `implementer-prompt.md` | If the build reports drift, see whether the edit is still needed |
+| `subagent-driven-development` | `subagent-driven-development` | 🩹 Edit | One small edit in `implementer-prompt.md` | If the build reports drift, see whether the edit is still needed |
+| `subagent-driven-development` | `subagent-driven-development` | 🩹 Edit | One small edit in `implementer-prompt.md` | If the build reports drift, see whether the edit is still needed |
+| `subagent-driven-development` | `subagent-driven-development` | 🩹 Edit | One small edit in `task-reviewer-prompt.md` | If the build reports drift, see whether the edit is still needed |
+| `subagent-driven-development` | `subagent-driven-development` | 🩹 Edit | One small edit in `task-reviewer-prompt.md` | If the build reports drift, see whether the edit is still needed |
+| `subagent-driven-development` | `subagent-driven-development` | 🩹 Edit | One small edit in `re-review-prompt.md` | If the build reports drift, see whether the edit is still needed |
+| `systematic-debugging` | `diagnosing-bugs` | ✍️ Written from it | Its abilities, see `recipes/abilities/diagnosing-bugs.toml`. Copied: `root-cause-tracing.md`, `condition-based-waiting.md`, `condition-based-waiting-example.ts` | Read the diff. A new ability gets a place in `sources/merged/diagnosing-bugs/`, or a reason why not. Copied files are taken over by the build |
+| `test-driven-development` | `test-driven-development` | ✍️ Written from it | Its abilities, see `recipes/abilities/test-driven-development.toml`. Copied: `writing-good-tests.md` | Read the diff. A new ability gets a place in `sources/merged/test-driven-development/`, or a reason why not. Copied files are taken over by the build |
 | `using-git-worktrees` | `using-git-worktrees` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff |
 | `using-git-worktrees` | `using-git-worktrees` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
 | `using-git-worktrees` | `using-git-worktrees` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
-| `using-superpowers` | `using-agent-skills` | 📎 Guide | Full text kept beside the skill | Copied again. Move a part into `using-agent-skills` only if it beats the baseline |
-| `verification-before-completion` | `verification-before-completion` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `verification-before-completion` |
-| `writing-plans` | `writing-plans` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `writing-plans` |
-| `writing-plans` | `writing-plans` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
-| `writing-plans` | `writing-plans` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
-| `writing-plans` | `writing-plans` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
-| `writing-plans` | `writing-plans` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
-| `writing-plans` | `writing-plans` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
-| `writing-plans` | `writing-plans` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
-| `writing-skills` | `writing-skills` | ⭐ Baseline | The whole skill | Taken over by the build. Read the diff and check the `rules` of `writing-skills` |
+| `using-git-worktrees` | `using-git-worktrees` | 🩹 Edit | One small edit in `SKILL.md` | If the build reports drift, see whether the edit is still needed |
+| `using-superpowers` | `using-agent-skills` | ✍️ Written from it | Its abilities, see `recipes/abilities/using-agent-skills.toml`. Copied: `references/claude-code-tools.md`, `references/codex-tools.md`, `references/gemini-tools.md`, `references/antigravity-tools.md`, `references/hermes-tools.md`, `references/muse-tools.md`, `references/pi-tools.md` | Read the diff. A new ability gets a place in `sources/merged/using-agent-skills/`, or a reason why not. Copied files are taken over by the build |
+| `verification-before-completion` | `verification-before-completion` | ✍️ Written from it | Its abilities, see `recipes/abilities/verification-before-completion.toml` | Read the diff. A new ability gets a place in `sources/merged/verification-before-completion/`, or a reason why not. Copied files are taken over by the build |
+| `writing-plans` | `writing-plans` | ✍️ Written from it | Its abilities, see `recipes/abilities/writing-plans.toml` | Read the diff. A new ability gets a place in `sources/merged/writing-plans/`, or a reason why not. Copied files are taken over by the build |
+| `writing-skills` | `writing-skills` | ✍️ Written from it | Its abilities, see `recipes/abilities/writing-skills.toml`. Copied: `references/anthropic-best-practices.md`, `references/bulletproofing.md`, `references/CLAUDE_MD_TESTING.md`, `references/discovery.md`, `references/flowcharts.md`, `references/graphviz-conventions.dot`, `references/persuasion-principles.md`, `references/testing-skills-with-subagents.md`, `render-graphs.js` | Read the diff. A new ability gets a place in `sources/merged/writing-skills/`, or a reason why not. Copied files are taken over by the build |
+| `writing-skills` | `writing-skills` | 🩹 Edit | One small edit in `references/skill-mechanics.md` | If the build reports drift, see whether the edit is still needed |
+| `writing-skills` | `writing-skills` | 🩹 Edit | One small edit in `render-graphs.js` | If the build reports drift, see whether the edit is still needed |
+| `writing-skills` | `writing-skills` | 🩹 Edit | One small edit in `render-graphs.js` | If the build reports drift, see whether the edit is still needed |
+| `writing-skills` | `writing-skills` | 🩹 Edit | One small edit in `references/skill-mechanics.md` | If the build reports drift, see whether the edit is still needed |
+| `writing-skills` | `writing-skills` | 🩹 Edit | One small edit in `references/testing-skills-with-subagents.md` | If the build reports drift, see whether the edit is still needed |
+| `writing-skills` | `writing-skills` | 🩹 Edit | One small edit in `references/discovery.md` | If the build reports drift, see whether the edit is still needed |
+| `writing-skills` | `writing-skills` | 🩹 Edit | One small edit in `render-graphs.js` | If the build reports drift, see whether the edit is still needed |
 
 ### Shared files from Addy Osmani
 
@@ -205,7 +263,7 @@ Version 7.1.0, commit `522986dabe61efd8bee711a6ffe30df679cf6195`, taken on 2026-
 |---|---|
 | `references/*.md` | The `references/` folder of every skill that mentions the file |
 | `agents/*.md` | `agents/`, and `references/persona-*.md` in every skill that mentions the file |
-| `.claude/commands/*.md` | `commands/` and `.github/prompts/`: `/spec`, `/plan`, `/build`, `/test`, `/review`, `/ship`, `/a11y`, `/webperf`, `/constraints`, `/code-simplify`. Edited by a `[[patch]]`: `/build`, `/code-simplify`, `/constraints`, `/plan`, `/ship`, `/spec`, `/test`, `/webperf` |
+| `.claude/commands/*.md` | `commands/` and `.github/prompts/`: `/spec`, `/plan`, `/build`, `/test`, `/review`, `/ship`, `/a11y`, `/webperf`, `/constraints`, `/code-simplify`. Edited by a `[[patch]]`: `/code-simplify`, `/constraints`, `/webperf` |
 | `hooks/*` | `hooks/`, except `session-start*.sh`: it would load the whole router skill into every session |
 | `evals/cases/*` and `evals/fixtures/*` | Not installed. `scripts/evals.py` runs the negative routing requests; the behaviour cases are kept for runs with a model |
 
@@ -238,7 +296,7 @@ Version 7.1.0, commit `522986dabe61efd8bee711a6ffe30df679cf6195`, taken on 2026-
 | `documentation-and-adrs` | `addy/documentation-and-adrs` | `own/surgical-doc-editing`, `own/markdown-house-style`, `matt/domain-modeling` |
 | `domain-modeling` | `matt/domain-modeling` | — |
 | `doubt-driven-development` | `addy/doubt-driven-development` | — |
-| `ea` | `matt/ea` | `own/chief-of-staff` |
+| `ea` | `matt/ea` | — |
 | `executing-plans` | `superpowers/executing-plans` | `matt/implement` |
 | `finishing-a-development-branch` | `superpowers/finishing-a-development-branch` | — |
 | `fire-tv-diagnostics` | `own/fire-tv-diagnostics` | — |
@@ -256,7 +314,6 @@ Version 7.1.0, commit `522986dabe61efd8bee711a6ffe30df679cf6195`, taken on 2026-
 | `performance-optimization` | `addy/performance-optimization` | — |
 | `pr` | `matt/pr` | — |
 | `prototype` | `matt/prototype` | — |
-| `react-doctor` | `own/react-doctor` | — |
 | `receiving-code-review` | `superpowers/receiving-code-review` | — |
 | `reliable-scripting` | `own/reliable-scripting` | — |
 | `remote-server-administration` | `own/remote-server-administration` | — |
@@ -269,7 +326,7 @@ Version 7.1.0, commit `522986dabe61efd8bee711a6ffe30df679cf6195`, taken on 2026-
 | `shipping-and-launch` | `addy/shipping-and-launch` | — |
 | `software-factory` | `matt/software-factory` | — |
 | `source-driven-development` | `addy/source-driven-development` | — |
-| `spec-driven-development` | `addy/spec-driven-development` | `matt/to-spec`, `superpowers/brainstorming` (`builder-check-prompt.md`) |
+| `spec-driven-development` | `addy/spec-driven-development` | `matt/to-spec` |
 | `subagent-driven-development` | `superpowers/subagent-driven-development` | `matt/implement-spec` |
 | `task-tracking` | `own/task-tracking` | — |
 | `teach` | `matt/teach` | — |

@@ -17,7 +17,9 @@
       "requires": [
         "spec-driven-development"
       ],
-      "suggests": []
+      "suggests": [
+        "brainstorming"
+      ]
     },
     "plan": {
       "skill": "writing-plans",
@@ -53,7 +55,8 @@
         "test-driven-development"
       ],
       "suggests": [
-        "browser-testing-with-devtools"
+        "browser-testing-with-devtools",
+        "diagnosing-bugs"
       ]
     },
     "review": {
@@ -156,6 +159,7 @@
       "suggests": [
         "constraint-driven-development",
         "executing-plans",
+        "finishing-a-development-branch",
         "performance-optimization",
         "security-and-hardening",
         "subagent-driven-development"
@@ -171,6 +175,7 @@
       ],
       "requires": [],
       "suggests": [
+        "improve-codebase-architecture",
         "performance-optimization",
         "test-driven-development"
       ]
@@ -241,6 +246,7 @@
       "suggests": [
         "api-and-interface-design",
         "code-review-and-quality",
+        "constraint-driven-development",
         "deprecation-and-migration",
         "finishing-a-development-branch",
         "pr",
@@ -256,10 +262,13 @@
         "addy/interview-me"
       ],
       "requires": [
+        "documentation-and-adrs",
         "domain-modeling"
       ],
       "suggests": [
-        "spec-driven-development"
+        "brainstorming",
+        "spec-driven-development",
+        "writing-plans"
       ]
     },
     {
@@ -308,13 +317,17 @@
         "matt/to-spec"
       ],
       "requires": [
+        "executing-plans",
         "incremental-implementation",
+        "subagent-driven-development",
         "test-driven-development",
         "writing-plans"
       ],
       "suggests": [
         "api-and-interface-design",
-        "context-engineering"
+        "brainstorming",
+        "context-engineering",
+        "grilling"
       ]
     },
     {
@@ -326,6 +339,7 @@
       ],
       "requires": [
         "code-review-and-quality",
+        "executing-plans",
         "finishing-a-development-branch",
         "test-driven-development",
         "using-agent-skills",
@@ -333,7 +347,7 @@
       ],
       "suggests": [
         "doubt-driven-development",
-        "executing-plans"
+        "writing-plans"
       ]
     },
     {
@@ -346,6 +360,7 @@
       ],
       "requires": [],
       "suggests": [
+        "browser-testing-with-devtools",
         "codebase-design",
         "diagnosing-bugs",
         "writing-skills"
@@ -395,6 +410,7 @@
         "subagent-driven-development"
       ],
       "suggests": [
+        "brainstorming",
         "spec-driven-development",
         "to-tickets",
         "using-git-worktrees"
@@ -514,14 +530,6 @@
       "suggests": []
     },
     {
-      "name": "react-doctor",
-      "pack": "web",
-      "base": "own/react-doctor",
-      "donors": [],
-      "requires": [],
-      "suggests": []
-    },
-    {
       "name": "setup-ts-deep-modules",
       "pack": "web",
       "base": "matt/setup-ts-deep-modules",
@@ -594,7 +602,10 @@
       "requires": [
         "using-agent-skills"
       ],
-      "suggests": []
+      "suggests": [
+        "handoff",
+        "writing-skills"
+      ]
     },
     {
       "name": "diagnosing-sessions",
@@ -617,7 +628,10 @@
       ],
       "requires": [],
       "suggests": [
-        "domain-modeling"
+        "domain-modeling",
+        "git-workflow-and-versioning",
+        "perfect-docs",
+        "writing-skills"
       ]
     },
     {
@@ -699,9 +713,7 @@
       "name": "ea",
       "pack": "extras",
       "base": "matt/ea",
-      "donors": [
-        "own/chief-of-staff"
-      ],
+      "donors": [],
       "requires": [
         "retro",
         "spec-driven-development",
@@ -814,7 +826,10 @@
         "research",
         "setup-matt-pocock-skills"
       ],
-      "suggests": []
+      "suggests": [
+        "spec-driven-development",
+        "to-tickets"
+      ]
     },
     {
       "name": "wizard",

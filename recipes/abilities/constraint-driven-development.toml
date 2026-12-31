@@ -1,0 +1,27 @@
+# Where every part of the sources of `constraint-driven-development` went. scripts/check.py stops when a part has no place here.
+# "left out: ..." needs the maintainer's agreement. "skill x" means that x has this job.
+
+[sources."addy/constraint-driven-development"]
+"Overview" = "Constraint-Driven Development"
+"When to Use" = "Constraint-Driven Development"
+"Loading Constraints" = "Constraint-Driven Development"
+"The Process" = "Step 1: Look before you ask"
+"Step 2: Four questions, each with a default" = "Step 2: At most four questions, one at a time"
+"Step 3: Write CONSTRAINTS.md" = "Step 3: Write CONSTRAINTS.md"
+"Step 4: Install what each dimension needs" = "Step 4: Install what each row needs + references/tools.md"
+"Step 5: Wire it to the lifecycle" = "Step 5: Put each check where it belongs"
+"Step 6: Guard the bar itself" = "Step 6: Guard the bar"
+"Step 7: Ratchets, when you don't have a number" = "Step 2: At most four questions, one at a time"
+"Sane Defaults" = "Step 3: Write CONSTRAINTS.md"
+"Escalation Path" = "Step 5: Put each check where it belongs"
+"Common Rationalizations" = "Excuses"
+"Red Flags" = "Step 6: Guard the bar + Check"
+"Verification" = "Check"
+"See Also" = "Step 5: Put each check where it belongs"
+"@file references/floor-guard.md" = "references/floor-guard.md"
+"@file scripts/quality-gate.mjs" = "scripts/quality-gate.mjs"
+
+[sources."own/setup-pre-commit"]
+"What This Sets Up" = "references/pre-commit.md"
+"Steps" = "references/pre-commit.md"
+"Notes" = "references/pre-commit.md"

@@ -5,7 +5,7 @@ Nothing in skills/ is edited by hand: change a source, a recipe, then rebuild.
     python scripts/build.py            # rebuild in place
     python scripts/build.py --out DIR  # build elsewhere (used by check.py)
 """
-import argparse, json, re, shutil, sys, tempfile, tomllib
+import argparse, hashlib, json, re, shutil, sys, tempfile, time, tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -22,9 +22,7 @@ STARTS = {"spec": "spec-driven-development", "plan": "writing-plans", "build": "
           "review": "code-review-and-quality", "ship": "shipping-and-launch", "a11y": "accessibility-engineering", "webperf": "performance-optimization",
           "constraints": "constraint-driven-development", "code-simplify": "code-simplification"}
 GEMINI = {"plan": "planning"}   # Gemini CLI has its own /plan
-MANUAL = "Manual-only: use only when the user names this skill or clearly asks for exactly this job. "
-LOCK = ["disable-model-invocation: true", "triggers: [user]"]      # Claude Code, Kimi and Antigravity read the first, Devin the second
-POLICY = "policy:\n  allow_implicit_invocation: false\n"             # the same lock for Codex, in agents/openai.yaml
+MERGED = SRC / "merged"          # skills with several sources, written by hand as one text; other files there are laid over a skill with one source
 CHECKLISTS = {"accessibility-checklist.md": "accessibility-engineering", "performance-checklist.md": "performance-optimization",
               "orchestration-patterns.md": "doubt-driven-development"}   # shared file: the skill that carries it
 
@@ -45,6 +43,10 @@ def write(p, text):
     Path(p).write_text(text, encoding="utf-8", newline="\n")
     if text.startswith("#!"):
         Path(p).chmod(0o755)        # Windows has no such mark: check.py tells which files need it in Git
+
+
+def without_front(text):
+    return re.sub(r"\A---\n.*?\n---\n+", "", text, count=1, flags=re.S)
 
 
 def split_front(text):
@@ -197,6 +199,13 @@ def load_config():
             raise BuildError(f"recipe {s.get('name', s)} needs \"{missing[0]}\"")
         if s["pack"] not in cfg["packs"]:
             raise BuildError(f"recipe {s['name']}: unknown pack {s['pack']}")
+        if s.get("written") != (MERGED / s["name"] / "SKILL.md").is_file() and (s.get("written") or (MERGED / s["name"] / "SKILL.md").is_file()):
+            raise BuildError(f"recipe {s['name']}: `written = true` belongs with sources/merged/{s['name']}/SKILL.md, one without the other makes no sense")
+        if s.get("written"):
+            wrong = {"add", "rules", "when", "lift", "description"} & set(s)
+            if wrong:
+                raise BuildError(f"recipe {s['name']} is written by hand, so `{sorted(wrong)[0]}` belongs into its text")
+            continue
         strangers = [a["from"] for a in s.get("add", []) if a["from"] not in s.get("donors", [])]
         if strangers:
             raise BuildError(f"recipe {s['name']} copies sections from {strangers[0]}, which is not in its donors")
@@ -210,8 +219,11 @@ def load_config():
     if unknown:
         raise BuildError(f"command {unknown[0]} needs an entry in STARTS in scripts/build.py that names an existing skill")
     names = {s["name"] for s in cfg["skill"]}
+    hooks = {f.name for f in (SRC / "addy" / "_hooks").glob("*.sh")}
+    patch_targets = {"command": set(cfg["commands"]), "hook": hooks, "skill": names}
     for p in cfg.get("patch", []):
-        kind, known = ("command", set(cfg["commands"])) if "command" in p else ("skill", names)
+        kind = next((k for k in patch_targets if k in p), "skill")
+        known = patch_targets[kind]
         missing = [k for k in (kind, *(["file"] if kind == "skill" else []), "old", "new") if not isinstance(p.get(k), str)]
         if missing or p[kind] not in known:
             raise BuildError(f"a [[patch]] {'has no ' + chr(34) + missing[0] + chr(34) if missing else 'names the ' + kind + ' ' + p[kind] + ', which does not exist'}")
@@ -228,14 +240,110 @@ def load_config():
                 raise BuildError(f"recipes/needs.toml [{label}] {owner}: unknown name, unknown key, or a skill in both lists{': ' + ', '.join(strangers) if strangers else ''}")
     order = list(cfg["packs"])
     cfg["skill"].sort(key=lambda s: (order.index(s["pack"]), s["name"]))
+    cfg["fallbacks"] = fallback_routes(cfg)
     return cfg
+
+
+def fallback_routes(cfg):
+    recipes = {s["name"]: s for s in cfg["skill"]}
+    routes = {}
+    for route in cfg.get("fallback", []):
+        required = {"skill", "source", "when", "sha256"}
+        if (not isinstance(route, dict) or set(route) - required - {"aliases", "companions", "verify"}
+                or any(not isinstance(route.get(key), str) for key in required)):
+            raise BuildError("each fallback needs skill, source, when and sha256 text")
+        skill, source, when, digest = (route[key] for key in ("skill", "source", "when", "sha256"))
+        recipe = recipes.get(skill, {})
+        if (not recipe.get("written") or source not in [recipe["base"], *recipe.get("donors", [])]
+                or not re.fullmatch(r"(addy|matt|own|superpowers)/[a-z0-9]+(?:-[a-z0-9]+)*", source)):
+            raise BuildError(f"{skill}: fallback {source} must be a recipe source of the authored skill")
+        if not when.strip() or "\n" in when or "\r" in when or not re.fullmatch(r"[a-f0-9]{64}", digest):
+            raise BuildError(f"{skill}: fallback conditions must be one line and the source needs a SHA-256 pin")
+        if "verify" in route:
+            verification = route["verify"]
+            if not isinstance(verification, str) or not verification.strip() or "\n" in verification or "\r" in verification:
+                raise BuildError(f"{skill}: fallback verification must be one line of text")
+        aliases = route.get("aliases", [])
+        if (not isinstance(aliases, list) or any(not isinstance(name, str) or cfg.get("rename", {}).get(name) not in recipes
+                                                for name in aliases)):
+            raise BuildError(f"{skill}: fallback aliases must map to existing installed skills")
+        companions = route.get("companions", {})
+        collection = source.split("/")[0]
+        if (not isinstance(companions, dict) or any(
+                not re.fullmatch(rf"{collection}/[a-z0-9]+(?:-[a-z0-9]+)*", name) or name == source
+                or not isinstance(pin, str) or not re.fullmatch(r"[a-f0-9]{64}", pin)
+                for name, pin in companions.items())):
+            raise BuildError(f"{skill}: companion sources from the donor collection need SHA-256 pins")
+        choices = routes.setdefault(skill, [])
+        if any(source == choice["source"] or when == choice["when"] for choice in choices):
+            raise BuildError(f"{skill}: duplicate fallback source or condition")
+        choices.append(route)
+    return routes
+
+
+def fallback_digest(source):
+    if source.is_symlink() or not (source / "SKILL.md").is_file():
+        raise BuildError(f"missing or invalid fallback source at {source}")
+    files = {}
+    for path in source.rglob("*"):
+        relative = path.relative_to(source).as_posix()
+        if path.is_symlink() or path.name == "SKILL.md" and path.parent != source:
+            raise BuildError(f"unsupported fallback asset {relative}")
+        if path.is_file():
+            files[relative] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return hashlib.sha256(json.dumps(files, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def install_fallbacks(dst, routes, aliases=None):
+    if not routes:
+        return
+    choices = []
+    installed = {}
+    for route in routes:
+        for name, pin in {route["source"]: route["sha256"], **route.get("companions", {})}.items():
+            if name in installed:
+                if installed[name] != pin:
+                    raise BuildError(f"{route['skill']}: conflicting fallback pins for {name}")
+                continue
+            source = SRC / name
+            if fallback_digest(source) != pin:
+                raise BuildError(f"{route['skill']}: fallback source changed: {name}")
+            folder = dst / "references/upstream-fallbacks" / name
+            shutil.copytree(source, folder)
+            if fallback_digest(folder) != pin:
+                raise BuildError(f"{route['skill']}: fallback source changed while copying: {name}")
+            (folder / "SKILL.md").rename(folder / "GUIDE.md")  # Only the public entry should be discoverable.
+            installed[name] = pin
+        relative = f"references/upstream-fallbacks/{route['source']}"
+        names = ", ".join(f"{old} means `{aliases[old]}`" for old in route.get("aliases", []))
+        cross_walk = f" In this guide, {names}." if names else ""
+        verification = f" {route['verify']}" if "verify" in route else ""
+        choices.append(f"- {route['when']} [Open the upstream guide]({relative}/GUIDE.md).{cross_walk}{verification}")
+    path = dst / "SKILL.md"
+    header, closing, rest = read(path).partition("\n---\n")
+    body = rest.lstrip("\n")
+    title = body.split("\n", 1)[0]
+    workflow = dst / "WORKFLOW.md"
+    if workflow.exists():
+        raise BuildError(f"{dst.name}: WORKFLOW.md is reserved for the integrated route")
+    write(workflow, body)
+    dispatch = "\n".join([
+        title if title.startswith("# ") else f"# {dst.name}", "",
+        "## Choose one workflow", "",
+        "Respect the user's scope and project rules. Read relevant local instructions first if they determine the route. "
+        "Open the complete file for the first match, then follow that workflow and the files it links. "
+        "Resolve links and helper paths relative to the chosen workflow. Use project-local temp/ for scratch "
+        "files and worktrees, including examples sent to helpers.", "", *choices,
+        "- For other requests, open the [integrated workflow](WORKFLOW.md).",
+    ])
+    write(path, header + closing + "\n" + dispatch + "\n")
 
 
 def check_coverage(cfg):
     used = set()
     for s in cfg["skill"]:
         used |= {s["base"], *s.get("donors", [])}
-    have = {f"{p.parent.parent.name}/{p.parent.name}" for p in SRC.glob("*/*/SKILL.md")}
+    have = {f"{p.parent.parent.name}/{p.parent.name}" for p in SRC.glob("*/*/SKILL.md") if p.parent.parent != MERGED}
     return sorted(have - used - set(cfg["excluded"])), sorted((used | set(cfg["excluded"])) - have)
 
 
@@ -256,7 +364,8 @@ def notice(s, cfg):
         if origin:
             files += LICENCE[cfg["origin"][key]["source"]]
     text = "# Notice\n\nThis skill is part of [OmniSkillsCraft](https://github.com/varunagarwal-pro/OmniSkillsCraft) and contains work from:\n\n"
-    text += "\n".join(lines) + "\n\nThe files were combined and edited. The licences below apply to the respective parts.\n"
+    text += "\n".join(lines) + ("\n\nIts text was written new from these sources, by Varun Agarwal. Other files were copied and edited." if s.get("written") else "\n\nThe files were combined and edited.")
+    text += " The licences below apply to the respective parts.\n"
     for name in dict.fromkeys(files):
         path = ROOT / "licenses" / (name if name.startswith("..") else f"{name}.LICENSE")
         text += f"\n---\n\n```text\n{read(path).strip()}\n```\n"
@@ -275,7 +384,7 @@ def lower_first(text):
 def catalogue(cfg):
     out = ["## Every skill in this collection"]
     for pack, _, skills in by_pack(cfg):
-        out.append(f"**{pack}**\n\n" + "\n".join(f"- `{s['name']}`: {lower_first(cfg['guide'][s['name']]['use'])}{' (manual-only)' if is_manual(s) else ''}" for s in skills))
+        out.append(f"**{pack}**\n\n" + "\n".join(f"- `{s['name']}`: {lower_first(cfg['guide'][s['name']]['use'])}" for s in skills))
     return "\n\n".join(out)
 
 
@@ -354,16 +463,73 @@ def skill_text(folder):
     return "\n".join(read(p) for p in sorted(folder.rglob("*.md")) if "references" not in p.relative_to(folder).parts and p.name != "NOTICE.md")
 
 
+def copy_named(s, cfg, dst):
+    """The files that a hand-written skill takes from its sources, one by one. Links between them follow their new names."""
+    new_names, hits = {}, {}
+    for origin, place in s.get("files", []):
+        new_names.setdefault("/".join(origin.split("/")[:2]), {})[origin.split("/", 2)[2]] = place
+    for origin, place in s.get("files", []):
+        source = SRC / origin
+        if not source.is_file():
+            raise BuildError(f"DRIFT: {origin} no longer exists")
+        text = rename(read(source), cfg)
+        if source.name == "SKILL.md":
+            text = without_front(text)
+        for old, new in s.get("words", []):
+            hits[old] = hits.get(old, 0) + text.count(old)
+            text = text.replace(old, new)
+        here = Path(place).parent
+        for old, new in new_names["/".join(origin.split("/")[:2])].items():
+            target = Path(new).relative_to(here).as_posix() if Path(new).is_relative_to(here) else "../" * len(here.parts) + new
+            text = re.sub(rf"\]\((?:\./)?{re.escape(old)}([)#])", rf"]({target}\1", text)
+            text = re.sub(rf"\[`{re.escape(old)}`\]", f"[`{Path(new).name}`]", text)
+        write(dst / place, text)
+    if gone := [old for old, n in hits.items() if not n]:
+        raise BuildError(f"DRIFT: no file contains {gone[0]!r} any more")
+
+
+def apply_patches(name, cfg, dst):
+    for p in cfg.get("patch", []):
+        if p.get("skill") == name:
+            write(dst / p["file"], patched(read(dst / p["file"]), p, p["file"]))
+
+
+def finish(s, dst, cfg):
+    """What every skill gets at the end, however it was made."""
+    if suggests_name(s):         # its author meant it for use by name only. `install.py --lock-manual` can enforce that
+        title = s["name"].replace("-", " ").capitalize()
+        write(dst / "agents" / "openai.yaml", f"interface:\n  display_name: {json.dumps(title)}\n  short_description: {json.dumps(cfg['guide'][s['name']]['use'])}\n")
+        write(dst / ".manual-only", "")
+    # A script written as an ES module needs to say so, or an older Node refuses it once the skill is installed on its own.
+    if any(re.search(r"(?m)^import .+ from ", read(p)) for p in dst.glob("*.js")) and not (dst / "package.json").exists():
+        write(dst / "package.json", '{\n  "type": "module"\n}\n')
+    apply_patches(s["name"], cfg, dst)
+    write(dst / "NOTICE.md", notice(s, cfg))
+
+
+def build_written(s, cfg, out):
+    """A skill with several sources: one text from sources/merged/, and the files that it takes over from them."""
+    dst = out / s["name"]
+    copy_tree(MERGED / s["name"], dst, cfg)
+    copy_named(s, cfg, dst)
+    if s.get("catalog"):
+        write(dst / "SKILL.md", read(dst / "SKILL.md").rstrip("\n") + "\n\n" + catalogue(cfg) + "\n")
+    lift_shared(dst, cfg)
+    finish(s, dst, cfg)
+    install_fallbacks(dst, cfg.get("fallbacks", {}).get(s["name"], []), cfg.get("rename", {}))
+    return scalar(split_front(read(dst / "SKILL.md"))[0].get("description", [""]))
+
+
 def build_skill(s, cfg, out):
+    if s.get("written"):
+        return build_written(s, cfg, out)
     name, base = s["name"], SRC / s["base"]
     dst = out / name
     copy_tree(base, dst, cfg)
+    if (MERGED / name).is_dir():
+        copy_tree(MERGED / name, dst, cfg)
     keys, body = split_front(read(dst / "SKILL.md"))
-    desc = scalar(keys.get("description", [""]))
-    manual = scalar(keys["disable-model-invocation"]) == "true" if "disable-model-invocation" in keys else False
-    desc = s.get("description", desc)
-    if manual and not desc.startswith("Manual-only"):
-        desc = MANUAL + desc
+    desc = s.get("description", scalar(keys.get("description", [""])))
     parts = [titled(start_with(body.strip("\n"), s), name)]
     for donor in s.get("donors", []):
         folder = f"references/merged/{donor.replace('/', '-')}"
@@ -409,21 +575,9 @@ def build_skill(s, cfg, out):
         if k not in ("name", "description", "disable-model-invocation"):
             head.append(f"{k}: {v[0]}".rstrip())
             head += v[1:]
-    if manual:         # a real lock for everyone who uses skills/ directly, such as plug-ins. install.py removes it, unless asked for it
-        head += LOCK
-        title = name.replace("-", " ").capitalize()
-        write(dst / "agents" / "openai.yaml", f"interface:\n  display_name: {json.dumps(title)}\n  short_description: {json.dumps(cfg['guide'][name]['use'])}\n" + POLICY)
     write(dst / "SKILL.md", "---\n" + "\n".join(head) + "\n---\n\n" + "\n\n".join(parts) + "\n")
     lift_shared(dst, cfg)
-    # A script written as an ES module needs to say so, or an older Node refuses it once the skill is installed on its own.
-    if any(re.search(r"(?m)^import .+ from ", read(p)) for p in dst.glob("*.js")) and not (dst / "package.json").exists():
-        write(dst / "package.json", '{\n  "type": "module"\n}\n')
-    for p in cfg.get("patch", []):
-        if p.get("skill") == name:
-            write(dst / p["file"], patched(read(dst / p["file"]), p, p["file"]))
-    if manual:   # recorded for the installer, which applies the lock only on request
-        write(dst / ".manual-only", "")
-    write(dst / "NOTICE.md", notice(s, cfg))
+    finish(s, dst, cfg)
     return desc
 
 
@@ -436,6 +590,12 @@ def table_row(n, s, cfg):
     """Master table: one cell per collection, built only from what the recipe really merges."""
     cells = {c: [] for c in COLS}
     star = lambda key: "\\*" if key in cfg["origin"] else ""
+    if s.get("written"):
+        for key in [s["base"], *s["donors"]]:
+            src, name = key.split("/")
+            cells[src].append(f"✍️ `{name}`{star(key)}")
+        row = [str(n), f"[`{s['name']}`](skills/{s['name']}/SKILL.md)", cfg["guide"][s["name"]]["use"]]
+        return "| " + " | ".join(row + ["<br>".join(cells[c]) or "—" for c in COLS]) + " |"
     src, name = s["base"].split("/")
     cells[src].append(f"⭐ `{name}`{star(s['base'])}")
     for donor in s.get("donors", []):
@@ -460,18 +620,19 @@ def master_table(cfg):
     return "\n".join(out).rstrip()
 
 
-def is_manual(s):
+def suggests_name(s):
+    """Its author lets it start only by name. Here every skill can start by itself, unless the user asks for the lock."""
     keys, _ = split_front(read(SRC / s["base"] / "SKILL.md"))
-    return s.get("description", "").startswith("Manual-only") or scalar(keys.get("disable-model-invocation", ["false"])) == "true"
+    return scalar(keys.get("disable-model-invocation", ["false"])) == "true"
 
 
 def write_guide(cfg, out_root):
     cat, numbers = [], {s["name"]: n for n, s in enumerate(cfg["skill"], 1)}
     for pack, about, skills in by_pack(cfg):
-        cat += [f"### {pack} ({len(skills)})", "", about + ".", "", "| Skill | Start | Use it when | Say this |", "|---|---|---|---|"]
+        cat += [f"### {pack} ({len(skills)})", "", about + ".", "", "| Skill | Use it when | Say this |", "|---|---|---|"]
         for s in skills:
             g = cfg["guide"][s["name"]]
-            cat.append(f"| [`{s['name']}`](skills/{s['name']}/SKILL.md) | {'🔒' if is_manual(s) else '🤖'} | {g['use']} | {g['say']} |")
+            cat.append(f"| [`{s['name']}`](skills/{s['name']}/SKILL.md) | {g['use']} | {g['say']} |")
         cat.append("")
     index = ["| Skill | Pack | No. in the README table |", "|---|---|---|"]
     index += [f"| [`{s['name']}`](skills/{s['name']}/SKILL.md) | {s['pack']} | {numbers[s['name']]} |" for s in sorted(cfg["skill"], key=lambda s: s["name"])]
@@ -488,8 +649,7 @@ def write_guide(cfg, out_root):
     names = ["| If you know it as | From | It is now part of |", "|---|---|---|"]
     names += [f"| `{k}` | {a} | `{b}` |" for k in sorted(old) for a, b in old[k]]
     text = read(ROOT / "docs" / "SKILLS_GUIDE.template.md")
-    for key, value in {"CATALOGUE": "\n".join(cat).rstrip(), "INDEX": "\n".join(index), "OLD_NAMES": "\n".join(names), "COUNT": str(len(cfg["skill"])),
-                       "MANUAL": str(sum(map(is_manual, cfg["skill"])))}.items():
+    for key, value in {"CATALOGUE": "\n".join(cat).rstrip(), "INDEX": "\n".join(index), "OLD_NAMES": "\n".join(names), "COUNT": str(len(cfg["skill"]))}.items():
         text = text.replace("{{" + key + "}}", value)
     write(out_root / "SKILLS_GUIDE.md", text)
 
@@ -500,6 +660,12 @@ def write_map(cfg, out_root):
     roles = {}
     for s in cfg["skill"]:
         n = f"`{s['name']}`"
+        if s.get("written"):
+            for key in [s["base"], *s["donors"]]:
+                taken_over = [f"`{f.split('/', 2)[2]}`" for f, _ in s.get("files", []) if f.startswith(key + "/")]
+                roles.setdefault(key, []).append((n, "✍️ Written from it", "Its abilities, see `recipes/abilities/" + s["name"] + ".toml`" + (". Copied: " + ", ".join(taken_over) if taken_over else ""),
+                                                 "Read the diff. A new ability gets a place in `sources/merged/" + s["name"] + "/`, or a reason why not. Copied files are taken over by the build"))
+            continue
         roles.setdefault(s["base"], []).append((n, "⭐ Baseline", "The whole skill", f"Taken over by the build. Read the diff and check the `rules` of {n}" if s.get("rules") else "Taken over by the build. Read the diff"))
         for donor in s.get("donors", []):
             heads = taken(s, donor)
@@ -515,6 +681,7 @@ def write_map(cfg, out_root):
     out = ["# Upstream map", "", "<!-- generated by scripts/build.py from recipes/skills.toml: do not edit -->", "",
            "Which upstream skill goes into which OmniSkillsCraft skill, and what to do when it changes. The rules and techniques are in [UPSTREAM_MERGE_GUIDE.md](UPSTREAM_MERGE_GUIDE.md).", "",
            "| Mark | Meaning |", "|---|---|",
+           "| ✍️ Written from it | Ours is one new text, written from this and other sources. A list says where each part went |",
            "| ⭐ Baseline | The whole upstream skill is the main text of ours |",
            "| ➕ Sections | The named sections are copied into our text word for word, and the full skill is kept in `references/merged/` |",
            "| 📎 Guide | The full skill is kept in `references/merged/` and our text points to it |",
@@ -562,7 +729,9 @@ def persona_fallback(command, body, root, cfg):
 
 def write_commands(cfg, root):
     for name in cfg["commands"]:
-        source = SRC / "addy" / "_commands" / f"{name}.md"
+        source = MERGED / "_commands" / f"{name}.md"          # our own text wins over the upstream one
+        if not source.exists():
+            source = SRC / "addy" / "_commands" / f"{name}.md"
         if not source.exists():
             raise BuildError(f"command source is missing: {source}")
         keys, body = split_front(read(source))
@@ -577,9 +746,13 @@ def write_commands(cfg, root):
             gemini = patched(gemini, p, f"command {name} for Gemini")
         md = f"---\ndescription: {json.dumps(desc)}\n---\n\n{body}\n"
         write(root / "commands" / f"{name}.md", md.replace("\n---\n", "\ndisable-model-invocation: true\n---\n", 1))   # Claude Code: only the user starts it
+        gemini = gemini.replace("$ARGUMENTS", "{{args}}")            # each app has its own word for what was typed after the command
         write(root / "commands" / f"{GEMINI.get(name, name)}.toml", f"description = {json.dumps(desc)}\nprompt = {json.dumps(gemini)}\n")  # Gemini CLI
-        write(root / ".github" / "prompts" / f"{name}.prompt.md", md)     # GitHub Copilot
+        write(root / ".github" / "prompts" / f"{name}.prompt.md", md.replace("$ARGUMENTS", "(what the user typed after the command)"))     # GitHub Copilot
     copy_tree(SRC / "addy" / "_hooks", root / "hooks", cfg)
+    for p in (p for p in cfg.get("patch", []) if "hook" in p):
+        hook = root / "hooks" / p["hook"]
+        write(hook, patched(read(hook), p, f"hook {hook.name}"))
     for name in ("session-start.sh", "session-start-test.sh"):      # puts the whole router into every session; agents route by themselves
         (root / "hooks" / name).unlink(missing_ok=True)
     for f in sorted((SRC / "addy" / "_agents").glob("*.md")):
@@ -587,44 +760,85 @@ def write_commands(cfg, root):
             write(root / "agents" / f.name, name_skill(rename(read(f), cfg)))
 
 
+def move(old, new, *, replace=False):
+    """Rename. On Windows a virus scanner or an editor can hold a new folder for a moment: try again for about three seconds."""
+    for wait in (0.1, 0.2, 0.4, 0.8, 1.5, None):
+        try:
+            return old.replace(new) if replace else old.rename(new)
+        except PermissionError:
+            if wait is None:
+                raise
+            time.sleep(wait)
+
+
 def swap_in(pairs):
     """Replace several files or folders: all of them, or none. pairs = [(new content, place)]"""
+    pairs = list(pairs)
     beside = lambda p, end: p.with_name(p.name + end)
 
     def drop(p):
-        shutil.rmtree(p) if p.is_dir() else p.unlink(missing_ok=True)
-    done = []
+        shutil.rmtree(p) if p.is_dir() and not p.is_symlink() else p.unlink(missing_ok=True)
+
+    def exists(p):
+        return p.exists() or p.is_symlink()
+
+    locks, stages, moved, published = [], [], [], []
     try:
-        for new, place in pairs:                   # copy first: this may take a while or fail
+        for place in sorted({place for _, place in pairs}):
             place.parent.mkdir(parents=True, exist_ok=True)
-            drop(beside(place, ".swap-new"))
-            drop(beside(place, ".swap-old"))
-            shutil.copytree(new, beside(place, ".swap-new")) if new.is_dir() else shutil.copyfile(new, beside(place, ".swap-new"))
+            lock = beside(place, ".swap-lock")
+            try:
+                lock.mkdir()
+            except FileExistsError as error:
+                raise OSError(f"another publication owns {lock}; if it was interrupted, review its .swap-old and .swap-new files before clearing the lock") from error
+            locks.append(lock)
+            for path in (beside(place, ".swap-new"), beside(place, ".swap-old")):
+                if exists(path):
+                    raise OSError(f"unfinished publication at {path}; inspect it before retrying")
+        for new, place in pairs:                   # copy first: this may take a while or fail
+            stage = beside(place, ".swap-new")
+            stages.append(stage)
+            shutil.copytree(new, stage) if new.is_dir() else shutil.copy2(new, stage)
         for _, place in pairs:
-            if place.exists():
-                place.rename(beside(place, ".swap-old"))   # fails when a file inside is open on Windows
-            done.append(place)
-            beside(place, ".swap-new").rename(place)
-    except OSError as e:
-        for place in reversed(done):
-            if beside(place, ".swap-old").exists():
-                if place.exists():
-                    drop(place)
-                beside(place, ".swap-old").rename(place)
-        for _, place in pairs:
-            if beside(place, ".swap-new").exists():
-                drop(beside(place, ".swap-new"))
+            if exists(place):
+                move(place, beside(place, ".swap-old"))   # fails when a file inside is open on Windows
+                moved.append(place)
+            move(beside(place, ".swap-new"), place)
+            published.append(place)
+    except (OSError, KeyboardInterrupt) as e:
+        recovery = []
+        for path in [*reversed(published), *stages]:
+            try:
+                drop(path)
+            except OSError as failure:
+                recovery.append(f"remove {path}: {failure}")
+        for place in reversed(moved):
+            backup = beside(place, ".swap-old")
+            try:
+                move(backup, place)
+            except OSError as failure:
+                recovery.append(f"restore {backup} to {place}: {failure}")
+        if recovery:
+            raise BuildError(f"publication failed: {e}; recovery required: {'; '.join(recovery)}") from e
         raise BuildError(f"nothing was changed, because a file could not be replaced: {e}. Close programs that use it and try again") from e
-    for _, place in pairs:
-        try:
-            if beside(place, ".swap-old").exists():
+    else:
+        for place in moved:
+            try:
                 drop(beside(place, ".swap-old"))
-        except OSError as e:
-            print(f"note: delete {beside(place, '.swap-old')} by hand: {e}")
+            except OSError as e:
+                print(f"note: delete {beside(place, '.swap-old')} by hand: {e}")
+    finally:
+        for lock in reversed(locks):
+            try:
+                lock.rmdir()
+            except OSError as e:
+                print(f"note: remove {lock} after checking the publication: {e}")
 
 
 def write_plugins(root, names, commands=()):
     """Plugin files for more agents, all from plugin.json, so that name, text and version always agree."""
+    from package_release import NPM_FILES
+
     p = json.loads(read(ROOT / "plugin.json"))
     save = lambda rel, data: write(root / rel, json.dumps(data, indent=2, ensure_ascii=False) + "\n")
     base = {k: p[k] for k in ("name", "version", "description", "author", "homepage", "repository", "license", "keywords")}
@@ -641,15 +855,56 @@ def write_plugins(root, names, commands=()):
         {"name": p["name"], "description": p["description"], "version": p["version"], "source": "./", "author": p["author"]}]})
     write(root / ".hermes-plugin/plugin.yaml", f"# generated by scripts/build.py from plugin.json\nname: {p['name']}\nversion: {p['version']}\ndescription: {json.dumps(p['description'])}\nauthor: {p['author']['name']}\n")
     save("package.json", {"name": p["name"], "version": p["version"], "private": True, "description": p["description"], "license": p["license"], "type": "module",
-         "main": ".opencode/plugins/omniskillscraft.js", "keywords": ["pi-package", *p["keywords"]], "pi": {"skills": ["./skills"]}})
+         "main": ".opencode/plugins/omniskillscraft.js", "bin": {"omniskillscraft": "bin/omniskillscraft.js"}, "files": NPM_FILES,
+         "keywords": ["pi-package", *p["keywords"]], "pi": {"skills": ["./skills"]}})
 
 
-def build(out_root):
+def own_temp():
+    """The temp folder of this repository. That of the system is never used."""
+    folder = ROOT / "temp"
+    folder.mkdir(exist_ok=True)
+    return folder
+
+
+def stage_antigravity_plugin(generated, plugin):
+    """Ship native slash skills and keep foreign command files out of the plugin."""
+    for folder in (".antigravity-plugin", "agents", "skills"):
+        shutil.copytree(generated / folder, plugin / folder)
+    shutil.copytree(ROOT / "licenses", plugin / "licenses")
+    for name in ("LICENSE", "THIRD_PARTY_NOTICES.md"):
+        shutil.copy2(ROOT / name, plugin / name)
+
+    commands = sorted((generated / "commands").glob("*.md"))
+    names = {p.stem for p in commands}
+    aliases = re.compile(r"(?<![\w:/-])/([\w-]+)(?![\w/-])")
+    for command in commands:
+        name = command.stem
+        destination = plugin / "skills" / name
+        if destination.exists():
+            raise BuildError(f"Antigravity command /{name} collides with a skill of the same name")
+        keys, body = split_front(read(command))
+        description = scalar(keys["description"])
+        request = "Use the text following the slash command as the user's request."
+        body = body.replace("$ARGUMENTS", request)
+        if request not in body:
+            body = f"{request}\n\n{body.strip()}"
+        body = aliases.sub(lambda m: f"/omniskillscraft:{m[1]}" if m[1] in names else m[0], body)
+        write(destination / "SKILL.md", f"---\nname: {name}\ndescription: {json.dumps(description)}\n"
+              f"disable-model-invocation: true\n---\n\n{body.strip()}\n")
+
+
+def build(out_root, *, antigravity_plugin=False):
     """Build into a temporary folder first, so that a failed build changes nothing."""
     out_root = Path(out_root)
-    with tempfile.TemporaryDirectory() as tmp:
-        result = generate(Path(tmp))
-        swap_in([(Path(tmp) / rel, out_root / rel) for rel in OUTPUT])
+    with tempfile.TemporaryDirectory(dir=own_temp()) as tmp:
+        generated = Path(tmp)
+        result = generate(generated)
+        if antigravity_plugin:
+            plugin = generated / "antigravity"
+            stage_antigravity_plugin(generated, plugin)
+            swap_in([(plugin, out_root)])
+        else:
+            swap_in([(generated / rel, out_root / rel) for rel in OUTPUT])
     return result
 
 
@@ -677,11 +932,27 @@ def generate(out_root):
                        "requires": sorted({STARTS[c], *needs.get("requires", [])}), "suggests": needs.get("suggests", [])}
     write_plugins(out_root, [s["name"] for s in cfg["skill"]], cfg["commands"])
     write(out_root / "skills" / "index.json", json.dumps({"packs": cfg["packs"], "commands": commands, "skills": index}, indent=2) + "\n")
+    packs_meta = {}
+    for pack_id, about in cfg["packs"].items():
+        members = [s["name"] for s in index if s["pack"] == pack_id]
+        total_bytes = sum((out_root / "skills" / n / "SKILL.md").stat().st_size for n in members if (out_root / "skills" / n / "SKILL.md").is_file())
+        packs_meta[pack_id] = {"description": about, "count": len(members), "skill_md_bytes": total_bytes, "skills": members}
+    write(out_root / "skills" / "packs.json", json.dumps({"default_packs": ["core", "quality", "knowledge"], "packs": packs_meta}, indent=2, ensure_ascii=False) + "\n")
 
     merged = [(n, s) for n, s in enumerate(cfg["skill"], 1) if s.get("donors")]
     why = []
     for n, s in merged:
         src, base = s["base"].split("/")
+        if s.get("written"):
+            details = (f"### {n}. `{s['name']}`\n\n{s['why']}\n\n**Written from:** "
+                       + ", ".join(f"{LABEL[k.split('/')[0]]} `{k.split('/')[1]}`" + (f" ({credit(k, cfg)})" if k in cfg["origin"] else "")
+                                   for k in [s["base"], *s["donors"]])
+                       + f". [Where each part went](../recipes/abilities/{s['name']}.toml)\n")
+            for choice in cfg.get("fallbacks", {}).get(s["name"], []):
+                src, upstream = choice["source"].split("/")
+                details += f"\n**Upstream fallback:** {LABEL[src]} `{upstream}`. {choice['when']}\n"
+            why.append(details)
+            continue
         why.append(f"### {n}. `{s['name']}`\n\n**Baseline:** {LABEL[src]}, `{base}`. {s['why']}\n\n**Brought in:**\n")
         for donor in s["donors"]:
             src, dn = donor.split("/")
@@ -699,7 +970,9 @@ def generate(out_root):
           "# Provenance\n\n<!-- generated by scripts/build.py: edit recipes/skills.toml -->\n\n"
           f"{len(index)} skills, {len(merged)} of them merged from two or more sources. The full table is in the [README](../README.md#the-skills); "
           "every upstream skill is listed in [UPSTREAM_MAP.md](UPSTREAM_MAP.md).\n\n"
-          "## Why each merged skill has its baseline\n\nThese choices come from reading the skills. They were not benchmarked against each other.\n\n"
+          "## The merged skills\n\nEach is one text, written by hand after reading all of its sources. "
+          "The [historical results](../evals/results/README.md) compare selected donors. "
+          "The [release campaign](../evals/README.md) describes donor qualification and current release checks.\n\n"
           + "\n".join(why) + "\n## Varun Agarwal's skills that build on other work\n\n"
           "The other skills in `sources/own` are original. These credit someone else as well:\n\n" + origins + "\n"
           + f"\n## Source skills left out\n\n{dropped}\n")
@@ -714,12 +987,19 @@ def generate(out_root):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--out", type=Path, default=ROOT)
+    output = ap.add_mutually_exclusive_group()
+    output.add_argument("--out", type=Path, default=ROOT)
+    output.add_argument("--antigravity-plugin", type=Path, metavar="OUT", help="build the native Antigravity plugin into an empty directory")
     args = ap.parse_args()
-    if args.out.resolve() != ROOT and args.out.exists() and any(args.out.iterdir()):
-        ap.error(f"{args.out} is not empty. The build replaces skills/, commands/ and more, so it needs an empty folder")
+    destination = (args.antigravity_plugin or args.out).resolve()
+    if (args.antigravity_plugin or destination != ROOT) and destination.exists():
+        if not destination.is_dir():
+            ap.error(f"{destination} must be an empty output directory")
+        if any(destination.iterdir()):
+            ap.error(f"{destination} is not empty. Choose an empty output directory.")
     try:
-        total, merged = build(args.out.resolve())
+        total, merged = build(destination, antigravity_plugin=args.antigravity_plugin is not None)
     except BuildError as e:
         sys.exit(f"BUILD FAILED: {e}")
-    print(f"built {total} skills ({merged} merged) into {args.out.resolve()}")
+    print(f"built {total} library skills ({merged} merged) into {destination}" if args.antigravity_plugin
+          else f"built {total} skills ({merged} merged) into {destination}")

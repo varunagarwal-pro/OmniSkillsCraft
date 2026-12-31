@@ -1,0 +1,26 @@
+# Where every part of the sources of `context-engineering` went. scripts/check.py stops when a part has no place here.
+# "left out: ..." needs the maintainer's agreement. "skill x" means that x has this job.
+
+[sources."addy/context-engineering"]
+"Overview" = "Context Engineering"
+"When to Use" = "Context Engineering"
+"The Context Hierarchy" = "Load for the task"
+"Level 1: Rules Files" = "Rules files"
+"Level 5: Conversation Management" = "Keep room"
+"Restartable Session Boundaries" = "Between sessions"
+"Context Packing Strategies" = "Load for the task"
+"The Hierarchical Summary" = "Rules files"
+"Context Budget Management" = "Keep room"
+"MCP Integrations" = "Load for the task"
+"Confusion Management" = "When the context contradicts itself or has a gap"
+"Anti-Patterns" = "Repair a session that got worse"
+"Common Rationalizations" = "Load for the task + Rules files"
+"Red Flags" = "Repair a session that got worse"
+"Verification" = "Check"
+
+[sources."own/chunked-file-reading"]
+"When to read in parts" = "Large files"
+"How to read in parts" = "Large files"
+"The notes file" = "Large files"
+"After an interruption" = "Large files"
+"Sharing the reading between helpers" = "Large files"

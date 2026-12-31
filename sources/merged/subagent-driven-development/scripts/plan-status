@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Usage: plan-status [-C DIR] PLAN_FILE [--archive | --accept TASK | --porcelain]
+#        plan-status [-C DIR] PLAN_FILE --reviewed TASK BASE SHA GENERATION
+set -eu
+here=$(cd "$(dirname "$0")" && pwd)
+source "$here/run-plan-workflow"
+run_plan_workflow plan-status "$@"

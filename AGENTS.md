@@ -10,10 +10,10 @@ This file is for agents and people **changing OmniSkillsCraft**. To use the skil
 - To bring in upstream changes, follow `docs/UPSTREAM_MERGE_GUIDE.md`. `docs/UPSTREAM_MAP.md` shows which upstream skill goes into which of ours.
 - Change behaviour in `recipes/`, `profiles/` or `sources/own/`. Change document text in `docs/*.template.md`.
 - `protocols/` holds optional binding rules, written by hand. `protocols/protocols.toml` says which skill leads to which protocol. Placeholders only: `check.py` rejects real domains, paths, accounts and identifiers there.
-- One job, one skill. Merge by choosing the best baseline and adding sections. Do not reword upstream text. Every donor needs a `when` line in its recipe: it tells the agent when to open the full guide.
+- One job, one skill. A skill with **one** source stays that source's text, with small recorded edits. A skill with **several** sources is written new, by hand, as one text in `sources/merged/<name>/`: each rule stands once, at the step that needs it. Never stack a second source or a correcting list on top of a text.
 - Skills in `sources/own` use plain headings and these sections: Overview, When to Use, The Process, Common Rationalizations, Red Flags, Verification.
 - Every skill needs an entry in `recipes/guide.toml`, and at least three requests in `evals/triggers.toml` that must lead to it.
-- **Nothing may get lost.** `check.py` compares every upstream line with the built skills (`recipes/changed.toml` lists the exceptions), and looks for the abilities in `recipes/keep.toml`. Adding an exception or dropping an ability needs the maintainer's agreement.
+- **Nothing may get lost.** For a merged skill, `recipes/abilities/<name>.toml` says for every section and file of every source where its ability went, or why it was left out. For all others, `check.py` compares every upstream line with the built skill (`recipes/changed.toml` lists the exceptions), and looks for the abilities in `recipes/keep.toml`. Leaving an ability out needs the maintainer's agreement.
 - `guards/` is security code. Every change needs a test in `tests/test_guards.py`, for what it must stop and for what it must leave alone.
 - Never add real host names, IP addresses, account IDs, user names or secrets. This repository is public. Use `example.com`, `203.0.113.x` and `2001:db8::`.
 

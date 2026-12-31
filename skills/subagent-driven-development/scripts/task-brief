@@ -52,7 +52,11 @@ stage_tmpout() {
     echo "task-brief: output directory does not exist: $out_dir" >&2
     exit 2
   fi
-  tmpout=$(mktemp "${out_dir%/}/.task-brief.XXXXXX")
+  local owner=$2 root
+  root=$(git -C "$owner" rev-parse --show-toplevel 2>/dev/null) || root=$owner
+  mkdir -p -- "$root/temp"
+  tmpout=$(mktemp "$root/temp/.omniskillscraft-brief.XXXXXX")
+
 }
 
 commit_tmpout() {
@@ -80,7 +84,7 @@ if [ ! -f "$plan" ]; then
           exit 2
         fi
         if ! [ "$out" -ef "$cached" ]; then
-          stage_tmpout "$out"
+          stage_tmpout "$out" "$(dirname -- "$cached")"
           cp -f -- "$cached" "$tmpout"
           commit_tmpout "$out"
         fi
@@ -143,7 +147,7 @@ fi
 # headings of equal or shallower depth.
 # The plan path goes through ENVIRON, not -v, which would mangle the
 # backslashes of a Windows path.
-stage_tmpout "$out"
+stage_tmpout "$out" "${dir:-$(dirname -- "$plan")}"
 
 rc=0
 TASK_BRIEF_PLAN="$plan" awk -v n="$n" '

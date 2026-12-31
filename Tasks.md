@@ -137,3 +137,38 @@
 - 📝 Note: T8.4 (paid comparison runs) was rejected by the user on 2026-12-30 and is not a task.
 - 📝 Note: an independent review on 2026-12-30, after the ticks, found cases that T0.1, T0.2, T2.1, T3.4, T3.7, T5.3, T5.5 and T7.2 did not cover (among them a project under temp deleted through Git Bash `/tmp`). They were fixed and re-verified with new receipts the same day.
 - 📝 Note: WSL is not installed here, so the Linux side of T0.2 runs only where a Linux or macOS machine runs the tests.
+- 📝 Note: two later audits showed that 19 tasks above were ticked while a part of them was still open: T0.3, T1.5, T1.6, T2.1, T2.2, T3.1, T3.4, T3.5, T3.7, T3.9, T3.10, T5.1, T6.5, T6.6, T6.8, T7.1, T7.2, T8.2 and T8.3. The restart below carries the open parts. The contracts that some verifications above name were replaced by ability lists, script tests and measured runs, and T5.2 (react-doctor) left this repository.
+
+#### 🔁 RS. Restart of the merged skills ![In progress](https://img.shields.io/badge/-in%20progress-blue)
+
+📝 Approved by user on 2026-12-30 ("dont stop at 2 skills … get over with every single skill"; the change of the two merge rules approved separately the same day). Tasks below are locked.
+
+| ID / Status | Task and Acceptance Criteria | Dependencies | Focused Verification | Code Changes | Verified |
+|---|---|---|---|---|---|
+| RS-0.1 ⬜ | This section exists; the note names the 19 early ticks; no older task line changes | — | `git diff Tasks.md` | ✅ | ⬜ |
+| RS-0.2 ⬜ | A merged skill is one hand-written text in sources/merged with an ability list; check.py stops when a source section has no place | — | `python scripts/check.py` | ✅ | ⬜ |
+| RS-0.3 ⬜ | A comparison runner: same task, sealed folder, ours against the best source, judged blind | — | `python scripts/measure.py report OUT` | 🔄 | ⬜ |
+| RS-0.4 ⬜ | The sources' own tests for the scripts we carry on run in our suite and are kept current by sync.py | — | `python tests/run_parallel.py test_upstream` | ✅ | ⬜ |
+| RS-1.1 ⬜ | test-driven-development written new from its three sources | RS-0.2 | `python scripts/check.py` | ✅ | ⬜ |
+| RS-1.2 ⬜ | code-review-and-quality written new from its four sources | RS-0.2 | `python scripts/check.py` | ✅ | ⬜ |
+| RS-1.3 ⬜ | Both measured against the best source | RS-0.3 | `python scripts/measure.py report OUT` | 🔄 | ⬜ |
+| RS-2.1 ⬜ | One true record of progress: no inherited progress, no completion without a commit, uncommitted work has a next state | — | `python tests/run_parallel.py test_workflow` | ✅ | ⬜ |
+| RS-2.2 ⬜ | Cleanup names everything that would be lost, at the first and the last check and in parallel mode | — | `python tests/run_parallel.py test_workflow` | ✅ | ⬜ |
+| RS-2.3 ⬜ | The installer reports and repairs damaged installs; Hermes and the Codex note survive a fault | — | `python tests/run_parallel.py test_install test_adapters` | ✅ | ⬜ |
+| RS-2.4 ⬜ | Each app gets commands and reviewers in its own terms | — | `python tests/run_parallel.py test_install` | ✅ | ⬜ |
+| RS-2.5 ⬜ | Release script, guard, fork protocol and private bot checker corrected | — | `python tests/run_parallel.py test_release` and `test_guards` | ✅ | ⬜ |
+| RS-2.6 ⬜ | check.py finds unknown skills and missing files in side files too | — | `python tests/run_parallel.py test_build` | ✅ | ⬜ |
+| RS-3.1 ⬜ | writing-plans, spec-driven-development, brainstorming, grilling written new and measured | RS-0.2, RS-0.3 | `python scripts/measure.py report OUT` | 🔄 | ⬜ |
+| RS-3.2 ⬜ | executing-plans, subagent-driven-development with parallel mode, and the commands build, spec, plan, review, test, ship written new and measured | RS-2.1 | `python scripts/measure.py report OUT` | 🔄 | ⬜ |
+| RS-3.3 ⬜ | diagnosing-bugs, verification-before-completion, git-workflow-and-versioning written new and measured | RS-0.2, RS-0.3 | `python scripts/measure.py report OUT` | 🔄 | ⬜ |
+| RS-3.4 ⬜ | using-agent-skills, context-engineering, handoff, ea written new and measured | RS-0.2, RS-0.3 | `python scripts/measure.py report OUT` | 🔄 | ⬜ |
+| RS-3.5 ⬜ | constraint-driven-development, security-and-hardening written new and measured | RS-0.2, RS-0.3 | `python scripts/measure.py report OUT` | 🔄 | ⬜ |
+| RS-3.6 ⬜ | documentation-and-adrs, writing-skills, article-writing written new and measured | RS-0.2, RS-0.3 | `python scripts/measure.py report OUT` | 🔄 | ⬜ |
+| RS-4.1 ⬜ | Every skill can start by itself in every app; the lock is an option | — | `python tests/run_parallel.py test_build test_install` | ✅ | ⬜ |
+| RS-4.2 ⬜ | Finding the right skill is measured with a small model over all requests; the word score blocks nothing | — | `evals/results/README.md` | 🔄 | ⬜ |
+| RS-4.3 ⬜ | Single faults corrected in kept skills: diagnosing-sessions, wayfinder, finishing, incremental, dispatching | — | `python scripts/check.py` | ✅ | ⬜ |
+| RS-5.1 ⬜ | A fresh reviewer who did not write the texts tries to break them; findings count with a failing case | all above | review report | ⬜ | ⬜ |
+| RS-5.2 ⬜ | A results table for all measured skills, losses included; the README claims only what it shows | RS-5.1 | `evals/results/README.md` | ⬜ | ⬜ |
+| RS-5.3 ⬜ | Tasks ticked after the review; the commit is shown to the user | RS-5.2 | `python tests/run_parallel.py` | ⬜ | ⬜ |
+
+- 📝 Note: `ea` is no merged skill any more: its second source was the same text under its earlier name. `diagnosing-sessions` was written new as well, although it has one source, because that text was made for another product.

@@ -5,7 +5,7 @@ description: "Maintains <project>/Tasks.md as the permanent, committed status le
 
 # 📊 Enterprise Task Ledger Manager (`task-tracking`)
 
-This skill enforces `AGENTS.md`, "Task lock" and "Documents", for maintaining `<project>/Tasks.md` as the authoritative visual status dashboard of every project. Chat is ephemeral; `Tasks.md` is not. It is a real, committed file (never scratch, never under `temp/`) that shows at a glance what is done, pending or blocked, and it survives any single chat session.
+Maintain `<project>/Tasks.md` as the authoritative, committed status ledger. The task lock, document rules and evidence requirements below apply even if the project has no `AGENTS.md`. When project instructions exist, apply both and ask the user to resolve a conflict. Keep scratch work under `temp/`, keep credentials out of the ledger, and verify the approved tasks together at the end of their phase.
 
 > [!NOTE]
 > `evidence_gate.py` is in the `scripts` folder beside this file. From the project root: `python .agents/protocols/task-tracking/scripts/evidence_gate.py`.
@@ -18,7 +18,7 @@ Agents drift: they quietly reword a task to fit what they did, then claim they f
 2. **Allowed without asking** (each edit still gets its WHAT/WHY first):
    - Flip `⬜` to `🔄` in `Code Changes` or `Verified` for whichever activity and task is actively being worked on.
    - Flip `🔄` (or `⬜`) to `✅` in `Code Changes` once the code changes for that task are complete.
-   - Flip `🔄` (or `⬜`) to `✅` in `Verified` **only** after `Code Changes` is `✅`, the task is verified AS WRITTEN, and you show the proof: a passing `evidence_gate.py` receipt plus the unedited `report` output for that task (`AGENTS.md`, "Evidence"). This proof is produced in the verification batch at the end of the task's phase (`AGENTS.md`, "Phases"), not after each task. Output typed or pasted from memory is never evidence.
+   - Flip `🔄` (or `⬜`) to `✅` in `Verified` **only** after `Code Changes` is `✅`, the task is verified AS WRITTEN, and you show the proof: a passing `evidence_gate.py` receipt plus the unedited `report` output for that task. Produce this proof in the verification batch at the end of the task's phase. Output typed or pasted from memory is never evidence.
    - Flip `ID / Status` directly from `⬜` to `✅` (never `🔄`) **only** after both `Code Changes` and `Verified` are `✅`.
    - Add a `📝` note that records a fact (a blocker, a dependency, evidence) without reinterpreting scope.
    - Update a status badge so it matches reality.
@@ -74,12 +74,12 @@ Edit with `surgical-doc-editing` (small targeted edits, never overwrite the whol
 1. **Plans reach `Tasks.md` as proposals.** Drafts live in `<project>/temp/<task_name>_plan.md`. When a plan is presented for review, add its tasks to `Tasks.md` under a `📝 Proposed: awaiting user approval` marker. Proposed tasks may be edited freely until the user approves them.
 2. **No changelogs in `Tasks.md`.** Never append a changelog, dated completion log, or narrative history section to `Tasks.md`. Task progress lives strictly in the 6-column table (`Code Changes`, `Verified`, `ID / Status`).
 3. **Zero history destruction.** Prior approved sections are never deleted or truncated.
-4. **100% requirement traceability (`AGENTS.md`, "Task lock").** Every requirement in `<project>/temp/<task_name>_plan.md` maps to a line item in `Tasks.md`, so nothing is silently omitted.
+4. **100% requirement traceability.** Every requirement in `<project>/temp/<task_name>_plan.md` maps to a line item in `Tasks.md`, so nothing is silently omitted.
 
 ## 🔍 4. Verification Check
 
 After updating `Tasks.md`, verify that:
 - [ ] Every edited line is on the allowed list in section 1, or matches an approved change request.
-- [ ] Every `Verified` `✅` item has `Code Changes` = `✅`, was verified against the task as written, and has an `[OK]` line from `evidence_gate.py report` (`AGENTS.md`, "Evidence").
+- [ ] Every `Verified` `✅` item has `Code Changes` = `✅`, was verified against the task as written, and has an `[OK]` line from `evidence_gate.py report`.
 - [ ] All modified lines use clean UTF-8 without mojibake (`text-encoding-repair`).
 - [ ] No live credentials, tokens or internal keys appear in task descriptions.

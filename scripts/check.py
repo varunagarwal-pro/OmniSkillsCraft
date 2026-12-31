@@ -13,9 +13,10 @@ PRIVATE = ["private-skills", "temp", "Confidential", ".local-leak-patterns.txt"]
 SKIP = {".git", "node_modules", "__pycache__"}
 
 
-def repo_files():
-    for folder, dirs, names in os.walk(ROOT):
-        top = Path(folder) == ROOT
+def repo_files(root=None):
+    root = ROOT if root is None else root
+    for folder, dirs, names in os.walk(root):
+        top = Path(folder) == root
         dirs[:] = [d for d in dirs if d not in SKIP and not (top and d in PRIVATE) and not d.endswith((".swap-new", ".swap-old"))]
         for name in names:
             if name != ".git":            # a file in a worktree
@@ -105,40 +106,42 @@ def check_mentions():
             errors.append(f"{rel} names the skill {word}, which does not exist")
 
 
-def check_leaks():
-    local = ROOT / ".local-leak-patterns.txt"
+def check_leaks(root=None, issues=None, local=None):
+    root = ROOT if root is None else root
+    issues = errors if issues is None else issues
+    local = root / ".local-leak-patterns.txt" if local is None else local
     extra = [p for p in local.read_text(encoding="utf-8-sig").splitlines() if p and not p.startswith("#")] if local.exists() else []
     patterns = {"private key": r"-----BEGIN [A-Z ]*PRIVATE KEY-----\s+(?:Proc-Type:|[A-Za-z0-9+/]{40})",
                 "access token": r"\b(AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40,}|sk-[A-Za-z0-9_-]{32,}|AIza[A-Za-z0-9_-]{35}|xox[abprs]-[A-Za-z0-9-]{20,}|npm_[A-Za-z0-9]{36}|\d{9,10}:AA[A-Za-z0-9_-]{33})\b"}
     patterns |= {f"local pattern {i + 1}": p for i, p in enumerate(extra)}
-    if not local.exists():
+    if not local.exists() and issues is errors:
         print(f"NOTE  no {local.name}: private names are not checked, only addresses and tokens")
     for label, pat in list(patterns.items()):
         try:
             re.compile(pat)
         except re.error as e:
-            errors.append(f"{local.name}: {label} is not a valid regular expression: {e}")
+            issues.append(f"{local.name}: {label} is not a valid regular expression: {e}")
             del patterns[label]
     private = [ipaddress.ip_network(n) for n in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "100.64.0.0/10")]
-    for p in repo_files():
-        rel = p.relative_to(ROOT)
+    for p in repo_files(root):
+        rel = p.relative_to(root)
         if p.name == local.name:
             continue
         data = p.read_bytes()
         if data[:2] in (b"\xff\xfe", b"\xfe\xff"):
-            errors.append(f"{rel}: UTF-16 text cannot be checked. Save it as UTF-8")
+            issues.append(f"{rel}: UTF-16 text cannot be checked. Save it as UTF-8")
         text = data.decode("utf-8", "ignore")
         for label, pat in patterns.items():
             if re.search(pat, text):
-                errors.append(f"{rel}: possible {label}")
-        ours = rel.parts[0] not in ("skills", "sources", "commands", "agents", "hooks") or rel.parts[:2] in (("sources", "own"),)
+                issues.append(f"{rel}: possible {label}")
+        ours = rel.parts[0] not in ("skills", "sources", "commands", "agents", "hooks") or rel.parts[:2] in (("sources", "own"), ("sources", "merged"))
         for ip in set(re.findall(r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?!\d|\.\d)", text)) if not ours else ():     # upstream text: only private addresses count
             try:
                 a = ipaddress.ip_address(ip)
             except ValueError:
                 continue
             if any(a in n and a != n.network_address for n in private) and ip != "10.0.2.2" and p.name != "sdd-cache-test.sh":     # an upstream test with an example address
-                errors.append(f"{rel}: private IP address {ip}")
+                issues.append(f"{rel}: private IP address {ip}")
         if ours:   # our own text: no real addresses
             for ip in set(re.findall(r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?!\d|\.\d)", text)):
                 try:
@@ -146,29 +149,53 @@ def check_leaks():
                 except ValueError:
                     continue
                 if any(a in n and a != n.network_address for n in private) and ip != "10.0.2.2":     # the Android emulator's address for its host
-                    errors.append(f"{rel}: private IP address {ip}")
+                    issues.append(f"{rel}: private IP address {ip}")
                 if a.is_global and not ip.endswith(".0.0.0") and ip not in ("1.1.1.1", "8.8.8.8", "9.9.9.9"):
-                    errors.append(f"{rel}: public IP address {ip}")
+                    issues.append(f"{rel}: public IP address {ip}")
             for ip in set(re.findall(r"(?<![\w:.])(?:[23][0-9a-fA-F]{3}|[fF][cCdD][0-9a-fA-F]{2})(?::[0-9a-fA-F]{0,4}){2,7}(?![\w:])", text)):
                 try:
                     a = ipaddress.ip_address(ip)
                     if a.is_global or a.is_private and a not in ipaddress.ip_network("2001:db8::/32") and a != ipaddress.ip_network("fc00::/7").network_address:
-                        errors.append(f"{rel}: {'public' if a.is_global else 'private'} IP address {ip}")
+                        issues.append(f"{rel}: {'public' if a.is_global else 'private'} IP address {ip}")
                 except ValueError:
                     continue
 
 
 def same(a, b):
+    if a.is_symlink() or b.is_symlink():
+        return False
     if a.is_file() or b.is_file():
         return a.is_file() and b.is_file() and a.read_bytes() == b.read_bytes()
-    c = filecmp.dircmp(a, b, ignore=["__pycache__"])
-    if c.left_only or c.right_only:
+    if not a.is_dir() or not b.is_dir():
         return False
-    return all((a / f).read_bytes() == (b / f).read_bytes() for f in c.common_files) and all(same(a / d, b / d) for d in c.common_dirs)
+    c = filecmp.dircmp(a, b, ignore=["__pycache__"])
+    if c.left_only or c.right_only or c.common_funny or c.funny_files:
+        return False
+    return all(same(a / name, b / name) for name in [*c.common_files, *c.common_dirs])
+
+
+# On a remote server there is no project folder; the others only show, name or explain such a path.
+SYSTEM_TEMP_ALLOWED = ("scripts/sdd-workspace", "remote-server-administration/", "service-deployment/", "references/shared/security-checklist.md", "references/security-checklist.md", "references/testing-skills-with-subagents.md", "using-agent-skills/SKILL.md")
+SYSTEM_TEMP = re.compile(r"/tmp\b|\$\{?TMPDIR|%TEMP%|\$env:TEMP|os\.tmpdir|gettempdir|mkdtemp\(\)|TemporaryDirectory\(\)|\$\(mktemp( -d)?\)|\b(OS|system'?s?) temp|temp\w* folder of the system")
+
+
+def check_temp():
+    """Everything temporary belongs in the temp/ folder of the project, never in that of the system."""
+    for f in [*sorted((ROOT / "skills").rglob("*")), *sorted((ROOT / "commands").rglob("*")), *sorted((ROOT / "profiles/files").rglob("*"))]:
+        rel = f.relative_to(ROOT).as_posix()
+        if not f.is_file() or any(a in rel for a in SYSTEM_TEMP_ALLOWED):
+            continue
+        for n, line in enumerate(f.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+            # The immutable upstream review prompt keeps this example. Its entry routes helpers to project-local temp/.
+            if (rel.endswith("/references/upstream-fallbacks/superpowers/requesting-code-review/code-reviewer.md")
+                    and "`git worktree add /tmp/review-[SHA] [SHA]`" in line):
+                continue
+            if SYSTEM_TEMP.search(line):
+                errors.append(f"{rel}:{n}: uses the temp folder of the system. Use temp/ in the project")
 
 
 def check_fresh():
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory(dir=build.own_temp()) as tmp:
         try:
             build.build(Path(tmp))
         except build.BuildError as e:
@@ -279,8 +306,84 @@ def check_executable():
     return wrong
 
 
+def headings(text):
+    """[(heading, parent)] of the second and third level, outside code blocks. A heading inside an example is no section."""
+    out, parent = [], None
+    for _, line in build.outside_fences(text.split("\n")):
+        m = re.match(r"(#{1,3}) +(.*?)\s*$", line)
+        if m and len(m[1]) == 2:
+            parent = m[2]
+            out.append((m[2], None))
+        elif m and len(m[1]) == 3:
+            out.append((m[2], parent))
+    return out
+
+
+LEFT_OUT = "left out: "
+
+
+def check_abilities():
+    """recipes/abilities/<name>.toml: for every section and file of every source of a merged skill, where its ability went.
+
+    [sources."addy/x"]
+    "Heading" = "Heading of ours, or a file of ours, or 'left out: why'"      # also stands for its subheadings, unless they are listed
+    "@file references/y.md" = "references/y.md"
+    "@text" = "..."                                                            # text that stands under no heading
+    """
+    cfg = build.load_config()
+    folder, written = ROOT / "recipes" / "abilities", {s["name"]: s for s in cfg["skill"] if s.get("written")}
+    for f in sorted(folder.glob("*.toml")):
+        if f.stem not in written:
+            errors.append(f"recipes/abilities/{f.name}: there is no merged skill {f.stem}")
+    for name, s in sorted(written.items()):
+        f = folder / f"{name}.toml"
+        if not f.is_file():
+            errors.append(f"recipes/abilities/{name}.toml is missing: it says where each part of its sources went")
+            continue
+        table, skill = tomllib.loads(build.read(f)).get("sources", {}), ROOT / "skills" / name
+        declared_pages = [skill / "SKILL.md"]
+        if name in cfg["fallbacks"]:
+            workflow = skill / "WORKFLOW.md"
+            if not workflow.is_file() or "(WORKFLOW.md)" not in build.read(declared_pages[0]):
+                errors.append(f"skills/{name}: the router must link to its integrated WORKFLOW.md")
+            else:
+                declared_pages.append(workflow)
+        places = set()
+        for page in declared_pages:
+            content = build.read(page)
+            places.update(h for h, _ in headings(content))
+            places.update(re.findall(r"(?m)^# (.+)$", content))
+            size = len(content.encode("utf-8"))
+            if size > MAX_BYTES:
+                errors.append(f"skills/{name}/{page.name} has {size} bytes, more than {MAX_BYTES}: split out detail for on-demand reading")
+        keys = [s["base"], *s["donors"]]
+        for key in sorted(set(table) ^ set(keys)):
+            errors.append(f"recipes/abilities/{name}.toml: {key} is {'not a source of this skill' if key in table else 'not listed'}")
+        for key in (k for k in keys if k in table):
+            listed, source, used = table[key], ROOT / "sources" / key, set()
+            sections = headings(build.read(source / "SKILL.md"))
+            wanted = [(h, h if h in listed else p) for h, p in sections] or [("@text", "@text")]
+            files = [p.relative_to(source).as_posix() for p in source.rglob("*") if p.is_file() and p.name != "SKILL.md"]
+            files = [p for p in files if "references/shared/" not in p or f"@file {p}" in listed]
+            for label, entry in [*wanted, *((f"@file {x}", f"@file {x}") for x in sorted(files))]:
+                if entry not in listed:
+                    errors.append(f"recipes/abilities/{name}.toml: {key}: '{label}' has no place. Where did it go, or why was it left out?")
+                used.add(entry)
+            for entry, place in listed.items():
+                if entry not in used and entry != "@text":
+                    errors.append(f"recipes/abilities/{name}.toml: {key} has no '{entry}' any more")
+                for part in place.split(" + ") if not place.startswith(LEFT_OUT) else ():
+                    if part not in places and not (skill / part).is_file() and not (part.startswith("skill ") and (ROOT / "skills" / part[6:] / "SKILL.md").is_file()):
+                        errors.append(f"recipes/abilities/{name}.toml: {key} '{entry}': {part!r} is no heading and no file of the skill")
+                if place.startswith(LEFT_OUT) and len(place) < len(LEFT_OUT) + 10:
+                    errors.append(f"recipes/abilities/{name}.toml: {key} '{entry}': say why it was left out")
+
+
+MAX_BYTES = 20_000
+
+
 def check_nothing_lost():
-    """Every line of an upstream skill must be in a skill that is built from it, or be listed in recipes/changed.toml with a reason."""
+    """Every line of an upstream skill with one user must be in the skill that is built from it, or be listed in recipes/changed.toml with a reason."""
     cfg = build.load_config()
     bare = lambda line: re.sub(r"[^\w]+", " ", re.sub(r"\]\([^)]*\)", "]", line)).strip().lower()
     texts = lambda folder: [p for p in folder.rglob("*") if p.is_file() and (p.suffix in build.TEXT or not p.suffix)]
@@ -288,19 +391,26 @@ def check_nothing_lost():
     built = {s["name"]: lines(ROOT / "skills" / s["name"]) for s in cfg["skill"]}
     shared = set().union(*built.values(), *(lines(ROOT / d) for d in ("commands", "agents", "hooks")))
     users = {}
+    rewritten = set()
     for s in cfg["skill"]:
         for key in [s["base"], *s.get("donors", [])]:
-            users.setdefault(key, []).append(built[s["name"]])
+            rewritten.add(key) if s.get("written") else users.setdefault(key, []).append(built[s["name"]])
+    own_commands = {p.name for p in (build.MERGED / "_commands").glob("*.md")}
     allowed = {x["start"]: x["reason"] for x in tomllib.loads(build.read(ROOT / "recipes" / "changed.toml"))["line"]}
+    explained = {}                  # a patch that says why it changes a line needs no second entry
+    for patch in (x for x in cfg.get("patch", []) if x.get("why") and x.get("skill")):
+        explained.setdefault(next(s["base"] for s in cfg["skill"] if s["name"] == patch["skill"]), set()).update(filter(None, map(bare, patch["old"].split("\n"))))
     used = set()
     for source in build.REPO:
         for p in texts(ROOT / "sources" / source):
             key = f"{source}/{p.relative_to(ROOT / 'sources' / source).parts[0]}"
             if key in cfg["excluded"] or p.name.startswith("session-start") or key.split("/")[1].startswith("_eval"):      # test cases are no skill text
                 continue
+            if key in rewritten and key not in users or p.parent.name == "_commands" and p.name in own_commands:          # see check_abilities
+                continue
             have = set().union(*users[key]) if key in users else shared         # shared: _references, _agents, _commands, _hooks
             for line in build.rename(build.read(p), cfg).split("\n"):
-                if bare(line) in have or not bare(line) or p.name == "SKILL.md" and line.startswith(("description:", "disable-model-invocation:")) or p.parent.name == "_commands" and line.startswith("description:"):
+                if bare(line) in have or not bare(line) or any(piece in bare(line) for piece in explained.get(key, ()) if len(piece) > 11 or piece == bare(line)) or p.name == "SKILL.md" and line.startswith(("description:", "disable-model-invocation:")) or p.parent.name == "_commands" and line.startswith("description:"):
                     continue
                 start = next((s for s in allowed if line.strip().startswith(s)), None)
                 used.add(start)
@@ -321,11 +431,11 @@ def our_skills():
 
 
 def agent_texts():
-    """(path, root) of every text an agent reads as an instruction: skills and the files beside them, commands, personas, protocols."""
+    """(path, root) of every text an agent reads as an instruction: skills with their side files, commands, personas, protocols."""
     for d in sorted((ROOT / "skills").iterdir()):
         if d.is_dir():
             for p in sorted(d.rglob("*.md")):
-                if "references" not in p.relative_to(d).parts and p.name != "NOTICE.md":
+                if p.name != "NOTICE.md":
                     yield p, d
     for folder in ("commands", "agents"):
         yield from ((p, ROOT / folder) for p in sorted((ROOT / folder).glob("*.md")))
@@ -350,6 +460,7 @@ def check_dependencies():
 
 
 EXAMPLE_PATHS = {"scripts/helper.py", "scripts/tool.sh"}      # made-up files that upstream shows while teaching how to write a skill
+EXAMPLE_SKILLS = set()                                          # made-up skills in texts that teach how to write one
 GONE = {"frontend-design"}                                     # skills that upstream text names and nobody ships
 
 
@@ -362,12 +473,21 @@ def check_stale():
     stale = (upstream | set(cfg["rename"]) | GONE) - names - set(cfg["rename_quoted"]) - protocols
     for p, root in agent_texts():
         rel, text = p.relative_to(ROOT).as_posix(), build.read(p)
+        parts = p.relative_to(root).parts
+        fallback_aliases = {alias for route in cfg["fallbacks"].get(root.name, [])
+                            if parts[:4] == ("references", "upstream-fallbacks", *route["source"].split("/"))
+                            for alias in route.get("aliases", [])}
         body = "\n".join(line for line in text.split("\n") if not line.startswith("*From "))      # credit lines name the source
-        for old in sorted(o for o in stale if re.search(rf"`/?{re.escape(o)}`|(?<![\w./}}<-])/{re.escape(o)}(?![\w/-]|\.\w)", body)):
+        for old in sorted(o for o in stale - fallback_aliases if re.search(rf"`/?{re.escape(o)}`|(?<![\w./}}<-])/{re.escape(o)}(?![\w/-]|\.\w)", body)):
             errors.append(f"{rel}: names `{old}`, which is not a skill here")
-        for ref in sorted(set(re.findall(r"`((?:references|scripts|prompts|templates)/[\w./-]+\.\w+)`", text)) - EXAMPLE_PATHS):
-            folders = [p.parent, *(f for f in p.parent.parents if f == root or root in f.parents)]
-            if not any((f / ref).exists() for f in folders):
+        for word in sorted(set(re.findall(r"`([a-z0-9]+(?:-[a-z0-9]+)*)` skill\b|\bskill `([a-z0-9]+(?:-[a-z0-9]+)*)`", body))):
+            named = word[0] or word[1]
+            if named not in names | protocols | EXAMPLE_SKILLS | fallback_aliases:
+                errors.append(f"{rel}: names the skill `{named}`, which does not exist")
+        path_refs = re.findall(r"`((?:\.{1,2}/)*(?:references|scripts|prompts|templates)/[\w./-]+(?:#[\w-]+)?)`", text)
+        for ref in sorted(set(path_refs) - EXAMPLE_PATHS):
+            folders = [p.parent] if ref.startswith(".") else [p.parent, *(f for f in p.parent.parents if f == root or root in f.parents)]
+            if not any((f / ref.split("#", 1)[0]).exists() for f in folders):
                 errors.append(f"{rel}: names the file `{ref}`, which does not exist")
 
 
@@ -429,8 +549,8 @@ if __name__ == "__main__":
             subprocess.run(["git", "-C", str(ROOT), "update-index", "--chmod=+x", "--", *files[i:i + 50]], check=True)
         print(f"marked {len(files)} scripts")
         sys.exit(0)
-    steps = (check_executable, check_nothing_lost, check_triggers, check_skills, check_links, check_protocols, check_mentions, check_dependencies, check_stale,
-             check_copies, check_contracts, check_leaks, check_fresh, check_credits, check_profiles, check_private, check_versions, check_syntax)
+    steps = (check_executable, check_abilities, check_nothing_lost, check_triggers, check_skills, check_links, check_protocols, check_mentions, check_dependencies, check_stale,
+             check_copies, check_contracts, check_leaks, check_fresh, check_credits, check_temp, check_profiles, check_private, check_versions, check_syntax)
     if sys.argv[1:2] == ["--contracts"] and len(sys.argv) == 3:           # only the contracts of one task
         steps = (lambda: check_contracts(sys.argv[2]),)
     for step in steps:

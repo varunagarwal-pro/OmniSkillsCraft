@@ -1,8 +1,6 @@
 ---
 name: software-factory
-description: "Manual-only: use only when the user names this skill or clearly asks for exactly this job. Design a software factory: an automated pipeline of agents that turns issues or tickets into pull requests without a person watching. Use when planning which tasks such a pipeline runs and which services it connects to."
-disable-model-invocation: true
-triggers: [user]
+description: "Design a software factory: an automated pipeline of agents that turns issues or tickets into pull requests without a person watching. Use when planning which tasks such a pipeline runs and which services it connects to."
 ---
 
 # Software factory

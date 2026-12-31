@@ -24,6 +24,6 @@ Path convention: local paths are relative to the project root; the checker match
 ## 5. Open items to verify
 - 
 
-## 6. Ratchet needles (machine-checked by tools/check_upstream_sync.py)
+## 6. Ratchet needles (machine-checked by .agents/protocols/fork-maintenance/scripts/check_upstream_sync.py)
 Each line is a fact the checker re-verifies on every run. Write `has:<local path>::<text that must stay in that file>` for a feature or security control that must exist, and `absent:<text>` for something that must never appear in local code. Needles are 6+ characters. A needle may be re-pointed after a move but never deleted by an agent.
 - 

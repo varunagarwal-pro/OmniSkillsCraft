@@ -5,152 +5,94 @@ description: "Interview the user relentlessly to stress-test a plan, decision, i
 
 # Grilling
 
-## Start here
+Question the user until you both mean the same thing. Misunderstandings cost least now, before a plan, a spec or code exists.
 
-- **Nobody there to answer** (CI, a scheduled or looping run): do not interview. Record the open questions and the assumptions you made.
-- **Two modes of asking.** **Rounds** (the default, to stress-test a plan or a decision): **The method** below. **One question at a time** (the request has no clear user or reason, or the user asks to be interviewed or for one question at a time): the section of that name. Its case against batches is about this mode only.
-- **Stateful** (you are in a project and the user wants the thinking kept, or says "grill this with docs"): load `domain-modeling` and record terms and decisions as they settle. It also works in a project that has no `GLOSSARY.md` or decision record yet: the first term or decision creates the file, so ask once before creating it.
-- **Stateless** (no project, or the user wants no files): write nothing.
-- In a project and it is not clear which the user wants? Say which you will do and go on; they can change it.
+**Facts are your job, decisions are theirs.** Whatever a file, a tool or the documentation can tell you, look up yourself, or with a helper agent when it is a larger search. Never ask the user for it. Cannot be found? Say what you looked at, and go on with the other questions. Put every decision to them, and wait.
 
-**Full guides.** Open one when its line applies, and read it before you go on:
+**Nobody there to answer** (CI, a scheduled run, a loop)? Do not interview. Report the open questions and the assumptions you would have to make.
 
-| When | Open |
+## Step 1: Choose how to ask
+
+| Situation | Way |
 |---|---|
-| The user is not sure what they want, or you are about to guess who it is for and why. It has the confidence test, the wording of questions and worked examples | [interview-me, from Addy Osmani](references/merged/addy-interview-me/GUIDE.md) |
+| There is a plan, a design or a decision to test | **Rounds** |
+| It is unclear what they want, for whom or why | **One at a time** |
+| They ask for one question at a time | One at a time, with the content of whichever row above fits |
 
-## The method
+**Keep the result, or not?** They say "grill this with docs", or the interview settles terms and decisions of a project: use `domain-modeling` to record settled terms in the glossary. For a decision that deserves an ADR, follow **Decision records** in `documentation-and-adrs` for the repository's existing location, format and numbering. This also works when creating the first glossary or ADR. Their request is the permission. They say "just grill me", or there is no project: write nothing. Unclear: say which you will do, and go on.
 
-Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.
+## Rounds
 
-Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are already settled: the questions you can ask _now_ without guessing at answers you haven't heard yet. Ask the whole frontier in one round: number each question and give your recommended answer. Then wait for the user's answers before the next round.
+Think of it as a tree: each decision opens the decisions that depend on it. The **frontier** is every question that can be answered now, without guessing the answer to another open one.
 
-Format a round like so:
+1. Ask the whole frontier in one numbered round. Give each question its own recommended answer, worded so that "yes" accepts it. Put the immediate verdict ahead of the round when it is needed. Keep each still-open decision as a numbered question with its recommendation even when the verdict is already clear.
 
-```
-❓ **Q1** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
+   ```
+   ❓ **Q1: <title>**: <question, with the choices if there are any>
+   ➡️ <your recommendation, and why>
 
-➡️ <your recommended answer>
+   ❓ **Q2: <title>**: …
+   ➡️ …
+   ```
 
----
+2. Wait. Their answers settle some decisions and open others.
+3. Work out the new frontier and ask the next round. A question that depends on one still open waits for a later round.
 
-❓ **Q2** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
+Be relentless about: what happens at the limits and when something fails, who is harmed if this is wrong, what was not chosen and why, how it can be undone, and what would show that it does not work. For a live migration, make those decisions concrete. Identify which writes can arrive during the change, what happens to writes made after cutover if you roll back, and what a rehearsal must prove before proceeding. When an answer contradicts an earlier one or the code, say so.
 
-➡️ <your recommended answer>
-```
+**You are done** when the frontier is empty: every branch visited, every fact looked up, nothing silently assumed.
 
-Word each question so "yes" accepts your recommended answer.
+## One at a time
 
-Each round the user answers reshapes the tree: settled decisions push the frontier outward and unblock questions that depended on them. Recompute the frontier and ask the next round. A question whose answer depends on another question still open in this round belongs to a _later_ round, not this one.
+1. **Write down your best guess first,** with an honest number and what is missing:
 
-Finding _facts_ is your job, never the user's. When a frontier question needs a fact from the environment (filesystem, tools, etc.), dispatch a sub-agent with a fresh context window to find it; don't ask the user for anything you could look up yourself. The _decisions_ are the user's: put each to them and wait.
+   ```
+   HYPOTHESIS: You want to see at a glance which experiments are running. "Dashboard" was the first word for it.
+   CONFIDENCE: ~30%. Missing: who looks at it, and what "running well" means
+   ```
 
-The session is done when the frontier is empty: every branch of the design tree visited, every fact looked up, nothing left silently assumed. Do not act on it until the user confirms you have reached a shared understanding.
+2. **Ask one question, with your guess attached,** and wait:
 
-## One question at a time: when the user does not yet know what they want
+   ```
+   Q: Who asks "how are we doing?": you, the team, or your manager?
+   GUESS: The team in stand-up, because you wrote "we". For a manager it would be a different page.
+   ```
 
-*From Addy Osmani, `interview-me`, word for word.*
+   Ask one answerable question about one fact or decision. If the user's need is unclear, ask about a concrete recent instance of the work, and save questions about who does it, how often, or what success looks like for later turns. A guess makes it easier to react and lets them correct your assumptions. Now and then guess in a direction you expect them to reject.
 
-### The Process
+3. **Listen for what they think they should want:** "scalable", "clean", "the way most apps do it", "I should probably". Then ask: *"If you did not have to justify it to anyone, what would you actually want?"*
 
-#### Step 1: Hypothesize, with a confidence number
+4. **Update the number after every answer.** Three rounds and it does not rise? You are asking the wrong questions. Say so, and step back.
 
-Before asking anything, write down your current best read of what the user wants in **one sentence**, plus an honest confidence number (0–100%):
+**You are done** when you can predict their reaction to the next three questions you would ask.
 
-```
-HYPOTHESIS: You want a way to answer "how are we doing?" in standup, and "dashboard" was the convention that came to mind.
-CONFIDENCE: ~30% — missing: who it's for, what "metrics" means in context, and what success looks like
-```
+## Finish
 
-The number forces honesty. If you wrote down a high number but can't actually predict the user's reactions to the next three questions you'd ask, the number is wrong. Start at the confidence level you can defend.
-
-When confidence is below ~70%, append a brief reason on the same line — what's still unresolved or missing. This tells the user exactly what the interview needs to surface, and prevents the number from being a vague signal.
-
-#### Step 2: Ask one question at a time, each with a guess attached
-
-Format:
-
-```
-Q: <one focused question>
-GUESS: <your hypothesis for the answer, with the reasoning that produced it>
-```
-
-Wait for the user to react before asking the next question.
-
-**Why one at a time in this mode, not a batch:**
-
-- The user can't react to your hypotheses if you bury them in a list
-- Batches encourage skim-reading and surface answers
-- The third question often depends on the answer to the first; asking them all at once locks in the wrong framing
-- The user's energy for thinking carefully is finite; spend it one question at a time
-
-**Why attach a guess:**
-
-- The user reacts faster to a wrong guess than they generate an answer from scratch
-- It commits you to a hypothesis you can be visibly wrong about, which keeps you honest
-- It surfaces *your* assumptions, which is what the interview is meant to expose
-
-The risk here is a polite user agreeing with your guess to be agreeable. Mitigate by being visibly willing to be wrong, and occasionally guess in a direction you expect the user to push back on.
-
-#### Step 3: Listen for "want vs. should want"
-
-The most dangerous answers are the ones where the user says what a thoughtful answer *sounds like* rather than what they actually want. Watch for:
-
-- Answers that pattern-match best-practice talk ("I want it to be scalable", "clean architecture") without specifics
-- Answers that defer to convention ("the way most apps do it", "the standard approach")
-- Phrases like "I should probably…", "I think I'm supposed to…", "good engineering practice says…"
-- Buzzwords as goals — when "modern", "scalable", "robust" are the answer instead of a specific outcome
-
-When you hear these, the question to ask is:
-
-> *"If you didn't have to justify this to anyone, what would you actually want?"*
-
-That single question often does more work than the previous five.
-
-#### Step 4: Restate intent in the user's own words
-
-When your confidence is high, write back what you now think the user wants. Keep it tight (5–8 lines), use their language where possible, and structure it so the user can confirm or correct line by line:
+Write back what you now understand, in their words, so that they can correct it line by line:
 
 ```
-Here's what I now think you want:
+- Outcome:
+- For whom:
+- Why now:
+- Success looks like:
+- Limits:
+- Not included:
+- Decided on the way:
 
-- Outcome:      <one line>
-- User:         <one line — who benefits>
-- Why now:      <one line — what changed>
-- Success:      <one line — how we know it worked>
-- Constraint:   <one line — the binding limit>
-- Out of scope: <one line — what we're explicitly not doing>
-
-Yes / no / refine?
+Yes, no, or change something?
 ```
 
-Including "Out of scope" is non-negotiable. Half of misalignment is silent disagreement about what is *not* being built.
+"Not included" is never left out: half of all misunderstandings are about what is **not** being built.
 
-#### Step 5: Confirm — explicit yes, not "whatever you think"
+**Only a clear yes counts.** "Whatever you think" hands the decision back: offer two concrete options. "Sounds good" or "sure, let's go" can mean that they are tired of questions: ask "Anything you would change?" once.
 
-The gate is an explicit "yes." The following are **not** yes:
+After the yes, **stop.** Offer the next step and let them choose: `brainstorming` if the design is open, `spec-driven-development` if it can be written down, or `writing-plans` if a spec exists. Offer to save the statement as `docs/intent/<topic>.md`. Start nothing yourself.
 
-- "Whatever you think is best." → The user is delegating, which means they don't have 95% confidence either. Re-ask with two concrete options framed as a choice.
-- "Sounds good." → Ambiguous. Ask: "Anything you'd refine?" Silence isn't confirmation.
-- "Sure, let's go." → Often a polite exit, not an endorsement. Same follow-up.
-- Silence followed by "okay let's start." → The user has given up on the interview, not converged. Stop and ask whether you've missed something.
+## Red flags
 
-If they correct you, fold the correction in and restate. Loop until you get an explicit yes.
-
-#### Step 6: Terminal Turn & Stop Rule (CRITICAL)
-
-When the user confirms the statement of intent with an explicit "yes":
-
-1. **Deliver the confirmed Statement of Intent.**
-2. **Offer downstream paths** (offer to save it to `docs/intent/[topic].md`, draft a spec with `spec-driven-development`, or move to task planning after the spec).
-3. **STOP YOUR TURN IMMEDIATELY.** Do NOT invoke tools or start downstream work in this turn. Hand control back to the user to choose the next step.
-
-#### The 95% Confidence Stop
-
-You're done when you can answer yes to this:
-
-> *Can I predict the user's reaction to the next three questions I would ask?*
-
-If yes, you have shared understanding. Stop interviewing and produce the restate. If no, you're not done; ask the next question.
-
-This is a checkable test, not a vibe. It also has a floor: if you've gone several rounds and still can't predict, that's information about the ask, not a reason to keep grinding. Stop and tell the user: "I've asked X questions and I still can't predict your reactions. Something foundational is missing. Want to step back?"
+- A question without a recommendation or a guess: you are collecting, not thinking
+- A question whose answer is in the repository
+- Offering solutions before you know who it is for and why
+- "What would be best practice?" instead of "what do you want?"
+- Taking politeness for agreement
+- Going on to a spec, a plan or code before the yes

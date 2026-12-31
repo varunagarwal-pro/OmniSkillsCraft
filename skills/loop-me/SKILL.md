@@ -1,9 +1,7 @@
 ---
 name: loop-me
-description: "Manual-only: use only when the user names this skill or clearly asks for exactly this job. Interview the user about a recurring task, loop or workflow they want to automate with agents, and write its specification, within this workspace."
+description: "Interview the user about a recurring task, loop or workflow they want to automate with agents, and write its specification, within this workspace. Use when somebody does the same thing again and again and wants an agent to take it over."
 argument-hint: "A workflow to design, or nothing to go find one"
-disable-model-invocation: true
-triggers: [user]
 ---
 
 # Loop me

@@ -31,7 +31,7 @@ Claude Code reads `CLAUDE.md`. To share one file with other agents, keep your ru
 
 ## Options
 
-- `--lock-manual` makes sure Claude never starts a 🔒 skill by itself. You can still start it by name. The plugin always has this lock.
+- Every skill can start by itself. `--lock-manual` makes the skills whose authors want them started by name only, such as `ea`, `teach` or `wayfinder`, wait for their name.
 - `--guards` asks you before commits, pushes, deletes, server commands and changes to your rules. See [guards](guards.md).
 - The plugin includes five reviewer agents from `agents/`. The installer copies those that the installed commands need to `.claude/agents`.
 - The scripts in `hooks/` are optional and switched off. Read `hooks/SDD-CACHE.md` and `hooks/SIMPLIFY-IGNORE.md` first.
@@ -41,5 +41,5 @@ Claude Code reads `CLAUDE.md`. To share one file with other agents, keep your ru
 | | Installer | Plugin |
 |---|---|---|
 | Check | `--check --project /path/to/project` | `/plugin` |
-| Update | `git pull`, then install again | `claude plugin update omniskillscraft@omniskillscraft`, then `/reload-plugins` |
+| Update | `git pull`, then [`--update`](README.md#6-update) | `claude plugin update omniskillscraft@omniskillscraft`, then `/reload-plugins` |
 | Remove | `--uninstall` | `/plugin uninstall omniskillscraft@omniskillscraft` |

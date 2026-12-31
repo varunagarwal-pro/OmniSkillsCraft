@@ -1,22 +1,13 @@
 ---
 name: ea
-description: "Manual-only: use only when the user names this skill or clearly asks for exactly this job. Your executive assistant: hand it anything, it remembers what it learns, and you never manage its context."
-disable-model-invocation: true
-triggers: [user]
+description: "Be the user's executive assistant: take over work, hand it to helper agents, keep an eye on it, and remember what was learned in a wiki that later sessions can read. Use when the user wants to hand over a stream of tasks, or keep watch over something for days, without managing the details."
 ---
 
 # Ea
 
 ## Start here
 
-- Offer the findings of a retrospective before you act on them. The approval stops of the spec and ticket skills still apply.
-- `references/merged/own-chief-of-staff/GUIDE.md` is the earlier form of this skill, kept for its wiki conventions. This file wins where they differ.
-
-**Full guides.** Open one when its line applies, and read it before you go on:
-
-| When | Open |
-|---|---|
-| The wiki was started with the earlier version of this skill | [chief-of-staff, from Varun Agarwal](references/merged/own-chief-of-staff/GUIDE.md) |
+For a decision page, put the actual outcome in the page title and reuse it in the index. Date and attribute the decision to its available source, such as the user's dated recap. If that source is the conversation, say so. When a supporting document has not been inspected, refer to it as an unverified pointer. If the wiki location still needs approval, return both drafts in the reply and ask where they should go. Create local draft files only if the user requested them separately.
 
 ## The method
 
@@ -36,8 +27,8 @@ When a task plainly recurs, offer the user a recurring job for it, harness-permi
 
 Some procedures you delegate live in other skills, installed beside this one. To run one, read its `SKILL.md` at the path below, relative to this skill's directory, and follow it.
 
-- **Retro** (`../retro/SKILL.md`): run a retro on about one in five of your subagents' sessions, including those a `subagent-driven-development` run dispatches. Pick first the ones where something went wrong. In place of retro's last step, decide yourself which candidates are worth pursuing, then pursue them.
-- **Large chunks of work**: write a spec with `../spec-driven-development/SKILL.md`, break it into tickets with `../to-tickets/SKILL.md`, publish both to the issue tracker, then implement them with `../subagent-driven-development/SKILL.md`.
+- **Retro** (`../retro/SKILL.md`): run a retro on about one in five of your subagents' sessions, including those a `subagent-driven-development` run dispatches. Pick first the ones where something went wrong. In place of retro's last step, pick the candidates that are worth pursuing and offer them to the user; pursue those they accept.
+- **Large chunks of work**: write a spec with `../spec-driven-development/SKILL.md`, break it into tickets with `../to-tickets/SKILL.md`, show both to the user and, with their yes, publish them to the issue tracker, then implement them with `../subagent-driven-development/SKILL.md`.
 
 ## Remember
 

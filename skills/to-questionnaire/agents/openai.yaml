@@ -1,5 +1,3 @@
 interface:
   display_name: "To questionnaire"
   short_description: "Someone else has the answers you need"
-policy:
-  allow_implicit_invocation: false

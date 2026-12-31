@@ -1,5 +1,3 @@
 interface:
   display_name: "Retro"
   short_description: "A session is over and you want the next one to go better"
-policy:
-  allow_implicit_invocation: false
