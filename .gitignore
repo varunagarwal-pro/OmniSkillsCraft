@@ -16,6 +16,7 @@ Thumbs.db
 .idea/
 
 # Private and generated locally
+/Archive/
 /private-skills/
 .secrets
 *.secrets

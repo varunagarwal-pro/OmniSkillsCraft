@@ -1,6 +1,6 @@
 {
   "name": "omniskillscraft",
-  "version": "0.2.0",
+  "version": "0.2.5",
   "description": "Agent skills merged from SuperPowers, Matt Pocock, Addy Osmani and Varun Agarwal: design, planning, TDD, debugging, review, shipping and domain engineering.",
   "contextFileName": "GEMINI.md"
 }

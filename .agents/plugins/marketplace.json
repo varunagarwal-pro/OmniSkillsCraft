@@ -6,7 +6,7 @@
   "plugins": [
     {
       "name": "omniskillscraft",
-      "version": "0.2.0",
+      "version": "0.2.5",
       "description": "Agent skills merged from SuperPowers, Matt Pocock, Addy Osmani and Varun Agarwal.",
       "source": {
         "source": "local",

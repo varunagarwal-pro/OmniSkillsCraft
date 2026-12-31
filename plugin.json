@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "omniskillscraft",
-  "version": "0.2.0",
+  "version": "0.2.5",
   "description": "Agent skills merged from SuperPowers, Matt Pocock, Addy Osmani and Varun Agarwal: design, planning, TDD, debugging, review, shipping and domain engineering.",
   "author": { "name": "Varun Agarwal", "url": "https://github.com/varunagarwal-pro" },
   "homepage": "https://github.com/varunagarwal-pro/OmniSkillsCraft",

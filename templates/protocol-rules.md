@@ -28,3 +28,8 @@ The files in `.agents/protocols/` are binding rules, not suggestions. When a tas
 - **Evidence:** a finished task needs a passing receipt from `evidence_gate.py` (in `.agents/protocols/task-tracking/scripts/`). Any other claim needs the unedited output of a check that ran in this session. Otherwise mark it `UNVERIFIED`.
 - **No stubs:** never present a placeholder as finished work.
 - **Credential files:** never use `.env`. Use a private file name of your own, and make Git ignore it.
+- **Line endings:** use UNIX LF (`\n`) for all text, code, script and config files (never touch binary assets).
+- **Loop breaker:** if the same tool call or fix fails twice (or returns garbled output), stop and report it; never retry a third time or silently switch tool tiers.
+- **No speculation or scope creep:** no unrequested refactoring or dummy wrapper classes; finish the current approved task before proposing extras.
+- **Adversarial review:** for non-trivial changes, have a fresh-context independent reviewer inspect the work for bugs, missed edge cases and stubs.
+- **No chat dumps:** write long plans, analyses and reports to `<project>/temp/<task>_plan.md` and share only a short summary and link in chat.
