@@ -132,6 +132,7 @@ def verify(archive, source, scratch, *, run_smoke=False):
 def pack(source, output):
     if sys.platform != "linux":
         raise ValueError("build this release tarball on Linux and verify its POSIX helpers there")
+    output = output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="package-", dir=output) as folder:
         scratch = Path(folder)
