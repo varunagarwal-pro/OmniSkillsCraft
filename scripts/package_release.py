@@ -15,8 +15,8 @@ ROOT = Path(__file__).resolve().parent.parent
 NPM_FILES = ["bin/omniskillscraft.js", "scripts/install.py", "skills", "commands", "agents", "profiles",
              "protocols", "guards", "templates", ".opencode/plugins/omniskillscraft.js", "index.js",
              "THIRD_PARTY_NOTICES.md", "licenses/addy.LICENSE", "licenses/matt.LICENSE", "licenses/superpowers.LICENSE"]
-HELPERS = ["bin/omniskillscraft.js", "scripts/install.py",
-           "skills/diagnosing-bugs/references/find-polluter.sh", "skills/writing-skills/render-graphs.js"]
+HELPERS = ["skills/diagnosing-bugs/references/find-polluter.sh", "skills/writing-skills/render-graphs.js",
+           "bin/omniskillscraft.js", "scripts/install.py"]
 FORBIDDEN = {".git", ".local-leak-patterns.txt", ".npmrc", ".secrets", ".ssh", "confidential", "credentials",
              "node_modules", "private-skills", "secrets", "temp", "tests", "__pycache__"}
 
