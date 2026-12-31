@@ -756,6 +756,9 @@ def agents_md(project, tools, dry_run, protocols=False):
         files["AGENTS.md"] += "\n" + rules.read_text(encoding="utf-8")
     if {"claude", "all"} & set(tools):
         files["CLAUDE.md"] = "@AGENTS.md\n"
+    if {"copilot", "all"} & set(tools):
+        target = ".agents/AGENTS.md" if not (project / "AGENTS.md").is_file() and (project / ".agents" / "AGENTS.md").is_file() else "AGENTS.md"
+        files[".github/copilot-instructions.md"] = f"Read and follow `{target}` in the root of this repository.\n"
     for name, text in files.items():
         path = project / name
         if exists(path):
@@ -764,9 +767,12 @@ def agents_md(project, tools, dry_run, protocols=False):
                 print(f"         The protocols refer to rules in it. Copy what you need from {rules}")
             if name == "CLAUDE.md" and path.is_file() and "@AGENTS.md" not in path.read_text(encoding="utf-8", errors="ignore"):
                 print("         It does not load AGENTS.md. Add the line @AGENTS.md to it if you want that.")
+            if name == ".github/copilot-instructions.md" and path.is_file() and "AGENTS.md" not in path.read_text(encoding="utf-8", errors="ignore"):
+                print("         It does not point to AGENTS.md. Add a line telling Copilot to read and follow it if you want that.")
         else:
             print(f"  {'would create' if dry_run else 'create'} {path}")
             if not dry_run:
+                path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text, encoding="utf-8", newline="\n")
 
 
