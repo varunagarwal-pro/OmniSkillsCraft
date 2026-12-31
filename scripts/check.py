@@ -9,7 +9,7 @@ import build  # noqa: E402
 
 errors, warnings = [], []
 GENERATED = build.OUTPUT
-PRIVATE = ["private-skills", "temp", "Confidential", ".local-leak-patterns.txt"]     # must never be in Git
+PRIVATE = ["Archive", "private-skills", "temp", "Confidential", ".local-leak-patterns.txt"]     # must never be in Git
 SKIP = {".git", "node_modules", "__pycache__"}
 
 
