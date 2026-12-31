@@ -749,15 +749,19 @@ def install_guards(project, tools, dry_run):
 
 
 def agents_md(project, tools, dry_run, protocols=False):
-    """Create a starter AGENTS.md. An existing file belongs to the user and is never changed."""
-    files = {"AGENTS.md": (ROOT / "templates" / "AGENTS.md").read_text(encoding="utf-8")}
+    """Create a starter AGENTS.md (or pointer to .agents/AGENTS.md). An existing file belongs to the user and is never changed."""
+    nested = not (project / "AGENTS.md").is_file() and (project / ".agents" / "AGENTS.md").is_file()
+    target = ".agents/AGENTS.md" if nested else "AGENTS.md"
     rules = ROOT / "templates" / "protocol-rules.md"
-    if protocols:
-        files["AGENTS.md"] += "\n" + rules.read_text(encoding="utf-8")
+    if nested:
+        files = {"AGENTS.md": f"Read and follow `{target}` in the root of this repository.\n"}
+    else:
+        files = {"AGENTS.md": (ROOT / "templates" / "AGENTS.md").read_text(encoding="utf-8")}
+        if protocols:
+            files["AGENTS.md"] += "\n" + rules.read_text(encoding="utf-8")
     if {"claude", "all"} & set(tools):
-        files["CLAUDE.md"] = "@AGENTS.md\n"
+        files["CLAUDE.md"] = f"@{target}\n"
     if {"copilot", "all"} & set(tools):
-        target = ".agents/AGENTS.md" if not (project / "AGENTS.md").is_file() and (project / ".agents" / "AGENTS.md").is_file() else "AGENTS.md"
         files[".github/copilot-instructions.md"] = f"Read and follow `{target}` in the root of this repository.\n"
     for name, text in files.items():
         path = project / name
